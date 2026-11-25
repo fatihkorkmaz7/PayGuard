@@ -1,19 +1,13 @@
 import { FormEvent, useEffect, useState } from 'react'
 import {
   AlertCircle,
-  AlertTriangle,
-  ArrowRight,
   CheckCircle2,
-  ChevronDown,
   Gauge,
-  HelpCircle,
-  Lock,
   RefreshCw,
   Save,
   Scale,
   Shield,
   ShieldAlert,
-  ShieldCheck,
   Snowflake,
   Zap,
 } from 'lucide-react'
@@ -36,15 +30,15 @@ export default function RiskRulesPage() {
   const [msg, setMsg] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
-  const [openExplain, setOpenExplain] = useState(false)
 
   const load = async () => {
+    setError(null)
     try {
       const res = await api.get('/risk-rules')
       const companyRule = res.data.find((r: RiskRule) => r.dealer_id === null) || res.data[0] || null
       setRule(companyRule)
     } catch (e: any) {
-      setError(e?.response?.data?.detail || 'Risk kuralları yüklenemedi.')
+      setError(e?.response?.data?.detail || 'Kurallar yüklenemedi. Bağlantıyı kontrol edip yeniden deneyin.')
     }
   }
 
@@ -68,13 +62,22 @@ export default function RiskRulesPage() {
         velocity_max_tx_count: Number(rule.velocity_max_tx_count),
         auto_freeze_violation_limit: Number(rule.auto_freeze_violation_limit),
       })
-      setMsg('Risk kuralları ve limit eşikleri başarıyla güncellendi. Yeni transferlerde anında uygulanacaktır.')
+      setMsg('Kurallar güncellendi. Yeni işlemlerde uygulanacaktır.')
       await load()
     } catch (e: any) {
       setError(e?.response?.data?.detail || 'Kural güncellemesi başarısız oldu.')
     } finally {
       setSaving(false)
     }
+  }
+
+  if (!rule && error) {
+    return (
+      <div className="rounded-2xl border border-rose-200 bg-rose-50 p-5" role="alert">
+        <p className="text-sm font-semibold text-rose-800">{error}</p>
+        <button type="button" onClick={load} className="mt-3 text-sm font-semibold text-rose-800 underline underline-offset-2">Yeniden dene</button>
+      </div>
+    )
   }
 
   if (!rule) {
@@ -87,18 +90,16 @@ export default function RiskRulesPage() {
   }
 
   return (
-    <div className="space-y-8 max-w-5xl">
+    <div className="space-y-6">
       {/* ══════════ PAGE HEADER ══════════ */}
       <div className="page-header flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <p className="kicker">Güvenlik & Otonom Risk Savunması</p>
-          <h1>Risk Motoru Kuralları</h1>
-          <p className="subtitle">
-            Hız limiti (velocity), tekil/günlük tavanlar ve otomatik cüzdan dondurma (auto-freeze) eşiklerini yönetin.
-          </p>
+          <p className="kicker">İşlem Güvenliği</p>
+          <h1>Risk Kuralları</h1>
+          <p className="subtitle">Transfer limitlerini ve otomatik koruma eşiklerini yönetin.</p>
         </div>
         <button onClick={load} className="btn-secondary shrink-0 whitespace-nowrap self-start md:self-auto text-sm py-2.5 px-4">
-          <RefreshCw className="h-4 w-4" /> Değerleri Yenile
+          <RefreshCw className="h-4 w-4" /> Yenile
         </button>
       </div>
 
@@ -116,50 +117,25 @@ export default function RiskRulesPage() {
         </div>
       )}
 
-      {/* ══════════ ACCORDION EXPLANATION SECTION ══════════ */}
-      <div className="accordion">
-        <button
-          type="button"
-          onClick={() => setOpenExplain(!openExplain)}
-          className="accordion-trigger"
-          data-state={openExplain ? 'open' : 'closed'}
-        >
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-brand-700" />
-            <span className="text-sm font-bold text-ink-950">Risk Motoru ve Savunma Prensipleri Nasıl Çalışır?</span>
-          </div>
-          <ChevronDown className="h-4 w-4 text-slate-400" />
-        </button>
-        {openExplain && (
-          <div className="accordion-content space-y-2.5 text-sm text-slate-600 leading-6 bg-paper-alt">
-            <p>
-              • <strong>Strategy Pattern:</strong> Her risk kuralı bağımsız bir algoritma olarak koşar. Kurallardan biri ihlal edilirse işlem derhal durdurulur ve <code>audit_logs</code> tablosuna kayıt düşer.
-            </p>
-            <p>
-              • <strong>Velocity Kontrolü:</strong> Belirtilen zaman penceresinde başarılı transfer sayısını denetler. Örneğin 10 dakikada 5 işlemden fazlası denenirse sistem <code>429 Too Many Transfers</code> kodu döner.
-            </p>
-            <p>
-              • <strong>Auto-Freeze:</strong> Belirlenen ihlal sınırını aşan cüzdanlar insan müdahalesine gerek kalmadan anında dondurulur (FROZEN).
-            </p>
-          </div>
-        )}
-      </div>
+      <p className="rounded-xl border border-slate-200 bg-white/70 px-4 py-3 text-sm text-slate-600">
+        Kaydedilen eşikler yeni transferlerde uygulanır.
+      </p>
 
       {/* ══════════ RULES CARD GRID FORM ══════════ */}
       <form onSubmit={save} className="space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {/* Rule 1: Max Single */}
           <div className="panel p-5 border-l-4 border-l-brand-600">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                Tek İşlem Tavanı
+                İşlem başına üst limit
               </span>
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
                 <Shield className="h-4 w-4" />
               </span>
             </div>
             <p className="text-xs text-slate-500 mb-3 leading-relaxed">
-              Tek bir transferde gönderilebilecek azami tutar. Üzerindeki işlemler reddedilir.
+              Tek transfer için izin verilen en yüksek tutar.
             </p>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">₺</span>
@@ -177,14 +153,14 @@ export default function RiskRulesPage() {
           <div className="panel p-5 border-l-4 border-l-copper-500">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                Günlük Kümülatif Limit
+                Günlük toplam limit
               </span>
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-copper-50 text-copper-700">
                 <Gauge className="h-4 w-4" />
               </span>
             </div>
             <p className="text-xs text-slate-500 mb-3 leading-relaxed">
-              Bir bayinin 24 saat içerisinde yapabileceği toplam transfer hacmi tavanı.
+              Bir bayinin bir günde gönderebileceği toplam tutar.
             </p>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">₺</span>
@@ -202,14 +178,14 @@ export default function RiskRulesPage() {
           <div className="panel p-5 border-l-4 border-l-amber-500">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                Maker-Checker Onay Eşiği
+                Çift onay eşiği
               </span>
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
                 <Scale className="h-4 w-4" />
               </span>
             </div>
             <p className="text-xs text-slate-500 mb-3 leading-relaxed">
-              Bu tutarın üzerindeki transferler bloke edilip ikinci göz onayına düşer.
+              Üzerindeki transferler ikinci yetkilinin onayına gönderilir.
             </p>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">₺</span>
@@ -227,14 +203,14 @@ export default function RiskRulesPage() {
           <div className="panel p-5 border-l-4 border-l-sky-500">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                Velocity Zaman Penceresi (Dakika)
+                İşlem sayım aralığı · dakika
               </span>
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-50 text-sky-700">
                 <Zap className="h-4 w-4" />
               </span>
             </div>
             <p className="text-xs text-slate-500 mb-3 leading-relaxed">
-              Hız limiti algoritmasının geriye dönük tarayacağı zaman aralığı.
+              İşlem sıklığının kontrol edildiği süre.
             </p>
             <input
               type="number"
@@ -249,14 +225,14 @@ export default function RiskRulesPage() {
           <div className="panel p-5 border-l-4 border-l-brand-700">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                Pencere İçi Maksimum İşlem Adedi
+                Süre içindeki işlem sınırı
               </span>
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
                 <ShieldAlert className="h-4 w-4" />
               </span>
             </div>
             <p className="text-xs text-slate-500 mb-3 leading-relaxed">
-              Zaman penceresi içinde izin verilen azami transfer adedi (Aşıldığında 429 engeli).
+              Belirlenen sürede izin verilen en yüksek işlem sayısı.
             </p>
             <input
               type="number"
@@ -271,14 +247,14 @@ export default function RiskRulesPage() {
           <div className="panel p-5 border-l-4 border-l-rose-500">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                Auto-Freeze İhlal Sayacı Sınırı
+                Otomatik dondurma eşiği
               </span>
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50 text-rose-700">
                 <Snowflake className="h-4 w-4" />
               </span>
             </div>
             <p className="text-xs text-slate-500 mb-3 leading-relaxed">
-              Ardışık kural ihlalinde cüzdanın otomatik olarak dondurulması için gereken ihlal adedi.
+              Bu sayıda ihlal oluştuğunda cüzdan dondurulur.
             </p>
             <input
               type="number"
@@ -304,7 +280,7 @@ export default function RiskRulesPage() {
               </span>
             ) : (
               <span className="flex items-center gap-2">
-                <Save className="h-4 w-4" /> Kuralları Kaydet ve Canlıya Al
+                <Save className="h-4 w-4" /> Değişiklikleri kaydet
               </span>
             )}
           </button>

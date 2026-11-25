@@ -33,32 +33,59 @@ from .models import (
 from .security import hash_password
 
 REALISTIC_DEALERS = [
-    ("Kadıköy Merkez Mağaza", "İstanbul / Kadıköy", Decimal("1450000.00"), Decimal("75000.00")),
-    ("Beşiktaş Çarşı Şubesi", "İstanbul / Beşiktaş", Decimal("890400.00"), Decimal("120000.00")),
-    ("Şişli Bomonti Bayi", "İstanbul / Şişli", Decimal("620000.00"), Decimal("0.00")),
-    ("Bakırköy İncirli Bayi", "İstanbul / Bakırköy", Decimal("510250.00"), Decimal("0.00")),
-    ("Üsküdar Altunizade Şube", "İstanbul / Üsküdar", Decimal("430000.00"), Decimal("0.00")),
-    ("Çankaya Tunalı Şube", "Ankara / Çankaya", Decimal("1280000.00"), Decimal("0.00")),
-    ("Kızılay Atatürk Bulvarı", "Ankara / Altındağ", Decimal("740000.00"), Decimal("0.00")),
-    ("Yenimahalle Batıkent Bayi", "Ankara / Yenimahalle", Decimal("380000.00"), Decimal("0.00")),
-    ("Karşıyaka Çarşı Şube", "İzmir / Karşıyaka", Decimal("950000.00"), Decimal("0.00")),
-    ("Alsancak Kordon Bayi", "İzmir / Konak", Decimal("810500.00"), Decimal("0.00")),
-    ("Bornova Küçükpark Şube", "İzmir / Bornova", Decimal("490000.00"), Decimal("0.00")),
-    ("Nilüfer Odunluk Mağaza", "Bursa / Nilüfer", Decimal("670000.00"), Decimal("0.00")),
-    ("Osmangazi Heykel Şube", "Bursa / Osmangazi", Decimal("340000.00"), Decimal("0.00")),
-    ("Konyaaltı Akdeniz Bayi", "Antalya / Konyaaltı", Decimal("560000.00"), Decimal("0.00")),
-    ("Muratpaşa Lara Şube", "Antalya / Muratpaşa", Decimal("480000.00"), Decimal("0.00")),
-    ("Seyhan Barajyolu Bayi", "Adana / Seyhan", Decimal("420000.00"), Decimal("0.00")),
-    ("Çukurova Turgut Özal Şube", "Adana / Çukurova", Decimal("310000.00"), Decimal("0.00")),
-    ("Şehitkamil Organize Bayi", "Gaziantep / Şehitkamil", Decimal("590000.00"), Decimal("0.00")),
-    ("Şahinbey Çarşı Şube", "Gaziantep / Şahinbey", Decimal("290000.00"), Decimal("0.00")),
-    ("Selçuklu Nalçacı Şube", "Konya / Selçuklu", Decimal("450000.00"), Decimal("0.00")),
-    ("Meram Yeni Yol Bayi", "Konya / Meram", Decimal("220000.00"), Decimal("0.00")),
-    ("Melikgazi Sivas Cad. Şube", "Kayseri / Melikgazi", Decimal("380000.00"), Decimal("0.00")),
-    ("Kocasinan Meydan Bayi", "Kayseri / Kocasinan", Decimal("210000.00"), Decimal("0.00")),
-    ("İzmit Yürüyüş Yolu Şube", "Kocaeli / İzmit", Decimal("520000.00"), Decimal("0.00")),
-    ("Gebze Organize Sanayi Bayi", "Kocaeli / Gebze", Decimal("680000.00"), Decimal("0.00")),
+    ("Kadıköy Merkez Mağaza", "İstanbul / Kadıköy", Decimal("1485000.00"), Decimal("75000.00")),
+    ("Beşiktaş Çarşı Şubesi", "İstanbul / Beşiktaş", Decimal("912400.00"), Decimal("120000.00")),
+    ("Şişli Bomonti Dağıtım", "İstanbul / Şişli", Decimal("648750.00"), Decimal("0.00")),
+    ("Bakırköy İncirli Mağaza", "İstanbul / Bakırköy", Decimal("534250.00"), Decimal("0.00")),
+    ("Üsküdar Altunizade Şube", "İstanbul / Üsküdar", Decimal("468900.00"), Decimal("0.00")),
+    ("Çankaya Tunalı Merkez", "Ankara / Çankaya", Decimal("1295000.00"), Decimal("64500.00")),
+    ("Kızılay Atatürk Bulvarı", "Ankara / Altındağ", Decimal("742600.00"), Decimal("0.00")),
+    ("Yenimahalle Batıkent Şube", "Ankara / Yenimahalle", Decimal("396400.00"), Decimal("0.00")),
+    ("Karşıyaka Çarşı Merkez", "İzmir / Karşıyaka", Decimal("964200.00"), Decimal("88000.00")),
+    ("Alsancak Kordon Mağaza", "İzmir / Konak", Decimal("823500.00"), Decimal("0.00")),
+    ("Bornova Küçükpark Şube", "İzmir / Bornova", Decimal("498300.00"), Decimal("0.00")),
+    ("Nilüfer Odunluk Gross", "Bursa / Nilüfer", Decimal("684500.00"), Decimal("0.00")),
+    ("Osmangazi Heykel Şube", "Bursa / Osmangazi", Decimal("358200.00"), Decimal("0.00")),
+    ("Konyaaltı Akdeniz Mağaza", "Antalya / Konyaaltı", Decimal("574800.00"), Decimal("0.00")),
+    ("Muratpaşa Lara Şube", "Antalya / Muratpaşa", Decimal("489600.00"), Decimal("0.00")),
+    ("Seyhan Barajyolu Merkez", "Adana / Seyhan", Decimal("436900.00"), Decimal("0.00")),
+    ("Çukurova Turgut Özal Şube", "Adana / Çukurova", Decimal("328400.00"), Decimal("0.00")),
+    ("Şehitkamil Organize Gross", "Gaziantep / Şehitkamil", Decimal("612500.00"), Decimal("0.00")),
+    ("Şahinbey Çarşı Şube", "Gaziantep / Şahinbey", Decimal("304700.00"), Decimal("0.00")),
+    ("Selçuklu Nalçacı Mağaza", "Konya / Selçuklu", Decimal("462800.00"), Decimal("0.00")),
+    ("Meram Yeni Yol Şube", "Konya / Meram", Decimal("248500.00"), Decimal("0.00")),
+    ("Melikgazi Sivas Cad. Şube", "Kayseri / Melikgazi", Decimal("394200.00"), Decimal("0.00")),
+    ("Kocasinan Meydan Mağaza", "Kayseri / Kocasinan", Decimal("236900.00"), Decimal("0.00")),
+    ("İzmit Yürüyüş Yolu Şube", "Kocaeli / İzmit", Decimal("538400.00"), Decimal("0.00")),
+    ("Gebze Organize Sanayi Bayi", "Kocaeli / Gebze", Decimal("692000.00"), Decimal("0.00")),
+    ("Tepebaşı Espark Mağaza", "Eskişehir / Tepebaşı", Decimal("418750.00"), Decimal("0.00")),
+    ("Odunpazarı Hamamyolu Şube", "Eskişehir / Odunpazarı", Decimal("276300.00"), Decimal("0.00")),
+    ("Atakum Sahil Gross", "Samsun / Atakum", Decimal("512400.00"), Decimal("0.00")),
+    ("İlkadım Çiftlik Cad. Şube", "Samsun / İlkadım", Decimal("319800.00"), Decimal("0.00")),
+    ("Ortahisar Meydan Mağaza", "Trabzon / Ortahisar", Decimal("447600.00"), Decimal("0.00")),
+    ("Akçaabat Sahil Şubesi", "Trabzon / Akçaabat", Decimal("218900.00"), Decimal("0.00")),
+    ("Yenişehir Pozcu Gross", "Mersin / Yenişehir", Decimal("548200.00"), Decimal("0.00")),
+    ("Mezitli Viranşehir Şube", "Mersin / Mezitli", Decimal("294500.00"), Decimal("0.00")),
+    ("Pamukkale Çamlık Mağaza", "Denizli / Pamukkale", Decimal("476800.00"), Decimal("0.00")),
+    ("Merkezefendi Sümer Şube", "Denizli / Merkezefendi", Decimal("342100.00"), Decimal("0.00")),
+    ("Adapazarı Çark Cad. Şube", "Sakarya / Adapazarı", Decimal("405900.00"), Decimal("0.00")),
+    ("Serdivan Mavi Durak Gross", "Sakarya / Serdivan", Decimal("368400.00"), Decimal("0.00")),
+    ("Bodrum Konacık Dağıtım", "Muğla / Bodrum", Decimal("624500.00"), Decimal("0.00")),
+    ("Fethiye Merkez Mağaza", "Muğla / Fethiye", Decimal("312700.00"), Decimal("0.00")),
+    ("Çorlu Orion Bölge Şube", "Tekirdağ / Çorlu", Decimal("529400.00"), Decimal("0.00")),
+    ("Süleymanpaşa Sahil Bayi", "Tekirdağ / Süleymanpaşa", Decimal("264800.00"), Decimal("0.00")),
+    ("Efeler Adnan Menderes Şube", "Aydın / Efeler", Decimal("338600.00"), Decimal("0.00")),
+    ("Kuşadası Marina Gross", "Aydın / Kuşadası", Decimal("289400.00"), Decimal("0.00")),
+    ("Altıeylül Milli Kuvvetler", "Balıkesir / Altıeylül", Decimal("374200.00"), Decimal("0.00")),
+    ("Bandırma İskele Mağaza", "Balıkesir / Bandırma", Decimal("296500.00"), Decimal("0.00")),
+    ("Yunusemre Organize Bayi", "Manisa / Yunusemre", Decimal("452300.00"), Decimal("0.00")),
+    ("İskenderun Primemall Şube", "Hatay / İskenderun", Decimal("384900.00"), Decimal("0.00")),
+    ("Battalgazi İnönü Cad. Bayi", "Malatya / Battalgazi", Decimal("258400.00"), Decimal("0.00")),
+    ("Kayapınar Diclekent Gross", "Diyarbakır / Kayapınar", Decimal("492600.00"), Decimal("0.00")),
+    ("Yakutiye Cumhuriyet Şube", "Erzurum / Yakutiye", Decimal("234800.00"), Decimal("0.00")),
 ]
+
+FROZEN_DEALER_INDICES = {25, 38, 46}
 
 
 async def seed() -> None:
@@ -76,30 +103,23 @@ async def seed() -> None:
             updated_demo_labels = 0
             for i in range(1, 51):
                 code = f"BAYI-{i:03d}"
+                real_name, real_region, _, _ = REALISTIC_DEALERS[i - 1]
                 if code in dealers_by_code:
                     dealer = dealers_by_code[code]
-                    generic_name = f"Bayi {i:02d}"
-                    generic_region = f"Bölge {((i - 1) % 7) + 1}"
-                    if dealer.name == generic_name and dealer.region == generic_region:
-                        if i <= len(REALISTIC_DEALERS):
-                            dealer.name, dealer.region, _, _ = REALISTIC_DEALERS[i - 1]
-                        else:
-                            dealer.name = f"Bayi {i:02d} Bölge Dağıtım"
-                        if i in (25, 40):
-                            dealer.status = DealerStatus.FROZEN
+                    is_generic = dealer.name.startswith("Bayi ") or (dealer.region or "").startswith("Bölge ")
+                    if is_generic or dealer.name != real_name:
+                        dealer.name = real_name
+                        dealer.region = real_region
                         updated_demo_labels += 1
+                    if i in FROZEN_DEALER_INDICES:
+                        dealer.status = DealerStatus.FROZEN
                     continue
-                if i <= len(REALISTIC_DEALERS):
-                    name, region, _, _ = REALISTIC_DEALERS[i - 1]
-                else:
-                    name = f"Bayi {i:02d} Bölge Dağıtım"
-                    region = f"Bölge {((i - 1) % 7) + 1}"
                 dealer = Dealer(
                     company_id=existing_company.id,
                     dealer_code=code,
-                    name=name,
-                    region=region,
-                    status=DealerStatus.FROZEN if i in (25, 40) else DealerStatus.ACTIVE,
+                    name=real_name,
+                    region=real_region,
+                    status=DealerStatus.FROZEN if i in FROZEN_DEALER_INDICES else DealerStatus.ACTIVE,
                 )
                 db.add(dealer)
                 dealers_by_code[code] = dealer
@@ -109,15 +129,23 @@ async def seed() -> None:
             wallets_result = await db.execute(select(Wallet).where(Wallet.company_id == existing_company.id))
             wallets_by_dealer = {wallet.dealer_id: wallet for wallet in wallets_result.scalars().all() if wallet.dealer_id is not None}
             added_wallets: list[Wallet] = []
+            upgraded_wallet_deltas: list[tuple[Wallet, Decimal, Decimal]] = []
             for i in range(1, 51):
                 dealer = dealers_by_code[f"BAYI-{i:03d}"]
+                _, _, balance, reserved = REALISTIC_DEALERS[i - 1]
                 if dealer.id in wallets_by_dealer:
+                    wallet = wallets_by_dealer[dealer.id]
+                    if dealer.status == DealerStatus.FROZEN:
+                        wallet.status = WalletStatus.FROZEN
+                    # Upgrade old uniform 10,000.00 seed wallets to realistic balances while keeping ledger reconciled
+                    if wallet.balance == Decimal("10000.00") and wallet.reserved_balance == Decimal("0.00"):
+                        old_total = wallet.balance + wallet.reserved_balance
+                        new_total = balance + reserved
+                        wallet.balance = balance
+                        wallet.reserved_balance = reserved
+                        if new_total > old_total:
+                            upgraded_wallet_deltas.append((wallet, old_total, new_total - old_total))
                     continue
-                if i <= len(REALISTIC_DEALERS):
-                    _, _, balance, reserved = REALISTIC_DEALERS[i - 1]
-                else:
-                    balance = Decimal(f"{((i - 1) * 15400) + 12000}.00")
-                    reserved = Decimal("0.00")
                 wallet = Wallet(
                     company_id=existing_company.id,
                     dealer_id=dealer.id,
@@ -130,6 +158,17 @@ async def seed() -> None:
                 added_wallets.append(wallet)
                 wallets_by_dealer[dealer.id] = wallet
             await db.flush()
+
+            for wallet, old_total, delta in upgraded_wallet_deltas:
+                db.add(LedgerEntry(
+                    company_id=existing_company.id,
+                    wallet_id=wallet.id,
+                    transfer_id=None,
+                    direction=LedgerDirection.CREDIT,
+                    amount=delta,
+                    balance_before=old_total,
+                    balance_after=old_total + delta,
+                ))
 
             risk_rule = await db.execute(
                 select(RiskRule).where(RiskRule.company_id == existing_company.id, RiskRule.dealer_id.is_(None))
@@ -213,8 +252,50 @@ async def seed() -> None:
                     role=role,
                 ))
                 added += 1
+            await db.flush()
+
+            # Ensure realistic pending approval transfers exist matching reserved balances
+            pending_existing = await db.execute(
+                select(Transfer).where(
+                    Transfer.company_id == existing_company.id,
+                    Transfer.status == TransferStatus.PENDING_APPROVAL,
+                )
+            )
+            added_pending = 0
+            if len(pending_existing.scalars().all()) == 0:
+                users_by_email_res = await db.execute(select(User).where(User.company_id == existing_company.id))
+                users_by_email = {u.email.lower(): u for u in users_by_email_res.scalars().all()}
+                maker_1 = users_by_email.get("yusuf.dunya@megagross.com") or users_by_email.get("bayi1@megagross.com")
+                maker_2 = users_by_email.get("yusuf.aykut@megagross.com") or maker_1
+                pending_specs = [
+                    ("BAYI-001", "BAYI-002", Decimal("75000.00"), maker_1),
+                    ("BAYI-002", "BAYI-003", Decimal("120000.00"), maker_2),
+                    ("BAYI-006", "BAYI-007", Decimal("64500.00"), maker_1),
+                    ("BAYI-009", "BAYI-010", Decimal("88000.00"), maker_2),
+                ]
+                for src_code, dst_code, amt, maker in pending_specs:
+                    src_d = dealers_by_code.get(src_code)
+                    dst_d = dealers_by_code.get(dst_code)
+                    if not src_d or not dst_d or not maker:
+                        continue
+                    src_w = wallets_by_dealer.get(src_d.id)
+                    dst_w = wallets_by_dealer.get(dst_d.id)
+                    if not src_w or not dst_w or src_w.reserved_balance < amt:
+                        continue
+                    db.add(Transfer(
+                        company_id=existing_company.id,
+                        idempotency_key=uuid.uuid4(),
+                        type=TransferType.B2B_TRANSFER,
+                        sender_wallet_id=src_w.id,
+                        receiver_wallet_id=dst_w.id,
+                        amount=amt,
+                        status=TransferStatus.PENDING_APPROVAL,
+                        initiated_by=maker.id,
+                    ))
+                    added_pending += 1
+
             await db.commit()
-            print(f"Seed completed (MEGA). Added {added_dealers} dealers, {len(added_wallets)} wallets, {added} demo users; refreshed {updated_demo_labels} generic demo labels.")
+            print(f"Seed completed (MEGA). Added {added_dealers} dealers, {len(added_wallets)} wallets, {added} demo users, {added_pending} pending approvals; refreshed {updated_demo_labels} generic demo labels.")
             return
 
         company = Company(
@@ -245,14 +326,8 @@ async def seed() -> None:
 
         # Create 50 realistic dealers
         for i in range(1, 51):
-            if i <= len(REALISTIC_DEALERS):
-                name, region, bal, reserved = REALISTIC_DEALERS[i - 1]
-            else:
-                name = f"Bayi {i:02d} Bölge Dağıtım"
-                region = f"Bölge {((i - 1) % 7) + 1}"
-
-            # Every status represented: Bayi 25 & 40 are FROZEN, others ACTIVE
-            status = DealerStatus.FROZEN if i in (25, 40) else DealerStatus.ACTIVE
+            name, region, _, _ = REALISTIC_DEALERS[i - 1]
+            status = DealerStatus.FROZEN if i in FROZEN_DEALER_INDICES else DealerStatus.ACTIVE
 
             dealer = Dealer(
                 company_id=company.id,
@@ -268,12 +343,8 @@ async def seed() -> None:
 
         # Create Wallets for each dealer
         for idx, dealer in enumerate(dealer_rows):
-            if idx < len(REALISTIC_DEALERS):
-                bal = REALISTIC_DEALERS[idx][2]
-                res = REALISTIC_DEALERS[idx][3]
-            else:
-                bal = Decimal(f"{(idx * 15400) + 12000}.00")
-                res = Decimal("0.00")
+            bal = REALISTIC_DEALERS[idx][2]
+            res = REALISTIC_DEALERS[idx][3]
 
             wallet = Wallet(
                 company_id=company.id,

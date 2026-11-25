@@ -5,10 +5,12 @@ import LandingPage from './pages/LandingPage'
 import LoginPage from './pages/LoginPage'
 import DashboardPage from './pages/DashboardPage'
 import DealersPage from './pages/DealersPage'
+import DealerDetailPage from './pages/DealerDetailPage'
 import TransferPage from './pages/TransferPage'
 import RiskRulesPage from './pages/RiskRulesPage'
 import ReportsPage from './pages/ReportsPage'
 import ApprovalsPage from './pages/ApprovalsPage'
+import AccountSecurityPage from './pages/AccountSecurityPage'
 import Verify2faPage from './pages/Verify2faPage'
 import ResetPasswordPage from './pages/ResetPasswordPage'
 import TopupPage from './pages/TopupPage'
@@ -47,11 +49,13 @@ export default function App() {
       >
         <Route path="dashboard" element={<DashboardPage />} />
         <Route path="dealers" element={<DealersPage />} />
+        <Route path="dealers/:id" element={<DealerDetailPage />} />
         <Route path="transfers/new" element={<TransferPage />} />
         <Route path="transfers/approvals" element={<ApprovalsPage />} />
         <Route path="payments/top-up" element={<TopupPage />} />
         <Route path="risk-rules" element={<RiskRulesPage />} />
         <Route path="reports" element={<ReportsPage />} />
+        <Route path="account/security" element={<AccountSecurityPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

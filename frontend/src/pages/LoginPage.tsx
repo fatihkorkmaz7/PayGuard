@@ -222,11 +222,11 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* Alt Bağlantı */}
+      {/* Alt Bilgi */}
       <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3.5 text-xs font-medium text-slate-500">
-        <span>İki adımlı doğrulama aktif</span>
-        <Link to="/verify-2fa" className="font-semibold text-brand-700 hover:text-brand-600 hover:underline">
-          2FA OTP ile doğrula →
+        <span>Doğrudan kurumsal oturum girişi aktif</span>
+        <Link to="/reset-password" className="font-semibold text-brand-700 hover:text-brand-600 hover:underline">
+          Parola yenile →
         </Link>
       </div>
     </AuthFrame>

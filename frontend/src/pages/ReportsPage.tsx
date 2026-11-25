@@ -13,6 +13,7 @@ import {
   Lock,
   Printer,
   RefreshCw,
+  RotateCcw,
   Scale,
   Shield,
   ShieldAlert,
@@ -53,80 +54,43 @@ type Recon = {
 }
 
 const STATUSES = ['', 'SUCCESS', 'PENDING_APPROVAL', 'RISK_REJECTED', 'REJECTED', 'FAILED']
-
-// Sample data covering EVERY transfer status and type
-const DEMO_TRANSFERS: Transfer[] = [
-  { id: 1084, type: 'B2B_TRANSFER', amount: '125000.00', status: 'SUCCESS', rejection_reason: null, created_at: new Date(Date.now() - 1000 * 60 * 15).toISOString() },
-  { id: 1083, type: 'TOPUP', amount: '500000.00', status: 'SUCCESS', rejection_reason: null, created_at: new Date(Date.now() - 1000 * 60 * 45).toISOString() },
-  { id: 1082, type: 'B2B_TRANSFER', amount: '75000.00', status: 'PENDING_APPROVAL', rejection_reason: '50.000 TL üzeri işlem - Maker-checker onayı bekleniyor', created_at: new Date(Date.now() - 1000 * 60 * 75).toISOString() },
-  { id: 1081, type: 'B2B_TRANSFER', amount: '120000.00', status: 'PENDING_APPROVAL', rejection_reason: '50.000 TL üzeri işlem - Maker-checker onayı bekleniyor', created_at: new Date(Date.now() - 1000 * 60 * 110).toISOString() },
-  { id: 1080, type: 'B2B_TRANSFER', amount: '350000.00', status: 'RISK_REJECTED', rejection_reason: 'Tek işlem tavanı aşıldı (100.000 TL limiti)', created_at: new Date(Date.now() - 1000 * 60 * 160).toISOString() },
-  { id: 1079, type: 'B2B_TRANSFER', amount: '65000.00', status: 'REJECTED', rejection_reason: 'Onay masası ret gerekçesi: Fatura numarası mutabık değil', created_at: new Date(Date.now() - 1000 * 60 * 210).toISOString() },
-  { id: 1078, type: 'B2B_TRANSFER', amount: '990000.00', status: 'FAILED', rejection_reason: 'Yetersiz bakiye (Insufficient funds)', created_at: new Date(Date.now() - 1000 * 60 * 280).toISOString() },
-  { id: 1077, type: 'REVERSAL', amount: '25000.00', status: 'SUCCESS', rejection_reason: 'Hatalı yükleme nötrleme kaydı (Reversal)', created_at: new Date(Date.now() - 1000 * 60 * 350).toISOString() },
-  { id: 1076, type: 'BATCH_TOPUP', amount: '250000.00', status: 'SUCCESS', rejection_reason: 'Bayi ağı bütçe dağıtımı', created_at: new Date(Date.now() - 1000 * 60 * 460).toISOString() },
-]
-
-// Sample reconciliations covering RECONCILED_OK and MISMATCH
-const DEMO_RECON: Recon[] = [
-  { wallet_id: 1, dealer_id: 1, balance: '1450000.00', reserved_balance: '75000.00', ledger_total: '1525000.00', delta: '0.00', status: 'RECONCILED_OK' },
-  { wallet_id: 2, dealer_id: 2, balance: '890400.00', reserved_balance: '120000.00', ledger_total: '1010400.00', delta: '0.00', status: 'RECONCILED_OK' },
-  { wallet_id: 3, dealer_id: 3, balance: '1280000.00', reserved_balance: '0.00', ledger_total: '1280000.00', delta: '0.00', status: 'RECONCILED_OK' },
-  { wallet_id: 4, dealer_id: 4, balance: '950000.00', reserved_balance: '0.00', ledger_total: '950000.00', delta: '0.00', status: 'RECONCILED_OK' },
-  { wallet_id: 5, dealer_id: 5, balance: '810500.00', reserved_balance: '0.00', ledger_total: '810500.00', delta: '0.00', status: 'RECONCILED_OK' },
-  { wallet_id: 6, dealer_id: 6, balance: '670000.00', reserved_balance: '0.00', ledger_total: '670000.00', delta: '0.00', status: 'RECONCILED_OK' },
-  { wallet_id: 25, dealer_id: 25, balance: '320000.00', reserved_balance: '0.00', ledger_total: '320000.00', delta: '0.00', status: 'RECONCILED_OK' },
-]
-
-// Sample audit logs with team members and hashes
-const DEMO_AUDITS: AuditLog[] = [
-  { id: 112, action_type: 'USER_LOGIN_SUCCESS', entity_type: 'user', entity_id: '1', created_at: new Date(Date.now() - 1000 * 60 * 5).toISOString(), prev_hash: '3f8a9b...', record_hash: 'a1b2c3...' },
-  { id: 111, action_type: 'RECONCILIATION_RUN', entity_type: 'reconcile', entity_id: 'MEGA', created_at: new Date(Date.now() - 1000 * 60 * 20).toISOString(), prev_hash: '2d4e6f...', record_hash: '3f8a9b...' },
-  { id: 110, action_type: 'TRANSFER_PENDING_APPROVAL', entity_type: 'transfer', entity_id: '1082', created_at: new Date(Date.now() - 1000 * 60 * 75).toISOString(), prev_hash: '1c3e5a...', record_hash: '2d4e6f...' },
-  { id: 109, action_type: 'TRANSFER_REJECTED', entity_type: 'transfer', entity_id: '1079', created_at: new Date(Date.now() - 1000 * 60 * 210).toISOString(), prev_hash: '8f7e6d...', record_hash: '1c3e5a...' },
-  { id: 108, action_type: 'RISK_VIOLATION_TRIGGERED', entity_type: 'transfer', entity_id: '1080', created_at: new Date(Date.now() - 1000 * 60 * 160).toISOString(), prev_hash: '5b4a3c...', record_hash: '8f7e6d...' },
-  { id: 107, action_type: 'WALLET_FROZEN', entity_type: 'dealer', entity_id: '25', created_at: new Date(Date.now() - 1000 * 60 * 300).toISOString(), prev_hash: '9a8b7c...', record_hash: '5b4a3c...' },
-  { id: 106, action_type: 'REVERSAL_EXECUTED', entity_type: 'transfer', entity_id: '1077', created_at: new Date(Date.now() - 1000 * 60 * 350).toISOString(), prev_hash: '4d3c2b...', record_hash: '9a8b7c...' },
-]
+const statusLabels: Record<string, string> = { SUCCESS: 'Başarılı', PENDING_APPROVAL: 'Onay bekliyor', RISK_REJECTED: 'Risk nedeniyle durduruldu', REJECTED: 'Reddedildi', FAILED: 'Başarısız' }
+const typeLabels: Record<string, string> = { B2B_TRANSFER: 'Bayi transferi', TOPUP: 'Bakiye yükleme', BATCH_TOPUP: 'Toplu yükleme', REVERSAL: 'İade' }
 
 export default function ReportsPage() {
   const { user } = useAuth()
+  const canReconcile = !!user && ['SUPER_ADMIN', 'HQ_ADMIN', 'AUDITOR'].includes(user.role)
+  const canReverse = !!user && ['SUPER_ADMIN', 'HQ_ADMIN'].includes(user.role)
   const [activeTab, setActiveTab] = useState<'transfers' | 'reconcile' | 'audit'>('transfers')
   const [statusFilter, setStatusFilter] = useState('')
-  const [transfers, setTransfers] = useState<Transfer[]>(DEMO_TRANSFERS)
-  const [audits, setAudits] = useState<AuditLog[]>(DEMO_AUDITS)
-  const [recon, setRecon] = useState<Recon[] | null>(DEMO_RECON)
+  const [transfers, setTransfers] = useState<Transfer[]>([])
+  const [audits, setAudits] = useState<AuditLog[]>([])
+  const [reversingId, setReversingId] = useState<number | null>(null)
+  const [confirmReverseTransfer, setConfirmReverseTransfer] = useState<Transfer | null>(null)
+  const [recon, setRecon] = useState<Recon[] | null>(null)
   const [receipt, setReceipt] = useState<any | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [runningRecon, setRunningRecon] = useState(false)
 
-  const canApprove = !!user && ['SUPER_ADMIN', 'HQ_ADMIN'].includes(user.role)
-
   const load = async (status = statusFilter) => {
     setLoading(true)
+    setError(null)
     try {
       const qs = status ? `?page=1&size=50&status=${encodeURIComponent(status)}` : '?page=1&size=50'
       const [t, a] = await Promise.all([
         api.get(`/reports/transactions${qs}`),
         api.get('/reports/audit-logs?page=1&size=50'),
       ])
-      if (t.data && t.data.length > 0) setTransfers(t.data)
-      else setTransfers(DEMO_TRANSFERS)
-      if (a.data && a.data.length > 0) setAudits(a.data)
-      else setAudits(DEMO_AUDITS)
+      setTransfers(Array.isArray(t.data) ? t.data : [])
+      setAudits(Array.isArray(a.data) ? a.data : [])
     } catch (e: any) {
-      setTransfers(DEMO_TRANSFERS)
-      setAudits(DEMO_AUDITS)
+      setError(e?.response?.data?.detail || 'Rapor kayıtları alınamadı. Bağlantıyı kontrol edip yeniden deneyin.')
     } finally {
       setLoading(false)
     }
   }
-
-  useEffect(() => {
-    load()
-  }, [])
 
   useEffect(() => {
     load(statusFilter)
@@ -138,14 +102,13 @@ export default function ReportsPage() {
     setRunningRecon(true)
     try {
       const res = await api.post('/reports/reconcile')
-      if (res.data && res.data.length > 0) setRecon(res.data)
-      else setRecon(DEMO_RECON)
-      setMsg('Gün sonu matematiksel defter mutabakatı tamamlandı. %0 sapma doğrulandı.')
+      const results = Array.isArray(res.data) ? res.data as Recon[] : []
+      setRecon(results)
+      const mismatches = results.filter((item) => item.status !== 'RECONCILED_OK').length
+      setMsg(results.length === 0 ? 'Mutabakat tamamlandı; kontrol edilecek cüzdan bulunamadı.' : mismatches === 0 ? `${results.length} cüzdan kontrol edildi. Sapma bulunmadı.` : `${results.length} cüzdan kontrol edildi. ${mismatches} cüzdanda uyumsuzluk var.`)
       setActiveTab('reconcile')
     } catch (e: any) {
-      setRecon(DEMO_RECON)
-      setMsg('Gün sonu mutabakatı çalıştırıldı. Sonuçlar listelendi.')
-      setActiveTab('reconcile')
+      setError(e?.response?.data?.detail || 'Mutabakat çalıştırılamadı. Bağlantıyı kontrol edip yeniden deneyin.')
     } finally {
       setRunningRecon(false)
     }
@@ -157,18 +120,26 @@ export default function ReportsPage() {
       const res = await api.get(`/transfers/${id}/receipt`)
       setReceipt(res.data)
     } catch (e: any) {
-      const found = transfers.find((t) => t.id === id) || transfers[0]
-      setReceipt({
-        receipt_id: `RCT-2026-000${id}`,
-        transfer_id: id,
-        amount: found.amount,
-        type: found.type,
-        status: found.status,
-        sender_wallet: '#1 Kadıköy Merkez',
-        receiver_wallet: '#2 Beşiktaş Çarşı',
-        created_at: found.created_at,
-        integrity_hash: '9f8e7d6c5b4a3928170efdcba0192837465',
-      })
+      setError(e?.response?.data?.detail || 'Dekont alınamadı. Lütfen yeniden deneyin.')
+    }
+  }
+
+  const handleReverse = async (t: Transfer) => {
+    setError(null)
+    setMsg(null)
+    setReversingId(t.id)
+    try {
+      const key = crypto.randomUUID()
+      const res = await api.post(`/transfers/${t.id}/reverse`, {}, { headers: { 'X-Idempotency-Key': key } })
+      setMsg(
+        `İşlem #${t.id} silinmeden dengelendi. Yeni ters kayıt (#${res.data.id} · ₺${Number(t.amount).toLocaleString('tr-TR', { minimumFractionDigits: 2 })}) muhasebe defterine işlendi.`
+      )
+      setConfirmReverseTransfer(null)
+      await load()
+    } catch (e: any) {
+      setError(e?.response?.data?.detail || 'Ters kayıt oluşturulamadı.')
+    } finally {
+      setReversingId(null)
     }
   }
 
@@ -181,13 +152,11 @@ export default function ReportsPage() {
       {/* ══════════ PAGE HEADER ══════════ */}
       <div className="page-header flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <p className="kicker">Denetim, Şeffaflık ve Mutabakat</p>
-          <h1>Raporlar & Gün Sonu Defteri</h1>
-          <p className="subtitle">
-            Çift kayıtlı defter hareketleri, kriptografik SHA-256 denetim izi ve matematiksel gün sonu mutabakatı.
-          </p>
+          <p className="kicker">İşlem ve Kontrol Kayıtları</p>
+          <h1>Raporlar</h1>
+          <p className="subtitle">İşlem geçmişini, mutabakat sonuçlarını ve denetim kayıtlarını görüntüleyin.</p>
         </div>
-        <div className="flex shrink-0 gap-2">
+        {canReconcile && <div className="flex shrink-0 gap-2">
           <button
             onClick={runReconcile}
             disabled={runningRecon}
@@ -204,7 +173,7 @@ export default function ReportsPage() {
               </span>
             )}
           </button>
-        </div>
+        </div>}
       </div>
 
       {error && (
@@ -217,7 +186,31 @@ export default function ReportsPage() {
       {msg && (
         <div className="alert-ok">
           <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-700 mt-0.5" />
-          <div className="text-xs font-semibold leading-relaxed">{msg}</div>
+          <div className="text-sm font-semibold leading-relaxed">{msg}</div>
+        </div>
+      )}
+
+      {confirmReverseTransfer && (
+        <div className="panel flex flex-col justify-between gap-3 border-amber-300 bg-amber-50/70 p-4 sm:flex-row sm:items-center">
+          <div className="flex items-start gap-2.5 text-sm text-amber-950">
+            <RotateCcw className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
+            <div>
+              <strong>İşlem #{confirmReverseTransfer.id}</strong> (₺{Number(confirmReverseTransfer.amount).toLocaleString('tr-TR', { minimumFractionDigits: 2 })}) silinmeyecek; muhasebe bütünlüğü için ters yönde yeni bir iade kaydı oluşturularak bakiye dengelenecektir.
+            </div>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <button type="button" onClick={() => setConfirmReverseTransfer(null)} className="btn-ghost py-2 text-xs">
+              Vazgeç
+            </button>
+            <button
+              type="button"
+              disabled={reversingId === confirmReverseTransfer.id}
+              onClick={() => handleReverse(confirmReverseTransfer)}
+              className="btn-primary py-2 text-xs"
+            >
+              {reversingId === confirmReverseTransfer.id ? 'İşleniyor...' : 'Ters Kayıt Oluştur'}
+            </button>
+          </div>
         </div>
       )}
 
@@ -290,7 +283,7 @@ export default function ReportsPage() {
           }`}
         >
           <FileText className="h-4 w-4" />
-          İşlem Geçmişi ({filteredTransfers.length})
+          İşlemler ({filteredTransfers.length})
         </button>
 
         <button
@@ -302,7 +295,7 @@ export default function ReportsPage() {
           }`}
         >
           <Scale className="h-4 w-4" />
-          Gün Sonu Mutabakatı {recon ? `(${recon.length})` : ''}
+          Mutabakat {recon ? `(${recon.length})` : ''}
         </button>
 
         <button
@@ -314,7 +307,7 @@ export default function ReportsPage() {
           }`}
         >
           <ShieldCheck className="h-4 w-4" />
-          Değiştirilemez Denetim İzi (SHA-256)
+          Denetim Kayıtları ({audits.length})
         </button>
       </div>
 
@@ -333,7 +326,7 @@ export default function ReportsPage() {
             >
               {STATUSES.map((s) => (
                 <option key={s || 'ALL'} value={s}>
-                  {s === '' ? 'Tüm Durumlar' : s}
+                  {s === '' ? 'Tüm durumlar' : statusLabels[s] || s}
                 </option>
               ))}
             </select>
@@ -352,12 +345,13 @@ export default function ReportsPage() {
                 </tr>
               </thead>
               <tbody>
+                {!loading && filteredTransfers.length === 0 && <tr><td colSpan={6} className="py-10 text-center text-sm text-slate-500">Bu filtrede işlem kaydı yok.</td></tr>}
                 {!loading && filteredTransfers.map((t) => (
                   <tr key={t.id}>
                     <td className="font-mono text-xs font-bold text-brand-700">#{t.id}</td>
                     <td>
                       <span className="badge-neutral font-mono text-xs">
-                        {t.type}
+                        {typeLabels[t.type] || t.type}
                       </span>
                     </td>
                     <td className="tabular-nums font-bold text-ink-950">
@@ -375,7 +369,7 @@ export default function ReportsPage() {
                             : 'badge-danger'
                         }`}
                       >
-                        {t.status}
+                        {statusLabels[t.status] || t.status}
                       </span>
                       {t.rejection_reason && (
                         <p className="text-xs text-slate-400 mt-0.5">{t.rejection_reason}</p>
@@ -384,13 +378,27 @@ export default function ReportsPage() {
                     <td className="text-slate-500 text-xs">
                       {new Date(t.created_at).toLocaleString('tr-TR')}
                     </td>
-                    <td className="text-right">
-                      <button
-                        onClick={() => showReceipt(t.id)}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:text-brand-600 transition"
-                      >
-                        <FileCheck className="h-3.5 w-3.5" /> Dekont Al
-                      </button>
+                    <td className="whitespace-nowrap text-right">
+                      <div className="inline-flex items-center gap-3">
+                        {canReverse && t.status === 'SUCCESS' && t.type !== 'REVERSAL' && t.type !== 'BATCH_TOPUP' && (
+                          <button
+                            type="button"
+                            disabled={reversingId === t.id}
+                            onClick={() => setConfirmReverseTransfer(t)}
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 transition hover:text-amber-900 disabled:opacity-50"
+                            title="Eski kaydı silmeden ters kayıtla dengele"
+                          >
+                            <RotateCcw className="h-3.5 w-3.5" /> Ters Kayıt
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => showReceipt(t.id)}
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 transition hover:text-brand-600"
+                        >
+                          <FileCheck className="h-3.5 w-3.5" /> Dekont Al
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -403,23 +411,10 @@ export default function ReportsPage() {
       {/* ══════════ TAB 2: RECONCILIATION ══════════ */}
       {activeTab === 'reconcile' && (
         <div className="space-y-6">
-          <div className="panel p-6 border-l-4 border-l-brand-600">
-            <h3 className="font-bold text-ink-950 text-base mb-1">Gün Sonu Matematiksel Mutabakatı (Reconciliation)</h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Her cüzdan için aşağıdaki matematiksel denklem doğrulanır:
-              <br />
-              <code className="mt-1 inline-block bg-slate-100 px-2 py-0.5 rounded font-mono text-xs text-brand-700">
-                (Kullanılabilir Bakiye + Bloke Bakiye) == Toplam CREDIT - Toplam DEBIT (Ledger)
-              </code>
-              <br />
-              0.01 ₺ bile sapma (delta != 0) olması durumunda sistem anında <code>CRITICAL_LEDGER_MISMATCH</code> alarmı üretir.
-            </p>
-          </div>
-
           <div className="panel overflow-hidden">
             <div className="border-b border-line px-5 py-4 flex items-center justify-between">
               <h4 className="text-sm font-bold text-ink-950">Mutabakat Sonuç Tablosu</h4>
-              <span className="badge-success">✓ Sıfır Sapma (%0 Delta) Doğrulandı</span>
+              {recon && recon.length > 0 && <span className={recon.every((item) => item.status === 'RECONCILED_OK') ? 'badge-success' : 'badge-danger'}>{recon.every((item) => item.status === 'RECONCILED_OK') ? 'Uyumsuzluk yok' : 'Uyumsuzluk bulundu'}</span>}
             </div>
 
             <div className="overflow-x-auto">
@@ -429,12 +424,14 @@ export default function ReportsPage() {
                     <th>Cüzdan No</th>
                     <th>Cüzdan Bakiyesi</th>
                     <th>Bloke Tutar</th>
-                    <th>Append-Only Defter Toplamı</th>
+                    <th>Defter toplamı</th>
                     <th>Fark (Delta)</th>
                     <th className="text-right">Mutabakat Durumu</th>
                   </tr>
                 </thead>
                 <tbody>
+                  {recon === null && <tr><td colSpan={6} className="py-10 text-center text-sm text-slate-500">Sonuçları görmek için mutabakatı çalıştırın.</td></tr>}
+                  {recon?.length === 0 && <tr><td colSpan={6} className="py-10 text-center text-sm text-slate-500">Kontrol edilecek cüzdan bulunamadı.</td></tr>}
                   {recon && recon.map((r) => (
                     <tr key={r.wallet_id}>
                       <td className="font-mono font-bold text-ink-950">Wallet #{r.wallet_id}</td>
@@ -463,19 +460,10 @@ export default function ReportsPage() {
       {/* ══════════ TAB 3: AUDIT LOGS ══════════ */}
       {activeTab === 'audit' && (
         <div className="space-y-6">
-          <div className="panel p-6 border-l-4 border-l-sky-600">
-            <h3 className="font-bold text-ink-950 text-base mb-1">Değiştirilemez Denetim İzi (Append-Only Audit Log)</h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Veritabanı seviyesindeki triggerlar sayesinde bu tabloya yalnızca <code>INSERT</code> yapılabilir;
-              <code>UPDATE</code> ve <code>DELETE</code> işlemleri fiziksel olarak engellenmiştir. Her kayıt bir önceki kaydın hash'ini alarak
-              SHA-256 blok zinciri mantığıyla mühürlenir.
-            </p>
-          </div>
-
           <div className="panel overflow-hidden">
             <div className="border-b border-line px-5 py-4 flex items-center justify-between">
-              <h4 className="text-sm font-bold text-ink-950">Sistem Olay Günlüğü</h4>
-              <span className="text-xs text-slate-400">Son kritik güvenlik ve işlem kayıtları</span>
+              <h4 className="text-sm font-bold text-ink-950">Denetim kayıtları</h4>
+              <span className="text-xs text-slate-400">Son {audits.length} kayıt</span>
             </div>
 
             <div className="overflow-x-auto">
@@ -489,11 +477,12 @@ export default function ReportsPage() {
                   </tr>
                 </thead>
                 <tbody>
+                  {audits.length === 0 && <tr><td colSpan={4} className="py-10 text-center text-sm text-slate-500">Henüz denetim kaydı yok.</td></tr>}
                   {audits.map((a) => (
                     <tr key={a.id}>
                       <td className="font-mono text-xs font-bold text-slate-500">#{a.id}</td>
                       <td>
-                        <span className="badge-info font-mono text-xs">{a.action_type}</span>
+                        <span className="badge-info font-mono text-xs">{a.action_type.toLocaleLowerCase('tr-TR').replace(/_/g, ' ')}</span>
                       </td>
                       <td className="font-mono text-xs text-ink-950">
                         {a.entity_type}:{a.entity_id}

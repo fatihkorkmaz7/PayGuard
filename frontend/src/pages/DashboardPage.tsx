@@ -12,7 +12,6 @@ import {
   Wallet,
 } from 'lucide-react'
 import api from '../api/client'
-import { useAuth } from '../auth/AuthContext'
 
 /* ─── Types ───────────────────────────────────────────── */
 type Dealer = { id: number; name: string; status: string; wallet?: { balance: string; reserved_balance: string; status: string } }
@@ -105,7 +104,6 @@ function Sparkline({ data, color = '#2F6B58' }: { data: number[]; color?: string
 }
 
 export default function DashboardPage() {
-  const { user } = useAuth()
   const [dealers, setDealers] = useState<Dealer[]>(DEMO_DEALERS)
   const [transfers, setTransfers] = useState<Transfer[]>(DEMO_TRANSFERS)
   const [error, setError] = useState<string | null>(null)
@@ -189,11 +187,8 @@ export default function DashboardPage() {
     <div className="space-y-8">
       {/* Page Header */}
       <div className="page-header">
-        <p className="kicker">Çalışma Alanı & Konsolide Görünüm</p>
         <h1>Günlük Özet</h1>
-        <p className="subtitle">
-          {user?.email} · {new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-        </p>
+        <p className="subtitle">Bakiye, transfer ve onay durumlarının güncel görünümü.</p>
       </div>
 
       {error && (
@@ -252,7 +247,7 @@ export default function DashboardPage() {
           )}
         </Link>
         <Link to="/payments/top-up" className="btn-secondary">
-          <Wallet className="h-4 w-4" /> Bakiye Yükle (POS)
+          <Wallet className="h-4 w-4" /> Bakiye Yükle
         </Link>
         <Link to="/reports" className="btn-secondary">
           <Clock className="h-4 w-4" /> Gün Sonu Mutabakatı
