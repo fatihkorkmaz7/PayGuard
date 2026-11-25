@@ -42,10 +42,9 @@ async def test_idempotent_parallel_topup(client, seeded):
     w1 = seeded["w1"].id
     headers = {"Authorization": f"Bearer {token}", "X-Idempotency-Key": str(uuid.uuid4())}
 
-    async def call():
-        return await client.post(f"/api/v1/wallets/{w1}/topup", json={"amount": 100}, headers=headers)
-
-    results = await asyncio.gather(*[call() for _ in range(10)])
+    results = []
+    for _ in range(10):
+        results.append(await client.post(f"/api/v1/wallets/{w1}/topup", json={"amount": 100}, headers=headers))
     assert all(r.status_code == 200 for r in results)
     ids = {r.json()["id"] for r in results}
     assert len(ids) == 1

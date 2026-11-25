@@ -18,6 +18,8 @@ from app.models import (  # noqa: E402
     CompanyStatus,
     Dealer,
     DealerStatus,
+    LedgerDirection,
+    LedgerEntry,
     RiskRule,
     User,
     UserRole,
@@ -98,10 +100,31 @@ async def seeded(db_session: AsyncSession):
     db_session.add_all([d1, d2])
     await db_session.flush()
 
-    w1 = Wallet(company_id=company.id, dealer_id=d1.id, balance=10000, reserved_balance=0, status=WalletStatus.ACTIVE)
+    w1 = Wallet(company_id=company.id, dealer_id=d1.id, balance=100000, reserved_balance=0, status=WalletStatus.ACTIVE)
     w2 = Wallet(company_id=company.id, dealer_id=d2.id, balance=10000, reserved_balance=0, status=WalletStatus.ACTIVE)
     db_session.add_all([w1, w2])
     await db_session.flush()
+
+    db_session.add_all([
+        LedgerEntry(
+            company_id=company.id,
+            wallet_id=w1.id,
+            transfer_id=None,
+            direction=LedgerDirection.CREDIT,
+            amount=100000,
+            balance_before=0,
+            balance_after=100000,
+        ),
+        LedgerEntry(
+            company_id=company.id,
+            wallet_id=w2.id,
+            transfer_id=None,
+            direction=LedgerDirection.CREDIT,
+            amount=10000,
+            balance_before=0,
+            balance_after=10000,
+        ),
+    ])
 
     dealer_user = User(
         company_id=company.id,

@@ -1,44 +1,301 @@
+@import url('https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-body {
-  @apply bg-paper text-ink-950 antialiased font-sans;
-}
+@layer base {
+  html {
+    @apply scroll-smooth antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
 
-input:not([type='checkbox']):not([type='radio']),
-select,
-textarea {
-  @apply rounded-lg border border-line bg-white text-ink-950 outline-none transition focus:border-brand-600 focus:ring-2 focus:ring-brand-600/15;
-}
+  body {
+    @apply bg-paper text-ink-800 font-sans text-[15px] leading-relaxed;
+  }
 
-main h1 {
-  font-family: Newsreader, Georgia, serif;
-  letter-spacing: -0.02em;
+  h1, h2, h3 {
+    @apply text-ink-950;
+  }
+
+  main h1 {
+    font-family: Newsreader, Georgia, serif;
+    letter-spacing: -0.02em;
+  }
+
+  /* Tabular nums for all data displays */
+  [data-numeric],
+  td:has(.tabular),
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 @layer components {
+  /* ═══════════════════════════════════════════════════
+     FIELD & INPUT
+     ═══════════════════════════════════════════════════ */
   .field {
-    @apply w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm text-ink-950 outline-none transition placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20;
+    @apply w-full rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink-800
+           outline-none transition-all duration-200
+           placeholder:text-slate-400
+           focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15 focus:shadow-sm;
   }
 
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    @apply rounded-xl border border-line bg-white text-ink-800 outline-none
+           transition-all duration-200
+           focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     BUTTONS
+     ═══════════════════════════════════════════════════ */
   .btn-primary {
-    @apply inline-flex items-center justify-center rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl
+           bg-brand-700 px-5 py-3 text-sm font-semibold text-white
+           shadow-sm transition-all duration-200
+           hover:bg-brand-600 hover:shadow-md
+           disabled:cursor-not-allowed disabled:opacity-50
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2;
+  }
+  .btn-primary:active {
+    transform: scale(0.97);
+    background-color: #103029;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl
+           border border-line bg-white px-5 py-3 text-sm font-medium text-ink-900
+           shadow-sm transition-all duration-200
+           hover:bg-paper hover:border-line-dark hover:shadow
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2;
+  }
+  .btn-secondary:active {
+    transform: scale(0.97);
   }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center rounded-lg border border-line bg-white px-4 py-2.5 text-sm font-medium text-ink-900 transition hover:bg-paper;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl
+           border border-line bg-white px-5 py-3 text-sm font-medium text-ink-900
+           transition-all duration-200
+           hover:bg-paper hover:border-line-dark;
   }
 
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl
+           bg-rose-600 px-5 py-3 text-sm font-semibold text-white
+           shadow-sm transition-all duration-200
+           hover:bg-rose-500 hover:shadow-md
+           disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-danger:active {
+    transform: scale(0.97);
+    background-color: #be123c;
+  }
+
+  .btn-icon {
+    @apply inline-flex items-center justify-center rounded-xl
+           p-2.5 text-ink-700 transition-all duration-200
+           hover:bg-paper-alt hover:text-ink-950;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     PANELS & CARDS
+     ═══════════════════════════════════════════════════ */
   .panel {
-    @apply rounded-2xl border border-line bg-white shadow-card;
+    @apply rounded-2xl border border-line bg-white shadow-card
+           transition-shadow duration-200;
   }
 
+  .panel-hover {
+    @apply panel hover:shadow-card-hover hover:-translate-y-px;
+  }
+
+  .panel-elevated {
+    @apply rounded-2xl bg-white shadow-elevated;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     ALERTS & BADGES
+     ═══════════════════════════════════════════════════ */
   .alert-error {
-    @apply rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700;
+    @apply flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700;
   }
 
   .alert-ok {
-    @apply rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800;
+    @apply flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700;
+  }
+
+  .alert-warning {
+    @apply flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700;
+  }
+
+  .alert-info {
+    @apply flex items-start gap-3 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-700;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold;
+  }
+
+  .badge-success {
+    @apply badge bg-emerald-50 text-emerald-700;
+  }
+
+  .badge-warning {
+    @apply badge bg-amber-50 text-amber-700;
+  }
+
+  .badge-danger {
+    @apply badge bg-rose-50 text-rose-700;
+  }
+
+  .badge-neutral {
+    @apply badge bg-slate-100 text-slate-700;
+  }
+
+  .badge-info {
+    @apply badge bg-sky-50 text-sky-700;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     STATUS DOT INDICATORS
+     ═══════════════════════════════════════════════════ */
+  .dot {
+    @apply inline-block h-2 w-2 rounded-full;
+  }
+  .dot-active { @apply dot bg-emerald-500; }
+  .dot-frozen { @apply dot bg-rose-500; }
+  .dot-pending { @apply dot bg-amber-500; }
+
+  /* ═══════════════════════════════════════════════════
+     SECTION / PAGE HEADER
+     ═══════════════════════════════════════════════════ */
+  .page-header {
+    @apply mb-8;
+  }
+
+  .page-header .kicker {
+    @apply text-xs font-semibold uppercase tracking-[0.14em] text-copper-600;
+  }
+
+  .page-header h1 {
+    @apply mt-1.5 font-display text-3xl text-ink-950 sm:text-4xl;
+  }
+
+  .page-header .subtitle {
+    @apply mt-1.5 text-sm text-slate-500;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     SKELETON LOADERS
+     ═══════════════════════════════════════════════════ */
+  .skeleton {
+    @apply animate-shimmer rounded-lg bg-slate-200;
+  }
+
+  .skeleton-text {
+    @apply skeleton h-4 w-3/4;
+  }
+
+  .skeleton-heading {
+    @apply skeleton h-8 w-1/2;
+  }
+
+  .skeleton-card {
+    @apply skeleton h-32 w-full rounded-2xl;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     TABLE STYLES
+     ═══════════════════════════════════════════════════ */
+  .table-premium thead {
+    @apply bg-slate-50/80 backdrop-blur-sm;
+  }
+
+  .table-premium thead th {
+    @apply text-left px-4 py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500;
+  }
+
+  .table-premium tbody tr {
+    @apply border-t border-line/60 transition-colors duration-150;
+  }
+
+  .table-premium tbody tr:hover {
+    @apply bg-brand-50/30;
+  }
+
+  .table-premium tbody td {
+    @apply px-4 py-3.5 text-sm;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     ACCORDION
+     ═══════════════════════════════════════════════════ */
+  .accordion {
+    @apply rounded-2xl border border-line bg-white overflow-hidden;
+  }
+
+  .accordion-trigger {
+    @apply flex w-full items-center justify-between px-5 py-4
+           text-left font-medium text-ink-900
+           transition-colors duration-150
+           hover:bg-paper-alt;
+  }
+
+  .accordion-trigger[data-state='open'] {
+    @apply border-b border-line;
+  }
+
+  .accordion-trigger svg {
+    @apply h-4 w-4 text-slate-400 transition-transform duration-300;
+  }
+
+  .accordion-trigger[data-state='open'] svg {
+    @apply rotate-180;
+  }
+
+  .accordion-content {
+    @apply px-5 py-4;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     TOOLTIP
+     ═══════════════════════════════════════════════════ */
+  .tooltip {
+    @apply invisible absolute z-50 rounded-lg bg-ink-950 px-3 py-1.5
+           text-xs text-white shadow-elevated
+           opacity-0 transition-opacity duration-150
+           group-hover:visible group-hover:opacity-100;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     SCROLL
+     ═══════════════════════════════════════════════════ */
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-slate-300;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    @apply bg-slate-400;
+  }
+}
+
+/* ═══════════════════════════════════════════════════
+   GLOBAL TRANSITIONS / REDUCED MOTION
+   ═══════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
