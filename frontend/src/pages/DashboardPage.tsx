@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from 'react'
+import { Link } from 'react-router-dom'
 import {
   ArrowRight,
   ArrowUpRight,
@@ -218,19 +219,19 @@ export default function DashboardPage() {
                 {card.featured && <Sparkline data={weeklyTrend} />}
               </div>
               <div className="mt-4">
-                <div className="font-display text-[26px] tabular-nums text-ink-950 leading-tight">{card.value}</div>
-                <div className="mt-1 text-xs text-slate-500 font-medium">{card.label}</div>
+                <div className="font-display text-[28px] tabular-nums text-ink-950 leading-tight">{card.value}</div>
+                <div className="mt-1 text-sm text-slate-600 font-medium">{card.label}</div>
               </div>
               <div className="mt-3 flex items-center gap-2 text-xs">
                 {card.trendUp ? (
                   <span className="inline-flex items-center gap-0.5 text-emerald-600 font-semibold">
-                    <TrendingUp className="h-3 w-3" /> {card.trend}
+                    <TrendingUp className="h-3.5 w-3.5" /> {card.trend}
                   </span>
                 ) : (
-                  <span className="text-slate-400 font-medium">{card.trend}</span>
+                  <span className="text-slate-500 font-medium">{card.trend}</span>
                 )}
                 <span className="text-slate-300">·</span>
-                <span className="text-slate-400">{card.sub}</span>
+                <span className="text-slate-500">{card.sub}</span>
               </div>
             </div>
           )
@@ -239,23 +240,23 @@ export default function DashboardPage() {
 
       {/* Quick Actions */}
       <div className="flex flex-wrap gap-3">
-        <a href="/transfers/new" className="btn-primary">
+        <Link to="/transfers/new" className="btn-primary">
           <ArrowUpRight className="h-4 w-4" /> Yeni Transfer Başlat
-        </a>
-        <a href="/transfers/approvals" className="btn-secondary">
+        </Link>
+        <Link to="/transfers/approvals" className="btn-secondary">
           <ShieldCheck className="h-4 w-4" /> Onay Masası
           {pending > 0 && (
-            <span className="ml-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">
+            <span className="ml-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1 text-xs font-bold text-white">
               {pending}
             </span>
           )}
-        </a>
-        <a href="/payments/top-up" className="btn-secondary">
+        </Link>
+        <Link to="/payments/top-up" className="btn-secondary">
           <Wallet className="h-4 w-4" /> Bakiye Yükle (POS)
-        </a>
-        <a href="/reports" className="btn-secondary">
+        </Link>
+        <Link to="/reports" className="btn-secondary">
           <Clock className="h-4 w-4" /> Gün Sonu Mutabakatı
-        </a>
+        </Link>
       </div>
 
       {/* Recent Transactions Table (Showcasing EVERY Status) */}
@@ -263,11 +264,11 @@ export default function DashboardPage() {
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
           <div>
             <h3 className="font-bold text-ink-950 text-base">Son İşlem Hareketleri</h3>
-            <p className="text-xs text-slate-400 mt-0.5">Tüm durumları içeren defter kayıtları</p>
+            <p className="text-xs text-slate-500 mt-0.5">Tüm durumları içeren defter kayıtları</p>
           </div>
-          <a href="/reports" className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:text-brand-600 transition-colors">
-            Tümünü gör <ArrowRight className="h-3.5 w-3.5" />
-          </a>
+          <Link to="/reports" className="inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:text-brand-600 transition-colors">
+            Tümünü gör <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
         <div className="overflow-x-auto">
           <table className="table-premium w-full">
@@ -285,7 +286,7 @@ export default function DashboardPage() {
                 <tr key={t.id}>
                   <td className="font-mono text-xs font-bold text-brand-700">#{t.id}</td>
                   <td>
-                    <span className="badge-neutral font-mono text-[11px]">
+                    <span className="badge-neutral font-mono text-xs">
                       {t.type === 'B2B_TRANSFER'
                         ? 'Transfer'
                         : t.type === 'TOPUP'
@@ -329,7 +330,7 @@ export default function DashboardPage() {
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs font-bold text-ink-950 truncate max-w-[140px]">{d.name}</span>
                   <span
-                    className={`inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded ${
+                    className={`inline-flex items-center gap-1 text-xs font-semibold px-1.5 py-0.5 rounded ${
                       d.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
                     }`}
                   >
@@ -346,7 +347,7 @@ export default function DashboardPage() {
                     style={{ width: `${Math.min(pct * 3, 100)}%` }}
                   />
                 </div>
-                <div className="mt-1 text-[10px] text-slate-400">Pay: %{pct.toFixed(1)}</div>
+                <div className="mt-1 text-xs text-slate-400">Pay: %{pct.toFixed(1)}</div>
               </div>
             )
           })}

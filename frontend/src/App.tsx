@@ -12,6 +12,11 @@ import ApprovalsPage from './pages/ApprovalsPage'
 import Verify2faPage from './pages/Verify2faPage'
 import ResetPasswordPage from './pages/ResetPasswordPage'
 import TopupPage from './pages/TopupPage'
+import PublicSiteLayout from './components/PublicSiteLayout'
+import PlatformPage from './pages/PlatformPage'
+import ProductPage from './pages/ProductPage'
+import SecurityPage from './pages/SecurityPage'
+import FaqPage from './pages/FaqPage'
 
 function ProtectedRoute({ children }: { children: JSX.Element }) {
   const { user, loading } = useAuth()
@@ -23,7 +28,13 @@ function ProtectedRoute({ children }: { children: JSX.Element }) {
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<LandingPage />} />
+      <Route element={<PublicSiteLayout />}>
+        <Route index element={<LandingPage />} />
+        <Route path="platform" element={<PlatformPage />} />
+        <Route path="urun" element={<ProductPage />} />
+        <Route path="guvenlik" element={<SecurityPage />} />
+        <Route path="sss" element={<FaqPage />} />
+      </Route>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/verify-2fa" element={<Verify2faPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />

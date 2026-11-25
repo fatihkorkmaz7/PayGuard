@@ -187,11 +187,11 @@ export default function ReportsPage() {
             Çift kayıtlı defter hareketleri, kriptografik SHA-256 denetim izi ve matematiksel gün sonu mutabakatı.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex shrink-0 gap-2">
           <button
             onClick={runReconcile}
             disabled={runningRecon}
-            className="btn-primary text-xs py-2.5"
+            className="btn-primary whitespace-nowrap text-sm py-2.5 px-4"
           >
             {runningRecon ? (
               <span className="flex items-center gap-1.5">
@@ -261,7 +261,7 @@ export default function ReportsPage() {
 
               <div>
                 <span className="block text-slate-500 mb-1">Kriptografik İmzalı Bütünlük Özeti:</span>
-                <pre className="text-[10px] bg-slate-100 p-3 rounded-lg overflow-x-auto font-mono text-slate-700">
+                <pre className="text-xs bg-slate-100 p-3 rounded-lg overflow-x-auto font-mono text-slate-700">
                   {JSON.stringify(receipt, null, 2)}
                 </pre>
               </div>
@@ -356,7 +356,7 @@ export default function ReportsPage() {
                   <tr key={t.id}>
                     <td className="font-mono text-xs font-bold text-brand-700">#{t.id}</td>
                     <td>
-                      <span className="badge-neutral font-mono text-[11px]">
+                      <span className="badge-neutral font-mono text-xs">
                         {t.type}
                       </span>
                     </td>
@@ -378,7 +378,7 @@ export default function ReportsPage() {
                         {t.status}
                       </span>
                       {t.rejection_reason && (
-                        <p className="text-[11px] text-slate-400 mt-0.5">{t.rejection_reason}</p>
+                        <p className="text-xs text-slate-400 mt-0.5">{t.rejection_reason}</p>
                       )}
                     </td>
                     <td className="text-slate-500 text-xs">
@@ -408,7 +408,7 @@ export default function ReportsPage() {
             <p className="text-xs text-slate-600 leading-relaxed">
               Her cüzdan için aşağıdaki matematiksel denklem doğrulanır:
               <br />
-              <code className="mt-1 inline-block bg-slate-100 px-2 py-0.5 rounded font-mono text-[11px] text-brand-700">
+              <code className="mt-1 inline-block bg-slate-100 px-2 py-0.5 rounded font-mono text-xs text-brand-700">
                 (Kullanılabilir Bakiye + Bloke Bakiye) == Toplam CREDIT - Toplam DEBIT (Ledger)
               </code>
               <br />
@@ -493,7 +493,7 @@ export default function ReportsPage() {
                     <tr key={a.id}>
                       <td className="font-mono text-xs font-bold text-slate-500">#{a.id}</td>
                       <td>
-                        <span className="badge-info font-mono text-[11px]">{a.action_type}</span>
+                        <span className="badge-info font-mono text-xs">{a.action_type}</span>
                       </td>
                       <td className="font-mono text-xs text-ink-950">
                         {a.entity_type}:{a.entity_id}

@@ -1,6 +1,13 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { CheckCircle2, Landmark, Lock, ShieldCheck, Sparkles } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, Landmark, LockKeyhole } from 'lucide-react'
+
+const highlights = [
+  'Çift kontrollü transfer onayı',
+  'Rol tabanlı erişim yönetimi',
+  'İzlenebilir finans hareketleri',
+  'Güvenli oturum doğrulaması',
+]
 
 export default function AuthFrame({
   title,
@@ -12,108 +19,106 @@ export default function AuthFrame({
   children: ReactNode
 }) {
   return (
-    <div className="min-h-screen bg-ink-950 text-white lg:grid lg:grid-cols-[1.1fr_0.9fr]">
-      {/* ══════════ LEFT BRAND HERO PANEL ══════════ */}
-      <aside className="relative hidden overflow-hidden px-12 py-12 lg:flex lg:flex-col justify-between">
-        {/* Background Gradients */}
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(184,97,58,0.3),transparent_45%),linear-gradient(155deg,#0C1118_0%,#172430_50%,#163F35_100%)]" />
-        <div className="absolute inset-y-0 right-0 w-px bg-white/10" />
-
-        {/* Decorative Grid Lines */}
+    <div className="min-h-screen bg-white text-slate-900 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(500px,0.92fr)]">
+      {/* Sol Aydınlık Kurumsal Panel */}
+      <aside className="relative hidden min-h-screen overflow-hidden border-r border-[#e8e2da] bg-[radial-gradient(ellipse_at_12%_0%,rgba(47,107,88,0.12),transparent_48%),radial-gradient(ellipse_at_88%_92%,rgba(184,97,58,0.08),transparent_42%),linear-gradient(180deg,#fffdf9_0%,#f6f2ec_100%)] px-12 py-10 text-slate-900 lg:flex lg:flex-col lg:justify-between xl:px-16">
         <div
-          className="absolute inset-0 opacity-[0.03]"
+          className="pointer-events-none absolute inset-0 opacity-[0.04]"
           style={{
-            backgroundImage: 'radial-gradient(circle, #ffffff 1px, transparent 1px)',
+            backgroundImage: 'radial-gradient(#0f172a 0.75px, transparent 0.75px)',
             backgroundSize: '24px 24px',
           }}
         />
 
-        {/* Brand Header */}
-        <div className="relative flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-elevated">
-              <Landmark className="h-6 w-6" />
-            </span>
-            <div>
-              <span className="font-display text-2xl font-bold tracking-tight text-white">PayGuard</span>
-              <span className="block text-[10px] font-semibold uppercase tracking-widest text-copper-400">Enterprise B2B</span>
-            </div>
-          </Link>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-white/70">
-            <ShieldCheck className="h-3.5 w-3.5 text-brand-400" />
-            Güvenli Oturum
+        <Link to="/" className="relative flex w-fit items-center gap-3">
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-ink-950 text-white shadow-sm">
+            <Landmark className="h-5 w-5" />
           </span>
-        </div>
+          <span>
+            <strong className="block font-display text-2xl font-semibold tracking-tight text-slate-950">PayGuard</strong>
+            <span className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
+              Finans Operasyon Platformu
+            </span>
+          </span>
+        </Link>
 
-        {/* Hero Narrative */}
-        <div className="relative my-auto max-w-lg py-8">
-          <div className="inline-flex items-center gap-2 rounded-full bg-copper-500/15 border border-copper-400/20 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-copper-300 mb-4">
-            <Sparkles className="h-3 w-3 text-copper-400" /> Finansal Güvenlik Standardı
-          </div>
-          <h2 className="font-display text-4xl sm:text-5xl font-semibold leading-[1.15] text-white">
-            Bayi sermayesi, çift onaylı defterde.
+        <div className="relative max-w-xl py-8">
+          <h2 className="font-display text-4xl font-semibold leading-[1.12] tracking-tight text-slate-950 xl:text-[2.95rem]">
+            Finansal operasyonlarınız, <span className="text-brand-700">kontrol altında.</span>
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-white/75">
-            Çok kiracılı izolasyon, idempotent yükleme, Maker-Checker onayı ve gün sonu mutabakatı aynı güvenli çalışma alanında.
+
+          <p className="mt-4 max-w-lg text-base leading-7 text-slate-600">
+            Bayi bakiyeleri, çift kontrollü transfer onayları ve canlı risk kuralları tek, denetlenebilir kurumsal çalışma alanında.
           </p>
 
-          <div className="mt-8 space-y-3 text-sm text-white/80">
-            <div className="flex items-center gap-2.5">
-              <CheckCircle2 className="h-4 w-4 text-brand-400 shrink-0" />
-              <span>5 hatalı denemede 15 dakika otonom hesap kilitleme</span>
+          <div className="mt-8 grid gap-3 sm:grid-cols-2">
+            {highlights.map((item) => (
+              <div
+                key={item}
+                className="flex items-center gap-2.5 rounded-xl border border-slate-200/90 bg-white/90 px-4 py-3 text-sm font-medium text-slate-700 shadow-sm"
+              >
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-brand-700" />
+                <span>{item}</span>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-6 grid grid-cols-3 gap-3 rounded-2xl border border-slate-200/90 bg-white/90 p-4 shadow-sm">
+            <div>
+              <p className="font-display text-2xl font-semibold text-slate-950">50</p>
+              <p className="mt-0.5 text-xs text-slate-500">Bağlı bayi cüzdanı</p>
             </div>
-            <div className="flex items-center gap-2.5">
-              <CheckCircle2 className="h-4 w-4 text-brand-400 shrink-0" />
-              <span>Role-Based Access Control (RBAC) ile katı yetki ayrımı</span>
+            <div className="border-l border-slate-200 pl-3">
+              <p className="font-display text-2xl font-semibold text-brand-700">%0</p>
+              <p className="mt-0.5 text-xs text-slate-500">Mutabakat sapması</p>
             </div>
-            <div className="flex items-center gap-2.5">
-              <CheckCircle2 className="h-4 w-4 text-brand-400 shrink-0" />
-              <span>Kriptografik SHA-256 mühürlü denetim izi</span>
+            <div className="border-l border-slate-200 pl-3">
+              <p className="font-display text-2xl font-semibold text-copper-600">SHA-256</p>
+              <p className="mt-0.5 text-xs text-slate-500">Değiştirilemez iz</p>
             </div>
           </div>
         </div>
 
-        {/* Footer Metrics */}
-        <div className="relative border-t border-white/10 pt-6">
-          <dl className="grid grid-cols-3 gap-4 text-xs">
-            <div>
-              <dt className="text-white/40 uppercase tracking-wider text-[10px]">Demo Şirket</dt>
-              <dd className="mt-1 font-semibold text-white text-sm">MEGA</dd>
-            </div>
-            <div>
-              <dt className="text-white/40 uppercase tracking-wider text-[10px]">Para Birimi</dt>
-              <dd className="mt-1 font-semibold text-white text-sm">TRY (₺)</dd>
-            </div>
-            <div>
-              <dt className="text-white/40 uppercase tracking-wider text-[10px]">Maker-Checker</dt>
-              <dd className="mt-1 font-semibold text-copper-400 text-sm">50.000 ₺</dd>
-            </div>
-          </dl>
+        <div className="relative flex items-center gap-2.5 border-t border-slate-200/90 pt-5 text-xs text-slate-500">
+          <LockKeyhole className="h-4 w-4 text-brand-700" />
+          Oturumunuz çok kiracılı izolasyon ve şifreli bağlantı üzerinden korunur.
         </div>
       </aside>
 
-      {/* ══════════ RIGHT FORM PANEL ══════════ */}
-      <main className="flex min-h-screen items-center justify-center bg-paper px-6 py-12 text-ink-950 sm:px-10">
-        <div className="w-full max-w-md">
-          {/* Mobile Logo */}
-          <Link to="/" className="mb-8 flex items-center gap-2.5 text-ink-950 lg:hidden">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-ink-950 text-white">
-              <Landmark className="h-5 w-5" />
-            </span>
-            <span className="font-display text-2xl font-bold">PayGuard</span>
-          </Link>
-
-          {/* Heading */}
-          <div className="mb-6">
-            <span className="text-xs font-semibold uppercase tracking-widest text-copper-600">Güvenli Giriş</span>
-            <h1 className="mt-1 font-display text-3xl font-bold text-ink-950 sm:text-4xl">{title}</h1>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">{subtitle}</p>
+      {/* Sağ Giriş Form Alanı */}
+      <main className="flex min-h-screen items-center justify-center bg-white px-4 py-6 sm:px-8 lg:px-10">
+        <div className="w-full max-w-[520px]">
+          <div className="mb-5 flex items-center justify-between">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-slate-900"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Ana sayfaya dön
+            </Link>
+            <Link to="/" className="flex items-center gap-2 text-slate-950 lg:hidden">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-ink-950 text-white">
+                <Landmark className="h-4 w-4" />
+              </span>
+              <span className="font-display text-lg font-bold">PayGuard</span>
+            </Link>
           </div>
 
-          {/* Form Content */}
-          <div className="panel p-6 sm:p-7 shadow-card">
+          <div className="mb-5">
+            <span className="text-xs font-bold uppercase tracking-[0.16em] text-brand-700">Güvenli erişim</span>
+            <h1 className="mt-1.5 font-display text-3xl font-semibold tracking-tight text-slate-950 sm:text-[34px]">
+              {title}
+            </h1>
+            <p className="mt-1.5 text-sm leading-6 text-slate-600">{subtitle}</p>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-[0_16px_48px_-24px_rgba(15,23,42,0.16)] sm:p-6">
             {children}
           </div>
+
+          <p className="mt-4 text-center text-xs text-slate-500">
+            Yetkisiz erişim denemeleri değiştirilemez güvenlik kayıtlarına alınır.
+          </p>
         </div>
       </main>
     </div>

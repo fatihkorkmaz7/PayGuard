@@ -19,7 +19,7 @@ import {
   Wallet,
   Zap,
 } from 'lucide-react'
-import api from '../api/client'
+import api, { apiErrorMessage } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
 
 type Wallet = { id: number; balance: string; reserved_balance: string; status: string }
@@ -52,14 +52,16 @@ export default function DealersPage() {
 
   const load = async () => {
     setLoading(true)
+    setError(null)
     try {
       const res = await api.get('/dealers')
+      if (!Array.isArray(res.data)) throw new Error('Bayi listesi beklenen biçimde alınamadı.')
       setDealers(res.data)
-      if (!selectedDealerId && res.data.length > 0) {
+      if (res.data.length > 0 && !res.data.some((dealer: Dealer) => dealer.id === selectedDealerId)) {
         setSelectedDealerId(res.data[0].id)
       }
-    } catch (e: any) {
-      setError(e?.response?.data?.detail || 'Bayiler listelenemedi.')
+    } catch (e: unknown) {
+      setError(apiErrorMessage(e, 'Bayi listesi alınamadı. API bağlantısını ve kullanıcı yetkisini kontrol edin.'))
     } finally {
       setLoading(false)
     }
@@ -177,38 +179,41 @@ export default function DealersPage() {
   return (
     <div className="space-y-8">
       {/* ══════════ PAGE HEADER ══════════ */}
-      <div className="page-header flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
+      <div className="page-header flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div className="min-w-0">
           <p className="kicker">Bayi ve Sermaye Yönetimi</p>
           <h1>Bayiler & Cüzdanlar</h1>
           <p className="subtitle">
             Çok kiracılı bayi listesi, sanal cüzdan bakiyeleri, bakiye dondurma ve Whitelist yetkilendirmesi.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2.5 lg:flex-nowrap">
+          <button type="button" onClick={load} disabled={loading} className="btn-secondary whitespace-nowrap text-sm py-2.5 px-4" aria-label="Bayi listesini yenile">
+            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Yenile
+          </button>
           {canManage && (
             <button
-              onClick={() => setShowNewDealer(!showNewDealer)}
-              className="btn-primary text-xs py-2.5"
+              onClick={() => setShowTopup(!showTopup)}
+              className="btn-secondary whitespace-nowrap text-sm py-2.5 px-4"
             >
-              <Plus className="h-3.5 w-3.5" /> Yeni Bayi Aç
+              <CreditCard className="h-4 w-4" /> Hızlı Yükleme
             </button>
           )}
           {canManage && (
             <button
-              onClick={() => setShowTopup(!showTopup)}
-              className="btn-secondary text-xs py-2.5"
+              onClick={() => setShowNewDealer(!showNewDealer)}
+              className="btn-primary whitespace-nowrap text-sm py-2.5 px-4"
             >
-              <CreditCard className="h-3.5 w-3.5" /> Hızlı Topup
+              <Plus className="h-4 w-4" /> Yeni Bayi Aç
             </button>
           )}
         </div>
       </div>
 
       {error && (
-        <div className="alert-error" role="alert">
-          <AlertCircle className="h-5 w-5 shrink-0 text-rose-600 mt-0.5" />
-          <div className="text-xs leading-relaxed">{error}</div>
+        <div className="flex flex-col gap-3 rounded-2xl border border-rose-200 bg-rose-50/80 p-4 sm:flex-row sm:items-center sm:justify-between" role="alert">
+          <div className="flex items-start gap-3"><AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" /><div><p className="text-xs font-bold text-rose-900">Bayi listesi yüklenemedi</p><p className="mt-1 text-xs leading-relaxed text-rose-800">{error}</p></div></div>
+          <button type="button" onClick={load} disabled={loading} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-rose-200 bg-white px-3 py-2 text-xs font-semibold text-rose-800 transition hover:bg-rose-100 disabled:opacity-50"><RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} /> Yeniden dene</button>
         </div>
       )}
 
@@ -304,41 +309,41 @@ export default function DealersPage() {
       )}
 
       {/* ══════════ STATS ROW ══════════ */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="panel p-4">
-          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Kayıtlı Bayiler</span>
-          <div className="mt-2 font-display text-2xl font-bold text-ink-950">{dealers.length} Bayi</div>
-          <span className="text-[11px] text-slate-400">MegaGross Perakende A.Ş.</span>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="panel p-5">
+          <div className="flex items-start justify-between"><span className="text-xs font-bold uppercase tracking-wider text-slate-500">Kayıtlı bayiler</span><Building2 className="h-4 w-4 text-brand-700" /></div>
+          <div className="mt-3 font-display text-3xl font-bold text-ink-950">{dealers.length}</div>
+          <span className="mt-1 block text-xs text-slate-500">Şirket çalışma alanında</span>
         </div>
-        <div className="panel p-4">
-          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Toplam Ağ Sermayesi</span>
-          <div className="mt-2 font-display text-2xl font-bold text-ink-950 tabular-nums">
+        <div className="panel p-5">
+          <div className="flex items-start justify-between"><span className="text-xs font-bold uppercase tracking-wider text-slate-500">Toplam ağ bakiyesi</span><Wallet className="h-4 w-4 text-brand-700" /></div>
+          <div className="mt-3 font-display text-2xl font-bold text-ink-950 tabular-nums sm:text-[26px]">
             ₺{totalBalance.toLocaleString('tr-TR', { minimumFractionDigits: 2 })}
           </div>
-          <span className="text-[11px] text-emerald-700 font-medium">Kullanılabilir Bakiye</span>
+          <span className="mt-1 block text-xs text-emerald-700 font-medium">Kullanılabilir Bakiye</span>
         </div>
-        <div className="panel p-4">
-          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Toplam Bloke Bakiye</span>
-          <div className="mt-2 font-display text-2xl font-bold text-amber-700 tabular-nums">
+        <div className="panel p-5">
+          <div className="flex items-start justify-between"><span className="text-xs font-bold uppercase tracking-wider text-slate-500">Bloke bakiye</span><Lock className="h-4 w-4 text-amber-700" /></div>
+          <div className="mt-3 font-display text-2xl font-bold text-amber-700 tabular-nums sm:text-[26px]">
             ₺{totalReserved.toLocaleString('tr-TR', { minimumFractionDigits: 2 })}
           </div>
-          <span className="text-[11px] text-slate-400">Onay Masasında</span>
+          <span className="mt-1 block text-xs text-slate-500">Onay Masasında</span>
         </div>
-        <div className="panel p-4">
-          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Dondurulan Bayi</span>
-          <div className="mt-2 font-display text-2xl font-bold text-rose-600">
-            {dealers.filter((d) => d.status === 'FROZEN').length} Bayi
+        <div className="panel p-5">
+          <div className="flex items-start justify-between"><span className="text-xs font-bold uppercase tracking-wider text-slate-500">Dondurulan bayi</span><Snowflake className="h-4 w-4 text-rose-600" /></div>
+          <div className="mt-3 font-display text-3xl font-bold text-rose-600">
+            {dealers.filter((d) => d.status === 'FROZEN').length}
           </div>
-          <span className="text-[11px] text-slate-400">Geçici Askıda</span>
+          <span className="mt-1 block text-xs text-slate-500">Geçici Askıda</span>
         </div>
       </div>
 
       {/* ══════════ SEARCH & FILTERS BAR ══════════ */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-md">
+      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative flex-1 max-w-lg">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
           <input
-            className="field pl-9 text-xs py-2.5"
+            className="field pl-10 text-sm py-2.5"
             placeholder="Bayi kodu, unvan veya bölgeye göre ara..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -351,7 +356,7 @@ export default function DealersPage() {
               key={filter}
               type="button"
               onClick={() => setStatusFilter(filter)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+              className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
                 statusFilter === filter
                   ? 'bg-ink-950 text-white'
                   : 'bg-white border border-line text-slate-600 hover:bg-slate-50'
@@ -365,23 +370,23 @@ export default function DealersPage() {
 
       {/* ══════════ MAIN DEALERS TABLE ══════════ */}
       <div className="panel overflow-hidden">
-        <div className="border-b border-line px-5 py-3.5 flex items-center justify-between">
-          <h2 className="text-sm font-bold text-ink-950">Bayi Listesi ({filteredDealers.length})</h2>
-          <span className="text-xs text-slate-400">Detay ve Whitelist için satıra tıklayın</span>
+        <div className="flex items-center justify-between border-b border-line px-5 py-4">
+          <div><h2 className="text-base font-bold text-ink-950">Bayi listesi</h2><p className="mt-0.5 text-xs text-slate-500">{filteredDealers.length} kayıt · Detay ve transfer izinleri için bayi seçin</p></div>
+          <span className="hidden rounded-lg bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600 sm:inline-flex">{statusFilter === 'ALL' ? 'Tüm durumlar' : statusFilter === 'ACTIVE' ? 'Aktif bayiler' : 'Dondurulanlar'}</span>
         </div>
 
         <div className="overflow-x-auto">
           <table className="table-premium w-full">
             <thead>
               <tr>
-                <th>Bayi Kodu</th>
+                <th className="whitespace-nowrap">Bayi Kodu</th>
                 <th>Bayi Unvanı</th>
-                <th>Bölge</th>
-                <th>Durum</th>
-                <th>Cüzdan No</th>
-                <th>Bakiye (TRY)</th>
-                <th>Bloke (TRY)</th>
-                <th className="text-right">Aksiyon</th>
+                <th className="whitespace-nowrap">Bölge</th>
+                <th className="whitespace-nowrap">Durum</th>
+                <th className="whitespace-nowrap">Cüzdan No</th>
+                <th className="whitespace-nowrap">Bakiye (TRY)</th>
+                <th className="whitespace-nowrap">Bloke (TRY)</th>
+                <th className="text-right whitespace-nowrap">Aksiyon</th>
               </tr>
             </thead>
             <tbody>
@@ -393,27 +398,27 @@ export default function DealersPage() {
                     onClick={() => setSelectedDealerId(d.id)}
                     className={`cursor-pointer ${isSelected ? 'bg-brand-50/50 ring-1 ring-inset ring-brand-300' : ''}`}
                   >
-                    <td className="font-mono text-xs font-bold text-brand-700">{d.dealer_code}</td>
+                    <td className="whitespace-nowrap font-mono text-xs font-bold text-brand-700">{d.dealer_code}</td>
                     <td className="font-semibold text-ink-950">{d.name}</td>
-                    <td className="text-slate-500 text-xs">{d.region || '—'}</td>
-                    <td>
+                    <td className="whitespace-nowrap text-slate-600 text-sm">{d.region || '—'}</td>
+                    <td className="whitespace-nowrap">
                       <span className={`badge ${d.status === 'ACTIVE' ? 'badge-success' : 'badge-danger'}`}>
                         <span className={`dot ${d.status === 'ACTIVE' ? 'dot-active' : 'dot-frozen'}`} />
                         {d.status === 'ACTIVE' ? 'Aktif' : 'Donduruldu'}
                       </span>
                     </td>
-                    <td className="font-mono text-xs text-slate-500">#{d.wallet?.id ?? '—'}</td>
-                    <td className="tabular-nums font-bold text-ink-950">
+                    <td className="whitespace-nowrap font-mono text-xs text-slate-500">#{d.wallet?.id ?? '—'}</td>
+                    <td className="whitespace-nowrap tabular-nums font-bold text-ink-950">
                       ₺{Number(d.wallet?.balance || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2 })}
                     </td>
-                    <td className="tabular-nums font-medium text-amber-700">
+                    <td className="whitespace-nowrap tabular-nums font-medium text-amber-700">
                       ₺{Number(d.wallet?.reserved_balance || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2 })}
                     </td>
-                    <td className="text-right" onClick={(e) => e.stopPropagation()}>
+                    <td className="whitespace-nowrap text-right" onClick={(e) => e.stopPropagation()}>
                       {canFreeze && (
                         <button
                           onClick={() => toggleFreeze(d)}
-                          className={`text-xs font-semibold px-2.5 py-1 rounded-lg transition ${
+                          className={`text-xs font-semibold px-3 py-1.5 rounded-lg transition ${
                             d.status === 'ACTIVE'
                               ? 'text-rose-700 hover:bg-rose-50'
                               : 'text-emerald-700 hover:bg-emerald-50'
@@ -432,6 +437,15 @@ export default function DealersPage() {
                   <td colSpan={8} className="px-6 py-10 text-center text-slate-400">
                     <div className="h-6 w-6 animate-spin rounded-full border-2 border-brand-600 border-t-transparent mx-auto mb-2" />
                     <span className="text-xs">Bayiler yükleniyor...</span>
+                  </td>
+                </tr>
+              )}
+              {!loading && !error && filteredDealers.length === 0 && (
+                <tr>
+                  <td colSpan={8} className="px-6 py-12 text-center">
+                    <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-500"><Search className="h-4 w-4" /></div>
+                    <p className="mt-3 text-xs font-semibold text-slate-700">{dealers.length === 0 ? 'Henüz bayi kaydı yok' : 'Aramanızla eşleşen bayi bulunamadı'}</p>
+                    <p className="mt-1 text-[11px] text-slate-400">{dealers.length === 0 ? 'Örnek kayıtları eklemek için backend seed işlemini çalıştırın.' : 'Arama kelimesini veya durum filtresini değiştirin.'}</p>
                   </td>
                 </tr>
               )}
@@ -507,7 +521,7 @@ export default function DealersPage() {
                 <Lock className="h-3.5 w-3.5 text-brand-700" />
                 İzinli Transfer Hesapları (Whitelist)
               </h4>
-              <span className="text-[11px] text-slate-400">
+              <span className="text-xs text-slate-400">
                 Bayi sadece bu onaylı hesaplara transfer gerçekleştirebilir
               </span>
             </div>

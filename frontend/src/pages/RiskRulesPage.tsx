@@ -97,8 +97,8 @@ export default function RiskRulesPage() {
             Hız limiti (velocity), tekil/günlük tavanlar ve otomatik cüzdan dondurma (auto-freeze) eşiklerini yönetin.
           </p>
         </div>
-        <button onClick={load} className="btn-secondary self-start md:self-auto text-xs py-2.5">
-          <RefreshCw className="h-3.5 w-3.5" /> Değerleri Yenile
+        <button onClick={load} className="btn-secondary shrink-0 whitespace-nowrap self-start md:self-auto text-sm py-2.5 px-4">
+          <RefreshCw className="h-4 w-4" /> Değerleri Yenile
         </button>
       </div>
 
@@ -131,7 +131,7 @@ export default function RiskRulesPage() {
           <ChevronDown className="h-4 w-4 text-slate-400" />
         </button>
         {openExplain && (
-          <div className="accordion-content space-y-2 text-xs text-slate-600 leading-relaxed bg-paper-alt">
+          <div className="accordion-content space-y-2.5 text-sm text-slate-600 leading-6 bg-paper-alt">
             <p>
               • <strong>Strategy Pattern:</strong> Her risk kuralı bağımsız bir algoritma olarak koşar. Kurallardan biri ihlal edilirse işlem derhal durdurulur ve <code>audit_logs</code> tablosuna kayıt düşer.
             </p>

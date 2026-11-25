@@ -8,16 +8,20 @@ import {
   ChevronRight,
   CreditCard,
   FileText,
+  KeyRound,
   Landmark,
   LayoutDashboard,
   LogOut,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
+  Palette,
+  Check,
+  RotateCcw,
   Search,
+  ChevronDown,
   ShieldAlert,
   ShieldCheck,
-  User,
   X,
 } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
@@ -89,6 +93,15 @@ export default function Layout() {
   const navigate = useNavigate()
   const location = useLocation()
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [accountOpen, setAccountOpen] = useState(false)
+  const [accountView, setAccountView] = useState<'menu' | 'appearance'>('menu')
+  const [appearance, setAppearance] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('pg_appearance') || '{}') as { background?: string; surface?: string; intensity?: string }
+    } catch {
+      return {}
+    }
+  })
   const [collapsed, setCollapsed] = useState(() => {
     try {
       return localStorage.getItem('pg_sidebar') === 'collapsed'
@@ -105,7 +118,34 @@ export default function Layout() {
 
   useEffect(() => {
     setMobileOpen(false)
+    setAccountOpen(false)
   }, [location.pathname])
+
+  useEffect(() => {
+    if (!accountOpen) return
+    const onPointerDown = (event: MouseEvent) => {
+      if (!(event.target as HTMLElement).closest('[data-account-menu]')) setAccountOpen(false)
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setAccountOpen(false)
+    }
+    document.addEventListener('mousedown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [accountOpen])
+
+  useEffect(() => {
+    const root = document.documentElement
+    root.dataset.pgBackground = appearance.background || 'default'
+    root.dataset.pgSurface = appearance.surface || 'cream'
+    root.dataset.pgIntensity = appearance.intensity || 'soft'
+    try {
+      localStorage.setItem('pg_appearance', JSON.stringify(appearance))
+    } catch {}
+  }, [appearance])
 
   const toggle = () => setCollapsed((c) => !c)
   const signOut = () => {
@@ -124,7 +164,7 @@ export default function Layout() {
 
   return (
     <SidebarContext.Provider value={{ collapsed, toggle }}>
-      <div className="min-h-screen bg-paper text-ink-800">
+      <div className="pg-workspace min-h-screen text-ink-800">
         <div className="flex min-h-screen">
 
           {/* ══════════ COLLAPSIBLE SIDEBAR ══════════ */}
@@ -154,8 +194,8 @@ export default function Layout() {
                       <span className="font-display text-xl font-bold tracking-tight text-slate-900 block truncate">
                         PayGuard
                       </span>
-                      <p className="text-[10px] uppercase tracking-widest text-slate-500 font-semibold truncate">
-                        B2B Kurumsal Cüzdan
+                      <p className="text-xs uppercase tracking-[0.08em] text-slate-500 font-semibold whitespace-nowrap">
+                        B2B Finans Paneli
                       </p>
                     </div>
                   </div>
@@ -195,7 +235,7 @@ export default function Layout() {
               {filteredGroups.map((group) => (
                 <div key={group.label} className="mb-5">
                   {!collapsed && (
-                    <div className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                    <div className="mb-2 px-3 text-xs font-bold uppercase tracking-[0.14em] text-slate-400">
                       {group.label}
                     </div>
                   )}
@@ -227,7 +267,7 @@ export default function Layout() {
                                 <>
                                   <span className="text-sm font-medium">{item.label}</span>
                                   {item.badge && item.badge > 0 && (
-                                    <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1.5 text-[10px] font-bold text-white">
+                                    <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1.5 text-xs font-bold text-white">
                                       {item.badge}
                                     </span>
                                   )}
@@ -248,63 +288,6 @@ export default function Layout() {
               ))}
             </nav>
 
-            {/* Sidebar Footer with Toggle & Signout */}
-            <div className={`border-t border-slate-100 ${collapsed ? 'px-2 py-3' : 'px-4 py-4'}`}>
-              {!collapsed ? (
-                <>
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-700 font-bold text-xs">
-                      {user?.email?.[0]?.toUpperCase() || 'U'}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="truncate text-sm font-medium text-slate-900">{user?.email}</div>
-                      <span
-                        className={`inline-block mt-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
-                          roleBadgeColors[user?.role || ''] || 'bg-slate-100 text-slate-600'
-                        }`}
-                      >
-                        {user ? roleLabels[user.role] || user.role : 'Yetkili'}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="flex gap-2">
-                    <button
-                      onClick={signOut}
-                      className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-slate-100 px-3 py-2 text-xs text-slate-600 transition hover:bg-slate-200 hover:text-slate-950"
-                    >
-                      <LogOut className="h-3.5 w-3.5" /> Güvenli Çıkış
-                    </button>
-                    <button
-                      onClick={toggle}
-                      className="hidden lg:flex items-center justify-center rounded-xl bg-slate-100 px-2.5 py-2 text-slate-500 transition hover:bg-slate-200 hover:text-slate-950"
-                      title="Paneli Daralt"
-                      aria-label="Menüyü daralt"
-                    >
-                      <ChevronLeft className="h-4 w-4" />
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <div className="flex flex-col items-center gap-2">
-                  <button
-                    onClick={signOut}
-                    className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-slate-950"
-                    title="Çıkış Yap"
-                    aria-label="Çıkış yap"
-                  >
-                    <LogOut className="h-4 w-4" />
-                  </button>
-                  <button
-                    onClick={toggle}
-                    className="hidden lg:flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-slate-950"
-                    title="Paneli Genişlet"
-                    aria-label="Menüyü genişlet"
-                  >
-                    <ChevronRight className="h-4 w-4" />
-                  </button>
-                </div>
-              )}
-            </div>
           </aside>
 
           {/* Mobile Overlay Backdrop */}
@@ -345,7 +328,7 @@ export default function Layout() {
                 </button>
 
                 <div className="hidden sm:block">
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 block">
+                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500 block">
                     MegaGross Perakende A.Ş. · Çok Kiracılı Düğüm
                   </span>
                   <h2 className="text-base font-bold text-ink-950 leading-tight">{pageTitle}</h2>
@@ -362,25 +345,118 @@ export default function Layout() {
                   <Bell className="h-[18px] w-[18px]" />
                   <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-rose-500" />
                 </button>
-                <div className="ml-2 hidden sm:flex items-center gap-2 pl-3 border-l border-line">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">
-                    {user?.email?.[0]?.toUpperCase() || 'U'}
-                  </span>
-                  <div className="text-left hidden md:block">
-                    <span className="block text-xs font-semibold text-ink-950 leading-tight">
-                      {user?.email?.split('@')[0]}
+                <div className="relative ml-1 border-l border-slate-200 pl-2 sm:ml-2 sm:pl-3" data-account-menu>
+                  <button
+                    type="button"
+                    onClick={() => setAccountOpen((open) => {
+                      if (!open) setAccountView('menu')
+                      return !open
+                    })}
+                    aria-expanded={accountOpen}
+                    aria-haspopup="menu"
+                    aria-label="Hesap menüsünü aç"
+                    className={`flex items-center gap-2 rounded-xl p-1.5 text-left transition hover:bg-slate-100 ${accountOpen ? 'bg-slate-100' : ''}`}
+                  >
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-ink-950 text-xs font-bold text-white shadow-sm">
+                      {user?.email?.[0]?.toUpperCase() || 'U'}
                     </span>
-                    <span className="block text-[10px] text-slate-400">
-                      {user ? roleLabels[user.role] || user.role : ''}
+                    <span className="hidden min-w-0 text-left sm:block">
+                      <span className="block max-w-36 truncate text-xs font-semibold leading-tight text-slate-900">{user?.email?.split('@')[0]}</span>
+                      <span className="mt-0.5 block text-xs text-slate-500">{user ? roleLabels[user.role] || user.role : 'Hesabım'}</span>
                     </span>
-                  </div>
+                    <ChevronDown className={`hidden h-3.5 w-3.5 text-slate-400 transition sm:block ${accountOpen ? 'rotate-180' : ''}`} />
+                  </button>
+
+                  {accountOpen && (
+                    <div role="menu" aria-label="Hesap yönetimi" className="absolute right-0 top-[calc(100%+0.65rem)] z-50 w-[min(21rem,calc(100vw-1rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_20px_60px_-20px_rgba(15,23,42,0.28)]">
+                      {accountView === 'menu' ? <>
+                      <div className="bg-slate-50/80 px-4 py-4">
+                        <div className="flex items-center gap-3">
+                          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-ink-950 text-sm font-bold text-white">{user?.email?.[0]?.toUpperCase() || 'U'}</span>
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold text-slate-950">{user?.email?.split('@')[0]}</p>
+                            <p className="truncate text-xs text-slate-500">{user?.email}</p>
+                          </div>
+                        </div>
+                        <div className="mt-3 flex flex-wrap gap-1.5">
+                          <span className={`rounded-md px-2 py-1 text-xs font-semibold ${roleBadgeColors[user?.role || ''] || 'bg-slate-100 text-slate-600'}`}>{user ? roleLabels[user.role] || user.role : 'Yetkili'}</span>
+                          <span className="rounded-md bg-white px-2 py-1 text-xs font-medium text-slate-500 ring-1 ring-slate-200">MEGA çalışma alanı</span>
+                        </div>
+                      </div>
+                      <div className="p-2">
+                        <button type="button" role="menuitem" onClick={() => setAccountView('appearance')} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-slate-50">
+                          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-700"><Palette className="h-4 w-4" /></span>
+                          <span><span className="block text-xs font-semibold text-slate-800">Görünüm ve arka plan</span><span className="mt-0.5 block text-xs text-slate-500">Krem zemin, desen ve yoğunluk ayarları</span></span>
+                        </button>
+                        <button type="button" role="menuitem" onClick={() => { setAccountOpen(false); navigate('/reset-password') }} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-slate-50">
+                          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-600"><KeyRound className="h-4 w-4" /></span>
+                          <span><span className="block text-xs font-semibold text-slate-800">Parola ve güvenlik</span><span className="mt-0.5 block text-xs text-slate-500">Parolanızı değiştirin veya 2FA’yı yönetin</span></span>
+                        </button>
+                        <button type="button" role="menuitem" onClick={() => { setAccountOpen(false); navigate('/verify-2fa') }} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-slate-50">
+                          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-700"><ShieldCheck className="h-4 w-4" /></span>
+                          <span><span className="block text-xs font-semibold text-slate-800">İki adımlı doğrulama</span><span className="mt-0.5 block text-xs text-slate-500">Tek kullanımlık kod ile hesabı doğrulayın</span></span>
+                        </button>
+                      </div>
+                      <div className="border-t border-slate-100 p-2">
+                        <button type="button" role="menuitem" onClick={signOut} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-rose-700 transition hover:bg-rose-50">
+                          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50"><LogOut className="h-4 w-4" /></span>
+                          <span><span className="block text-xs font-semibold">Güvenli çıkış</span><span className="mt-0.5 block text-xs text-rose-600/75">Bu cihazdaki oturumu kapatın</span></span>
+                        </button>
+                      </div>
+                      </> : <div className="appearance-menu p-4">
+                        <div className="mb-4 flex items-center justify-between">
+                          <button type="button" onClick={() => setAccountView('menu')} className="text-xs font-semibold text-slate-500 hover:text-slate-900">← Hesap menüsü</button>
+                          <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Görünüm</span>
+                        </div>
+                        <section>
+                          <h3 className="text-xs font-bold text-slate-800">Zemin deseni</h3>
+                          <p className="mt-0.5 text-xs text-slate-500">EMS UI paketinden uyarlanan, krem tonlarına göre düzenlenmiş seçenekler.</p>
+                          <div className="mt-2.5 grid grid-cols-3 gap-2">
+                            {[
+                              { id: 'default', label: 'Düz krem' },
+                              { id: 'waves', label: 'Dalgalar' },
+                              { id: 'contours', label: 'Konturlar' },
+                              { id: 'hexagons', label: 'Altıgenler' },
+                              { id: 'light', label: 'Işık' },
+                            ].map((item) => {
+                              const selected = (appearance.background || 'default') === item.id
+                              return <button key={item.id} type="button" aria-pressed={selected} onClick={() => setAppearance((current) => ({ ...current, background: item.id }))} className={`appearance-swatch appearance-swatch-${item.id} ${selected ? 'is-selected' : ''}`}><span>{selected && <Check className="h-3 w-3" />}</span><small>{item.label}</small></button>
+                            })}
+                          </div>
+                        </section>
+                        <section className="mt-4 border-t border-slate-100 pt-3">
+                          <h3 className="text-xs font-bold text-slate-800">Yüzey tonu</h3>
+                          <div className="mt-2 flex gap-2">
+                            {[
+                              { id: 'cream', label: 'Krem' },
+                              { id: 'oat', label: 'Yulaf' },
+                              { id: 'sage', label: 'Adaçayı' },
+                            ].map((item) => <button key={item.id} type="button" aria-pressed={(appearance.surface || 'cream') === item.id} onClick={() => setAppearance((current) => ({ ...current, surface: item.id }))} className={`appearance-tone tone-${item.id}`}><span />{item.label}</button>)}
+                          </div>
+                        </section>
+                        <section className="mt-4 border-t border-slate-100 pt-3">
+                          <h3 className="text-xs font-bold text-slate-800">Desen belirginliği</h3>
+                          <div className="mt-2 grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1">
+                            {[
+                              { id: 'subtle', label: 'Hafif' },
+                              { id: 'soft', label: 'Dengeli' },
+                              { id: 'clear', label: 'Belirgin' },
+                            ].map((item) => <button key={item.id} type="button" aria-pressed={(appearance.intensity || 'soft') === item.id} onClick={() => setAppearance((current) => ({ ...current, intensity: item.id }))} className="appearance-intensity">{item.label}</button>)}
+                          </div>
+                        </section>
+                        <button type="button" onClick={() => setAppearance({})} className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900"><RotateCcw className="h-3 w-3" /> Varsayılana dön</button>
+                      </div>}
+                    </div>
+                  )}
                 </div>
               </div>
             </header>
 
             {/* Page Main Content */}
-            <main className="animate-fade-in-up px-4 py-6 sm:px-6 lg:px-10 lg:py-9 flex-1">
-              <Outlet />
+            <main className="animate-fade-in-up px-4 py-6 sm:px-6 lg:px-8 lg:py-8 flex-1">
+              <div className="mx-auto w-full max-w-[1360px]">
+                <Outlet />
+              </div>
             </main>
           </div>
         </div>

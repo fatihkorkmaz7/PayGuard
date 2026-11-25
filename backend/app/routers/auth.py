@@ -2,7 +2,7 @@ import secrets
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..config import settings
@@ -21,12 +21,12 @@ LOCKOUT_MINUTES = 15
 
 @router.post("/login", response_model=TokenResponse)
 async def login(payload: LoginRequest, request: Request, db: AsyncSession = Depends(get_db)):
-    company_result = await db.execute(select(Company).where(Company.company_code == payload.company_code))
+    company_result = await db.execute(select(Company).where(func.upper(Company.company_code) == payload.company_code.strip().upper()))
     company = company_result.scalar_one_or_none()
     if not company or company.status != CompanyStatus.ACTIVE:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
 
-    user_result = await db.execute(select(User).where(User.email == payload.email, User.company_id == company.id))
+    user_result = await db.execute(select(User).where(func.lower(User.email) == payload.email.strip().lower(), User.company_id == company.id))
     user = user_result.scalar_one_or_none()
     if not user:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")

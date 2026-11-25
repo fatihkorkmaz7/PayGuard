@@ -98,8 +98,8 @@ export default function ApprovalsPage() {
             50.000 ₺ üzeri bloke edilmiş transferleri inceleyin, çift doğrulama ile onaylayın veya gerekçe belirterek reddedin.
           </p>
         </div>
-        <button onClick={load} className="btn-secondary self-start md:self-auto text-xs py-2.5">
-          <RefreshCw className="h-3.5 w-3.5" /> Listeyi Yenile
+        <button onClick={load} className="btn-secondary shrink-0 whitespace-nowrap self-start md:self-auto text-sm py-2.5 px-4">
+          <RefreshCw className="h-4 w-4" /> Listeyi Yenile
         </button>
       </div>
 

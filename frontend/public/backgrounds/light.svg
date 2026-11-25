@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200" viewBox="0 0 1600 1200" fill="none">
+  <defs>
+    <radialGradient id="rose">
+      <stop stop-color="#2F6B58" stop-opacity=".08"/>
+      <stop offset=".5" stop-color="#2F6B58" stop-opacity=".032"/>
+      <stop offset="1" stop-color="#2F6B58" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="stone">
+      <stop stop-color="#C4AD8B" stop-opacity=".2"/>
+      <stop offset=".5" stop-color="#C4AD8B" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#C4AD8B" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="slate">
+      <stop stop-color="#8094AC" stop-opacity=".11"/>
+      <stop offset=".5" stop-color="#8094AC" stop-opacity=".044"/>
+      <stop offset="1" stop-color="#8094AC" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="blush">
+      <stop stop-color="#B9828C" stop-opacity=".08"/>
+      <stop offset=".5" stop-color="#B9828C" stop-opacity=".032"/>
+      <stop offset="1" stop-color="#B9828C" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="shaft">
+      <stop stop-color="#FFF" stop-opacity=".7"/>
+      <stop offset=".5" stop-color="#FFF" stop-opacity=".315"/>
+      <stop offset="1" stop-color="#FFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="spot">
+      <stop stop-color="#FFF" stop-opacity=".7"/>
+      <stop offset=".5" stop-color="#FFF" stop-opacity=".245"/>
+      <stop offset="1" stop-color="#FFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <path fill="#FAF8F5" d="M0 0h1600v1200H0z"/>
+  <ellipse cx="170" cy="430" rx="720" ry="400" fill="url(#rose)"/>
+  <ellipse cx="1470" cy="340" rx="580" ry="290" fill="url(#stone)"/>
+  <ellipse cx="1290" cy="900" rx="640" ry="260" fill="url(#slate)"/>
+  <ellipse cx="420" cy="975" rx="420" ry="165" fill="url(#blush)"/>
+  <ellipse cx="1360" cy="360" rx="120" ry="520" transform="rotate(-30 1360 360)" fill="url(#shaft)"/>
+  <ellipse cx="1180" cy="330" rx="62" ry="430" transform="rotate(-30 1180 330)" fill="url(#shaft)"/>
+  <ellipse cx="250" cy="850" rx="105" ry="400" transform="rotate(-38 250 850)" fill="url(#shaft)"/>
+  <circle cx="1520" cy="660" r="70" fill="url(#spot)"/>
+  <circle cx="120" cy="290" r="60" fill="url(#spot)"/>
+</svg>

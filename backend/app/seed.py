@@ -67,8 +67,154 @@ async def seed() -> None:
 
     async with AsyncSessionLocal() as db:
         existing = await db.execute(select(Company).where(Company.company_code == "MEGA"))
-        if existing.scalar_one_or_none():
-            print("Seed already exists (MEGA). Skipping.")
+        existing_company = existing.scalar_one_or_none()
+        if existing_company:
+            # Complete partial/older installations without overwriting existing dealer data.
+            dealers_result = await db.execute(select(Dealer).where(Dealer.company_id == existing_company.id))
+            dealers_by_code = {dealer.dealer_code: dealer for dealer in dealers_result.scalars().all()}
+            added_dealers = 0
+            updated_demo_labels = 0
+            for i in range(1, 51):
+                code = f"BAYI-{i:03d}"
+                if code in dealers_by_code:
+                    dealer = dealers_by_code[code]
+                    generic_name = f"Bayi {i:02d}"
+                    generic_region = f"Bölge {((i - 1) % 7) + 1}"
+                    if dealer.name == generic_name and dealer.region == generic_region:
+                        if i <= len(REALISTIC_DEALERS):
+                            dealer.name, dealer.region, _, _ = REALISTIC_DEALERS[i - 1]
+                        else:
+                            dealer.name = f"Bayi {i:02d} Bölge Dağıtım"
+                        if i in (25, 40):
+                            dealer.status = DealerStatus.FROZEN
+                        updated_demo_labels += 1
+                    continue
+                if i <= len(REALISTIC_DEALERS):
+                    name, region, _, _ = REALISTIC_DEALERS[i - 1]
+                else:
+                    name = f"Bayi {i:02d} Bölge Dağıtım"
+                    region = f"Bölge {((i - 1) % 7) + 1}"
+                dealer = Dealer(
+                    company_id=existing_company.id,
+                    dealer_code=code,
+                    name=name,
+                    region=region,
+                    status=DealerStatus.FROZEN if i in (25, 40) else DealerStatus.ACTIVE,
+                )
+                db.add(dealer)
+                dealers_by_code[code] = dealer
+                added_dealers += 1
+            await db.flush()
+
+            wallets_result = await db.execute(select(Wallet).where(Wallet.company_id == existing_company.id))
+            wallets_by_dealer = {wallet.dealer_id: wallet for wallet in wallets_result.scalars().all() if wallet.dealer_id is not None}
+            added_wallets: list[Wallet] = []
+            for i in range(1, 51):
+                dealer = dealers_by_code[f"BAYI-{i:03d}"]
+                if dealer.id in wallets_by_dealer:
+                    continue
+                if i <= len(REALISTIC_DEALERS):
+                    _, _, balance, reserved = REALISTIC_DEALERS[i - 1]
+                else:
+                    balance = Decimal(f"{((i - 1) * 15400) + 12000}.00")
+                    reserved = Decimal("0.00")
+                wallet = Wallet(
+                    company_id=existing_company.id,
+                    dealer_id=dealer.id,
+                    balance=balance,
+                    reserved_balance=reserved,
+                    currency="TRY",
+                    status=WalletStatus.FROZEN if dealer.status == DealerStatus.FROZEN else WalletStatus.ACTIVE,
+                )
+                db.add(wallet)
+                added_wallets.append(wallet)
+                wallets_by_dealer[dealer.id] = wallet
+            await db.flush()
+
+            risk_rule = await db.execute(
+                select(RiskRule).where(RiskRule.company_id == existing_company.id, RiskRule.dealer_id.is_(None))
+            )
+            if risk_rule.scalar_one_or_none() is None:
+                db.add(RiskRule(
+                    company_id=existing_company.id,
+                    dealer_id=None,
+                    max_single_amount=Decimal("100000.00"),
+                    max_daily_amount=Decimal("250000.00"),
+                    maker_checker_threshold=Decimal("50000.00"),
+                    velocity_window_minutes=10,
+                    velocity_max_tx_count=5,
+                    auto_freeze_violation_limit=3,
+                ))
+
+            # Establish an opening ledger entry for newly created demo wallets only.
+            for wallet in added_wallets:
+                amount = wallet.balance + wallet.reserved_balance
+                db.add(LedgerEntry(
+                    company_id=existing_company.id,
+                    wallet_id=wallet.id,
+                    transfer_id=None,
+                    direction=LedgerDirection.CREDIT,
+                    amount=amount,
+                    balance_before=Decimal("0.00"),
+                    balance_after=amount,
+                ))
+
+            # Keep demo transfer permissions usable while avoiding duplicate pairs.
+            whitelist_result = await db.execute(
+                select(WhitelistedAccount.dealer_id, WhitelistedAccount.target_wallet_id).where(
+                    WhitelistedAccount.company_id == existing_company.id
+                )
+            )
+            existing_pairs = set(whitelist_result.all())
+            for i in range(1, 13):
+                source = dealers_by_code[f"BAYI-{i:03d}"]
+                for j in range(1, 13):
+                    if i == j:
+                        continue
+                    target_dealer = dealers_by_code[f"BAYI-{j:03d}"]
+                    target_wallet = wallets_by_dealer.get(target_dealer.id)
+                    if target_wallet is None:
+                        target_wallet_result = await db.execute(select(Wallet).where(Wallet.dealer_id == target_dealer.id))
+                        target_wallet = target_wallet_result.scalar_one_or_none()
+                    if target_wallet is None or (source.id, target_wallet.id) in existing_pairs:
+                        continue
+                    db.add(WhitelistedAccount(
+                        company_id=existing_company.id,
+                        dealer_id=source.id,
+                        target_wallet_id=target_wallet.id,
+                        alias_name=f"{target_dealer.name} Hesabı",
+                        is_active=not ((i + j) % 5 == 0),
+                    ))
+                    existing_pairs.add((source.id, target_wallet.id))
+
+            # Add named demo accounts to installations seeded by older versions.
+            demo_users = [
+                ("fatih.korkmaz@megagross.com", "Admin123!", UserRole.SUPER_ADMIN, None),
+                ("emre.ileri@megagross.com", "Risk123!", UserRole.RISK_ADMIN, None),
+                ("omer.karageris@megagross.com", "Audit123!", UserRole.AUDITOR, None),
+                ("yusuf.dunya@megagross.com", "Bayi123!", UserRole.DEALER_MANAGER, "BAYI-001"),
+                ("yusuf.aykut@megagross.com", "Bayi123!", UserRole.DEALER_OPERATOR, "BAYI-002"),
+                ("mehmet.unal@megagross.com", "Bayi123!", UserRole.DEALER_OPERATOR, "BAYI-003"),
+            ]
+            users_result = await db.execute(select(User).where(User.company_id == existing_company.id))
+            existing_emails = {user.email.lower() for user in users_result.scalars().all()}
+            added = 0
+            for email, password, role, dealer_code in demo_users:
+                if email.lower() in existing_emails:
+                    continue
+                dealer = dealers_by_code.get(dealer_code) if dealer_code else None
+                if dealer_code and dealer is None:
+                    continue
+                db.add(User(
+                    company_id=existing_company.id,
+                    dealer_id=dealer.id if dealer else None,
+                    email=email,
+                    password_hash=hash_password(password),
+                    role=role,
+                ))
+                added += 1
+            await db.commit()
+            print(f"Seed completed (MEGA). Added {added_dealers} dealers, {len(added_wallets)} wallets, {added} demo users; refreshed {updated_demo_labels} generic demo labels.")
             return
 
         company = Company(

@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react'
+﻿import { FormEvent, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, KeyRound, Lock, ShieldCheck } from 'lucide-react'
 import api, { apiErrorMessage } from '../api/client'
@@ -130,7 +130,7 @@ export default function ResetPasswordPage() {
               placeholder="En az 8 karakter"
               required
             />
-            <p className="mt-1 text-[11px] text-slate-400">En az 8 karakter, harf ve rakam içermelidir.</p>
+            <p className="mt-1 text-xs text-slate-400">En az 8 karakter, harf ve rakam içermelidir.</p>
           </div>
 
           <button type="submit" disabled={loading} className="btn-primary w-full text-sm font-semibold py-3">

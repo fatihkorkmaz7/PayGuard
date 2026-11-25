@@ -58,7 +58,7 @@ export default function TopupPage() {
   }
 
   return (
-    <div className="space-y-8 max-w-5xl">
+    <div className="space-y-6">
       {/* ══════════ PAGE HEADER ══════════ */}
       <div className="page-header">
         <p className="kicker">Ödeme Geçidi & Bakiye İkmali</p>
@@ -218,7 +218,7 @@ export default function TopupPage() {
           <div className="relative overflow-hidden rounded-2xl bg-gradient-to-tr from-ink-950 via-brand-900 to-copper-600 p-7 text-white shadow-elevated">
             <div className="flex items-center justify-between">
               <span className="font-display text-xl font-bold tracking-tight">PayGuard Business</span>
-              <span className="rounded-md border border-white/20 bg-white/10 px-2 py-0.5 text-[10px] font-mono tracking-widest">
+              <span className="rounded-md border border-white/20 bg-white/10 px-2 py-0.5 text-xs font-mono tracking-widest">
                 CORPORATE
               </span>
             </div>
@@ -234,11 +234,11 @@ export default function TopupPage() {
 
             <div className="mt-6 flex items-end justify-between text-xs">
               <div>
-                <span className="block text-[9px] uppercase tracking-wider text-white/50">KART SAHİBİ</span>
+                <span className="block text-xs uppercase tracking-wider text-white/50">KART SAHİBİ</span>
                 <span className="font-semibold uppercase tracking-wider">{cardHolder || 'AD SOYAD'}</span>
               </div>
               <div>
-                <span className="block text-[9px] uppercase tracking-wider text-white/50">GEÇERLİLİK</span>
+                <span className="block text-xs uppercase tracking-wider text-white/50">GEÇERLİLİK</span>
                 <span className="font-mono font-semibold">{cardExpiry || 'AA/YY'}</span>
               </div>
             </div>

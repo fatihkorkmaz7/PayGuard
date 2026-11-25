@@ -32,10 +32,17 @@ async def list_dealers(
 
     out: list[DealerWithWalletOut] = []
     for d in dealers:
-        item = DealerWithWalletOut.model_validate(d)
         w = wallets_by_dealer.get(d.id)
-        item.wallet = w  # type: ignore[assignment]
-        out.append(item)
+        out.append(DealerWithWalletOut(
+            id=d.id,
+            company_id=d.company_id,
+            dealer_code=d.dealer_code,
+            name=d.name,
+            region=d.region,
+            status=d.status,
+            created_at=d.created_at,
+            wallet=w,
+        ))
     return out
 
 
