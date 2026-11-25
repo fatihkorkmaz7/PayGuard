@@ -1,9 +1,42 @@
-# .gitignore
-repo/
+# Python
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
+*.egg-info/
+.venv/
+venv/
+
+# Env / secrets
 .env
+.env.local
+
+# DB / local
 *.sqlite3
+*.db
+
+# Test / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# IDE / OS
 .DS_Store
+.vscode/
+.idea/
+
+# Node / frontend
+node_modules/
+dist/
+build/
+.vite/
+
+# Misc
+repo/
+*.log
+talks with ai/
+logs/
+server.log
+ui_preview.log
+npm_output.log

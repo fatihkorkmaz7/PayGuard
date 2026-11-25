@@ -1,0 +1,70 @@
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import api from '../api/client'
+
+export type User = {
+  id: number
+  company_id: number
+  dealer_id: number | null
+  email: string
+  role: string
+}
+
+type AuthContextValue = {
+  user: User | null
+  token: string | null
+  loading: boolean
+  login: (companyCode: string, email: string, password: string) => Promise<void>
+  logout: () => void
+}
+
+const AuthContext = createContext<AuthContextValue | undefined>(undefined)
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [token, setToken] = useState<string | null>(localStorage.getItem('payguard_token'))
+  const [user, setUser] = useState<User | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    const init = async () => {
+      if (!token) {
+        setLoading(false)
+        return
+      }
+      try {
+        const res = await api.get('/auth/me')
+        setUser(res.data)
+      } catch {
+        localStorage.removeItem('payguard_token')
+        setToken(null)
+        setUser(null)
+      } finally {
+        setLoading(false)
+      }
+    }
+    init()
+  }, [token])
+
+  const login = async (companyCode: string, email: string, password: string) => {
+    const res = await api.post('/auth/login', { company_code: companyCode, email, password })
+    const nextToken = res.data.access_token as string
+    localStorage.setItem('payguard_token', nextToken)
+    setToken(nextToken)
+    const me = await api.get('/auth/me', { headers: { Authorization: `Bearer ${nextToken}` } })
+    setUser(me.data)
+  }
+
+  const logout = () => {
+    localStorage.removeItem('payguard_token')
+    setToken(null)
+    setUser(null)
+  }
+
+  const value = useMemo(() => ({ user, token, loading, login, logout }), [user, token, loading])
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext)
+  if (!ctx) throw new Error('useAuth must be used within AuthProvider')
+  return ctx
+}
