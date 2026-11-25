@@ -130,7 +130,7 @@ export default function Layout() {
           {/* ══════════ COLLAPSIBLE SIDEBAR ══════════ */}
           <aside
             className={`
-              fixed inset-y-0 z-40 flex flex-col bg-ink-950 text-slate-300
+              fixed inset-y-0 z-40 flex flex-col border-r border-slate-200/80 bg-white text-slate-600
               transition-all duration-300 ease-smooth shadow-elevated lg:shadow-none
               ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}
               lg:static lg:translate-x-0
@@ -140,21 +140,21 @@ export default function Layout() {
           >
             {/* Sidebar Header with Quick Collapse Button */}
             <div
-              className={`flex items-center border-b border-white/[0.06] ${
+              className={`flex items-center border-b border-slate-100 ${
                 collapsed ? 'justify-center px-2 py-5' : 'justify-between px-5 py-5'
               }`}
             >
               {!collapsed ? (
                 <div className="flex items-center justify-between w-full">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-brand-700 text-white shadow-inner-glow">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ink-950 text-white shadow-sm">
                       <Landmark className="h-4 w-4" />
                     </span>
                     <div className="min-w-0">
-                      <span className="font-display text-xl font-bold tracking-tight text-white block truncate">
+                      <span className="font-display text-xl font-bold tracking-tight text-slate-900 block truncate">
                         PayGuard
                       </span>
-                      <p className="text-[10px] uppercase tracking-widest text-copper-400 font-semibold truncate">
+                      <p className="text-[10px] uppercase tracking-widest text-slate-500 font-semibold truncate">
                         B2B Kurumsal Cüzdan
                       </p>
                     </div>
@@ -162,7 +162,7 @@ export default function Layout() {
                   {/* Desktop Quick Toggle */}
                   <button
                     onClick={toggle}
-                    className="hidden lg:flex h-8 w-8 items-center justify-center rounded-lg text-white/40 hover:bg-white/[0.08] hover:text-white transition"
+                    className="hidden lg:flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-800 transition"
                     title="Paneli Daralt (İkon Modu)"
                     aria-label="Paneli daralt"
                   >
@@ -172,7 +172,7 @@ export default function Layout() {
               ) : (
                 <button
                   onClick={toggle}
-                  className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-brand-700 text-white shadow-inner-glow hover:opacity-90 transition"
+                  className="flex h-10 w-10 items-center justify-center rounded-xl bg-ink-950 text-white shadow-sm hover:opacity-90 transition"
                   title="Paneli Genişlet"
                   aria-label="Paneli genişlet"
                 >
@@ -182,7 +182,7 @@ export default function Layout() {
 
               {/* Mobile Close Button */}
               <button
-                className="rounded-lg p-1.5 text-white/50 transition hover:bg-white/[0.06] hover:text-white lg:hidden"
+                className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-800 lg:hidden"
                 onClick={() => setMobileOpen(false)}
                 aria-label="Menüyü kapat"
               >
@@ -195,7 +195,7 @@ export default function Layout() {
               {filteredGroups.map((group) => (
                 <div key={group.label} className="mb-5">
                   {!collapsed && (
-                    <div className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-white/30">
+                    <div className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
                       {group.label}
                     </div>
                   )}
@@ -212,17 +212,17 @@ export default function Layout() {
                               collapsed ? 'justify-center px-0 py-3' : 'gap-3 px-3 py-2.5'
                             } ${
                               isActive
-                                ? 'bg-white/[0.1] text-white shadow-inner-glow font-semibold'
-                                : 'text-slate-400 hover:bg-white/[0.05] hover:text-white'
+                                ? 'bg-ink-950 text-white shadow-sm font-semibold'
+                                : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-950'
                             }`
                           }
                         >
                           {({ isActive }) => (
                             <>
                               {isActive && (
-                                <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-brand-400" />
+                                <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-copper-500" />
                               )}
-                              <Icon className={`h-[18px] w-[18px] shrink-0 ${isActive ? 'text-brand-300' : ''}`} />
+                              <Icon className={`h-[18px] w-[18px] shrink-0 ${isActive ? 'text-white' : 'text-slate-400'}`} />
                               {!collapsed && (
                                 <>
                                   <span className="text-sm font-medium">{item.label}</span>
@@ -249,15 +249,15 @@ export default function Layout() {
             </nav>
 
             {/* Sidebar Footer with Toggle & Signout */}
-            <div className={`border-t border-white/[0.06] ${collapsed ? 'px-2 py-3' : 'px-4 py-4'}`}>
+            <div className={`border-t border-slate-100 ${collapsed ? 'px-2 py-3' : 'px-4 py-4'}`}>
               {!collapsed ? (
                 <>
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/[0.08] text-white font-bold text-xs">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-700 font-bold text-xs">
                       {user?.email?.[0]?.toUpperCase() || 'U'}
                     </div>
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-medium text-white">{user?.email}</div>
+                      <div className="truncate text-sm font-medium text-slate-900">{user?.email}</div>
                       <span
                         className={`inline-block mt-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
                           roleBadgeColors[user?.role || ''] || 'bg-slate-100 text-slate-600'
@@ -270,13 +270,13 @@ export default function Layout() {
                   <div className="flex gap-2">
                     <button
                       onClick={signOut}
-                      className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-white/[0.06] px-3 py-2 text-xs text-white/70 transition hover:bg-white/[0.1] hover:text-white"
+                      className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-slate-100 px-3 py-2 text-xs text-slate-600 transition hover:bg-slate-200 hover:text-slate-950"
                     >
                       <LogOut className="h-3.5 w-3.5" /> Güvenli Çıkış
                     </button>
                     <button
                       onClick={toggle}
-                      className="hidden lg:flex items-center justify-center rounded-xl bg-white/[0.06] px-2.5 py-2 text-white/50 transition hover:bg-white/[0.1] hover:text-white"
+                      className="hidden lg:flex items-center justify-center rounded-xl bg-slate-100 px-2.5 py-2 text-slate-500 transition hover:bg-slate-200 hover:text-slate-950"
                       title="Paneli Daralt"
                       aria-label="Menüyü daralt"
                     >
@@ -288,7 +288,7 @@ export default function Layout() {
                 <div className="flex flex-col items-center gap-2">
                   <button
                     onClick={signOut}
-                    className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.06] text-white/50 transition hover:bg-white/[0.1] hover:text-white"
+                    className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-slate-950"
                     title="Çıkış Yap"
                     aria-label="Çıkış yap"
                   >
@@ -296,7 +296,7 @@ export default function Layout() {
                   </button>
                   <button
                     onClick={toggle}
-                    className="hidden lg:flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.06] text-white/50 transition hover:bg-white/[0.1] hover:text-white"
+                    className="hidden lg:flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-slate-950"
                     title="Paneli Genişlet"
                     aria-label="Menüyü genişlet"
                   >
@@ -310,7 +310,7 @@ export default function Layout() {
           {/* Mobile Overlay Backdrop */}
           {mobileOpen && (
             <button
-              className="fixed inset-0 z-30 bg-ink-950/60 backdrop-blur-sm lg:hidden"
+              className="fixed inset-0 z-30 bg-slate-950/30 backdrop-blur-sm lg:hidden"
               aria-label="Menüyü kapat"
               onClick={() => setMobileOpen(false)}
             />
@@ -319,7 +319,7 @@ export default function Layout() {
           {/* ══════════ MAIN CONTENT & TOP NAVBAR ══════════ */}
           <div className="min-w-0 flex-1 flex flex-col">
             {/* Top Header Bar */}
-            <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-line bg-paper/85 px-4 backdrop-blur-md lg:px-8">
+            <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-md lg:px-8">
               <div className="flex items-center gap-3">
                 {/* Mobile Menu Button */}
                 <button
@@ -345,12 +345,12 @@ export default function Layout() {
                 </button>
 
                 <div className="hidden sm:block">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-copper-600 block">
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 block">
                     MegaGross Perakende A.Ş. · Çok Kiracılı Düğüm
                   </span>
                   <h2 className="text-base font-bold text-ink-950 leading-tight">{pageTitle}</h2>
                 </div>
-                <span className="font-display text-xl text-ink-950 font-bold sm:hidden">PayGuard</span>
+                  <span className="font-display text-xl text-slate-950 font-bold sm:hidden">PayGuard</span>
               </div>
 
               {/* Right Action Icons */}
@@ -363,7 +363,7 @@ export default function Layout() {
                   <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-rose-500" />
                 </button>
                 <div className="ml-2 hidden sm:flex items-center gap-2 pl-3 border-l border-line">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-ink-950 text-white text-xs font-bold">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">
                     {user?.email?.[0]?.toUpperCase() || 'U'}
                   </span>
                   <div className="text-left hidden md:block">
@@ -379,7 +379,7 @@ export default function Layout() {
             </header>
 
             {/* Page Main Content */}
-            <main className="animate-fade-in-up px-4 py-6 sm:px-6 lg:px-8 lg:py-8 flex-1">
+            <main className="animate-fade-in-up px-4 py-6 sm:px-6 lg:px-10 lg:py-9 flex-1">
               <Outlet />
             </main>
           </div>

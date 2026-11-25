@@ -11,7 +11,9 @@
   }
 
   body {
-    @apply bg-paper text-ink-800 font-sans text-[15px] leading-relaxed;
+    @apply bg-slate-50 text-ink-800 font-sans text-[15px] leading-relaxed;
+    background-image: radial-gradient(ellipse at 50% 0%, rgba(47, 107, 88, 0.045), transparent 48%);
+    min-height: 100vh;
   }
 
   h1, h2, h3 {
@@ -45,9 +47,10 @@
   input:not([type='checkbox']):not([type='radio']),
   select,
   textarea {
-    @apply rounded-xl border border-line bg-white text-ink-800 outline-none
+    @apply rounded-lg border border-slate-200 bg-white text-ink-800 outline-none
            transition-all duration-200
            focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.035);
   }
 
   /* ═══════════════════════════════════════════════════
@@ -106,7 +109,7 @@
      PANELS & CARDS
      ═══════════════════════════════════════════════════ */
   .panel {
-    @apply rounded-2xl border border-line bg-white shadow-card
+    @apply rounded-2xl border border-slate-200/80 bg-white shadow-card
            transition-shadow duration-200;
   }
 
@@ -175,15 +178,15 @@
      SECTION / PAGE HEADER
      ═══════════════════════════════════════════════════ */
   .page-header {
-    @apply mb-8;
+    @apply mb-7;
   }
 
   .page-header .kicker {
-    @apply text-xs font-semibold uppercase tracking-[0.14em] text-copper-600;
+    @apply text-[10px] font-bold uppercase tracking-[0.16em] text-brand-700;
   }
 
   .page-header h1 {
-    @apply mt-1.5 font-display text-3xl text-ink-950 sm:text-4xl;
+    @apply mt-1.5 font-display text-3xl font-semibold text-ink-950 sm:text-[34px];
   }
 
   .page-header .subtitle {
@@ -213,23 +216,23 @@
      TABLE STYLES
      ═══════════════════════════════════════════════════ */
   .table-premium thead {
-    @apply bg-slate-50/80 backdrop-blur-sm;
+    @apply bg-slate-50 text-slate-500;
   }
 
   .table-premium thead th {
-    @apply text-left px-4 py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500;
+    @apply text-left px-4 py-3 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500;
   }
 
   .table-premium tbody tr {
-    @apply border-t border-line/60 transition-colors duration-150;
+    @apply border-t border-slate-100 transition-colors duration-150;
   }
 
   .table-premium tbody tr:hover {
-    @apply bg-brand-50/30;
+    @apply bg-slate-50/80;
   }
 
   .table-premium tbody td {
-    @apply px-4 py-3.5 text-sm;
+    @apply px-4 py-3.5 text-[13px];
   }
 
   /* ═══════════════════════════════════════════════════
