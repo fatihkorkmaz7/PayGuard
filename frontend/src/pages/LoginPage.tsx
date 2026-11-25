@@ -1,7 +1,15 @@
 import { FormEvent, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Landmark, Shield } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
+import { apiErrorMessage } from '../api/client'
+import AuthFrame from '../components/AuthFrame'
+
+const demos = [
+  { label: 'Merkez', email: 'admin@megagross.com', password: 'Admin123!' },
+  { label: 'Risk', email: 'risk@megagross.com', password: 'Risk123!' },
+  { label: 'Denetçi', email: 'auditor@megagross.com', password: 'Audit123!' },
+  { label: 'Bayi', email: 'bayi1@megagross.com', password: 'Bayi123!' },
+]
 
 export default function LoginPage() {
   const { login } = useAuth()
@@ -17,54 +25,61 @@ export default function LoginPage() {
     setError(null)
     setLoading(true)
     try {
-      await login(companyCode, email, password)
+      await login(companyCode.trim(), email.trim(), password)
       navigate('/dashboard')
-    } catch (err: any) {
-      setError(err?.response?.data?.detail || 'Giriş başarısız')
+    } catch (err: unknown) {
+      setError(apiErrorMessage(err, 'Giriş başarısız'))
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 flex items-center justify-center px-4">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-8">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center">
-            <Landmark className="w-5 h-5" />
-          </div>
-          <div>
-            <h1 className="text-xl font-semibold text-slate-900">PayGuard</h1>
-            <p className="text-sm text-slate-500">Kurumsal Cüzdan Yönetimi</p>
-          </div>
-        </div>
-        <form onSubmit={onSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Şirket Kodu</label>
-            <input className="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500" value={companyCode} onChange={(e) => setCompanyCode(e.target.value)} />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">E-posta</label>
-            <input type="email" className="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500" value={email} onChange={(e) => setEmail(e.target.value)} />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Parola</label>
-            <input type="password" className="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500" value={password} onChange={(e) => setPassword(e.target.value)} />
-          </div>
-          {error && <div className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">{error}</div>}
-          <button disabled={loading} className="w-full bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white rounded-lg px-4 py-2.5 font-medium">
-            {loading ? 'Giriş yapılıyor...' : 'Giriş Yap'}
-          </button>
-        </form>
-        <div className="mt-6 flex items-start gap-2 text-xs text-slate-500">
-          <Shield className="w-4 h-4 mt-0.5 text-slate-400" />
-          <p>5 hatalı girişte hesap 15 dakika kilitlenir. Demo: MEGA / admin@megagross.com / Admin123!</p>
-        </div>
-        <div className="mt-4 flex justify-between text-xs">
-          <a href="/reset-password" className="text-brand-700 hover:underline">Şifremi Unuttum</a>
-          <a href="/verify-2fa" className="text-brand-700 hover:underline">2FA Doğrulama</a>
+    <AuthFrame title="Giriş" subtitle="Şirket kodu, e-posta ve parola ile çalışma alanına bağlanın. Beş hatalı denemede hesap 15 dakika kilitlenir.">
+      <form onSubmit={onSubmit} className="space-y-4">
+        <label className="block text-sm font-medium">
+          Şirket kodu
+          <input className="field mt-1.5" autoComplete="organization" value={companyCode} onChange={(e) => setCompanyCode(e.target.value)} required />
+        </label>
+        <label className="block text-sm font-medium">
+          E-posta
+          <input type="email" className="field mt-1.5" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        </label>
+        <label className="block text-sm font-medium">
+          Parola
+          <input type="password" className="field mt-1.5" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+        </label>
+        {error && <div className="alert-error" role="alert">{error}</div>}
+        <button disabled={loading} className="btn-primary w-full">
+          {loading ? 'Giriş yapılıyor...' : 'Giriş yap'}
+        </button>
+      </form>
+
+      <div className="mt-6">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Demo hesapları</p>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          {demos.map((demo) => (
+            <button
+              key={demo.email}
+              type="button"
+              className="rounded-lg border border-line bg-white px-3 py-2 text-left text-sm hover:border-brand-600"
+              onClick={() => {
+                setEmail(demo.email)
+                setPassword(demo.password)
+                setCompanyCode('MEGA')
+              }}
+            >
+              <span className="block font-medium">{demo.label}</span>
+              <span className="block truncate text-xs text-slate-500">{demo.email}</span>
+            </button>
+          ))}
         </div>
       </div>
-    </div>
+
+      <div className="mt-6 flex justify-between text-sm">
+        <Link to="/reset-password" className="text-brand-700 hover:underline">Şifremi unuttum</Link>
+        <Link to="/verify-2fa" className="text-brand-700 hover:underline">2FA doğrulama</Link>
+      </div>
+    </AuthFrame>
   )
 }

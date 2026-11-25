@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { FormEvent, useState } from 'react'
 import { Link } from 'react-router-dom'
-import api from '../api/client'
+import api, { apiErrorMessage } from '../api/client'
+import AuthFrame from '../components/AuthFrame'
 
 export default function ResetPasswordPage() {
   const [step, setStep] = useState<'request' | 'confirm'>('request')
@@ -11,45 +12,62 @@ export default function ResetPasswordPage() {
   const [msg, setMsg] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  const requestReset = async () => {
-    setError(null); setMsg(null)
+  const requestReset = async (e: FormEvent) => {
+    e.preventDefault()
+    setError(null)
+    setMsg(null)
     try {
       const res = await api.post('/auth/forgot-password', { company_code: companyCode, email })
-      setMsg(res.data.dev_token ? `Reset token (dev): ${res.data.dev_token}` : res.data.message)
+      setMsg(res.data.dev_token ? `Geliştirme tokenı hazır. Aşağıdaki alana yazıldı.` : res.data.message)
       if (res.data.dev_token) setToken(res.data.dev_token)
       setStep('confirm')
-    } catch (e: any) { setError(e?.response?.data?.detail || 'İstek başarısız') }
+    } catch (err: unknown) {
+      setError(apiErrorMessage(err, 'İstek başarısız'))
+    }
   }
 
-  const confirmReset = async () => {
-    setError(null); setMsg(null)
+  const confirmReset = async (e: FormEvent) => {
+    e.preventDefault()
+    setError(null)
+    setMsg(null)
     try {
       await api.post('/auth/reset-password', { token, new_password: newPassword })
       setMsg('Şifre güncellendi. Giriş yapabilirsiniz.')
-    } catch (e: any) { setError(e?.response?.data?.detail || 'Şifre güncellenemedi') }
+    } catch (err: unknown) {
+      setError(apiErrorMessage(err, 'Şifre güncellenemedi'))
+    }
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 flex items-center justify-center px-4">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-8 space-y-4">
-        <h1 className="text-xl font-semibold">Şifre Sıfırlama</h1>
-        {error && <div className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">{error}</div>}
-        {msg && <div className="text-sm text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-lg px-3 py-2 break-all">{msg}</div>}
-        {step === 'request' ? (
-          <>
-            <input className="w-full border rounded-lg px-3 py-2" placeholder="Şirket Kodu" value={companyCode} onChange={(e) => setCompanyCode(e.target.value)} />
-            <input className="w-full border rounded-lg px-3 py-2" placeholder="E-posta" value={email} onChange={(e) => setEmail(e.target.value)} />
-            <button onClick={requestReset} className="w-full bg-brand-600 text-white rounded-lg px-4 py-2.5">Sıfırlama Tokenı Oluştur</button>
-          </>
-        ) : (
-          <>
-            <input className="w-full border rounded-lg px-3 py-2" placeholder="Reset Token" value={token} onChange={(e) => setToken(e.target.value)} />
-            <input type="password" className="w-full border rounded-lg px-3 py-2" placeholder="Yeni Parola (min 8)" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
-            <button onClick={confirmReset} className="w-full bg-brand-600 text-white rounded-lg px-4 py-2.5">Şifreyi Güncelle</button>
-          </>
-        )}
-        <Link to="/login" className="block text-center text-sm text-brand-700 hover:underline">Girişe dön</Link>
-      </div>
-    </div>
+    <AuthFrame title="Şifre sıfırlama" subtitle="Hesap varsa kısa ömürlü bir token üretilir. Geliştirme modunda token ekranda gösterilir.">
+      {error && <div className="alert-error mb-4" role="alert">{error}</div>}
+      {msg && <div className="alert-ok mb-4 break-all">{msg}</div>}
+      {step === 'request' ? (
+        <form onSubmit={requestReset} className="space-y-4">
+          <label className="block text-sm font-medium">
+            Şirket kodu
+            <input className="field mt-1.5" value={companyCode} onChange={(e) => setCompanyCode(e.target.value)} required />
+          </label>
+          <label className="block text-sm font-medium">
+            E-posta
+            <input type="email" className="field mt-1.5" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          </label>
+          <button className="btn-primary w-full" type="submit">Sıfırlama bağlantısı oluştur</button>
+        </form>
+      ) : (
+        <form onSubmit={confirmReset} className="space-y-4">
+          <label className="block text-sm font-medium">
+            Sıfırlama tokenı
+            <input className="field mt-1.5" value={token} onChange={(e) => setToken(e.target.value)} required />
+          </label>
+          <label className="block text-sm font-medium">
+            Yeni parola
+            <input type="password" minLength={8} className="field mt-1.5" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required />
+          </label>
+          <button className="btn-primary w-full" type="submit">Şifreyi güncelle</button>
+        </form>
+      )}
+      <Link to="/login" className="mt-6 block text-center text-sm text-brand-700 hover:underline">Girişe dön</Link>
+    </AuthFrame>
   )
 }

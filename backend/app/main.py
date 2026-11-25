@@ -1,3 +1,4 @@
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -19,9 +20,12 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title=settings.app_name, version=settings.app_version, lifespan=lifespan)
 
+_default_origins = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000"
+_origins = [item.strip() for item in os.getenv("CORS_ORIGINS", _default_origins).split(",") if item.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:3000"],
+    allow_origins=_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -38,3 +42,8 @@ app.include_router(reports.router, prefix="/api/v1")
 @app.get("/")
 def get_root():
     return {"message": "PayGuard API is running", "version": settings.app_version}
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}

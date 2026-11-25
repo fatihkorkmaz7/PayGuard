@@ -40,21 +40,22 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">Dashboard</h1>
-        <p className="text-slate-500">Hoş geldin, {user?.email}</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-copper-600">Çalışma alanı</p>
+        <h1 className="mt-1 font-display text-4xl text-ink-950">Günlük özet</h1>
+        <p className="mt-1 text-sm text-slate-600">{user?.email}</p>
       </div>
-      {error && <div className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">{error}</div>}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+      {error && <div className="alert-error">{error}</div>}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
         {cards.map((c) => (
-          <div key={c.label} className="bg-white rounded-xl border border-slate-200 p-5">
+          <div key={c.label} className="panel p-5">
             <div className="text-sm text-slate-500">{c.label}</div>
-            <div className="text-2xl font-semibold text-slate-900 mt-2">{c.value}</div>
+            <div className="mt-2 font-display text-3xl text-ink-950">{c.value}</div>
           </div>
         ))}
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 font-medium">Son İşlemler</div>
+      <div className="panel overflow-hidden">
+        <div className="border-b border-line px-5 py-4 font-medium">Son işlemler</div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-slate-600">

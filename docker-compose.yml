@@ -17,6 +17,7 @@ services:
 
   backend:
     build: ./backend
+    restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
@@ -25,24 +26,35 @@ services:
       - DATABASE_URL_SYNC=postgresql+psycopg://payguard:payguardpw@db:5432/payguard
       - JWT_SECRET_KEY=dev-secret-change-me
       - DEBUG=true
+      - CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
     ports:
       - "8000:8000"
     volumes:
       - ./backend:/app
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    # Watch only application code. The bind mount includes .venv and would otherwise reload forever.
+    command: ["sh", "-c", "python -m app.seed && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir /app/app"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 25s
 
   frontend:
     build: ./frontend
+    restart: unless-stopped
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
     ports:
       - "5173:5173"
     volumes:
       - ./frontend:/app
-      - /app/node_modules
+      - frontend_node_modules:/app/node_modules
     environment:
       - VITE_API_BASE_URL=http://localhost:8000/api/v1
-    command: npm run dev -- --host 0.0.0.0 --port 5173
+    command: ["sh", "-c", "if [ ! -x node_modules/.bin/vite ]; then npm install; fi && exec npm run dev -- --host 0.0.0.0 --port 5173"]
 
 volumes:
   pgdata:
+  frontend_node_modules:

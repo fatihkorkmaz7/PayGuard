@@ -3,5 +3,42 @@
 @tailwind utilities;
 
 body {
-  @apply bg-slate-50 text-slate-900 antialiased;
+  @apply bg-paper text-ink-950 antialiased font-sans;
+}
+
+input:not([type='checkbox']):not([type='radio']),
+select,
+textarea {
+  @apply rounded-lg border border-line bg-white text-ink-950 outline-none transition focus:border-brand-600 focus:ring-2 focus:ring-brand-600/15;
+}
+
+main h1 {
+  font-family: Newsreader, Georgia, serif;
+  letter-spacing: -0.02em;
+}
+
+@layer components {
+  .field {
+    @apply w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm text-ink-950 outline-none transition placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center rounded-lg border border-line bg-white px-4 py-2.5 text-sm font-medium text-ink-900 transition hover:bg-paper;
+  }
+
+  .panel {
+    @apply rounded-2xl border border-line bg-white shadow-card;
+  }
+
+  .alert-error {
+    @apply rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700;
+  }
+
+  .alert-ok {
+    @apply rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800;
+  }
 }

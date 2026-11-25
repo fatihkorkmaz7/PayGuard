@@ -1,65 +1,95 @@
+import { useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { LayoutDashboard, Building2, ArrowLeftRight, ShieldCheck, FileText, LogOut, Landmark, CreditCard } from 'lucide-react'
+import { ArrowLeftRight, Building2, CreditCard, FileText, Landmark, LayoutDashboard, LogOut, Menu, ShieldCheck, X } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
 
+const roleLabels: Record<string, string> = {
+  SUPER_ADMIN: 'Süper yönetici',
+  HQ_ADMIN: 'Merkez yönetici',
+  RISK_ADMIN: 'Risk yöneticisi',
+  AUDITOR: 'Denetçi',
+  DEALER_MANAGER: 'Bayi yöneticisi',
+  DEALER_OPERATOR: 'Bayi operatörü',
+}
+
 const navItems = [
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, roles: ['SUPER_ADMIN', 'HQ_ADMIN', 'RISK_ADMIN', 'AUDITOR', 'DEALER_MANAGER', 'DEALER_OPERATOR'] },
-  { to: '/dealers', label: 'Bayiler & Cüzdanlar', icon: Building2, roles: ['SUPER_ADMIN', 'HQ_ADMIN', 'RISK_ADMIN', 'AUDITOR', 'DEALER_MANAGER', 'DEALER_OPERATOR'] },
+  { to: '/dashboard', label: 'Özet', icon: LayoutDashboard, roles: ['SUPER_ADMIN', 'HQ_ADMIN', 'RISK_ADMIN', 'AUDITOR', 'DEALER_MANAGER', 'DEALER_OPERATOR'] },
+  { to: '/dealers', label: 'Bayiler', icon: Building2, roles: ['SUPER_ADMIN', 'HQ_ADMIN', 'RISK_ADMIN', 'AUDITOR', 'DEALER_MANAGER', 'DEALER_OPERATOR'] },
   { to: '/transfers/new', label: 'Transfer', icon: ArrowLeftRight, roles: ['SUPER_ADMIN', 'HQ_ADMIN', 'DEALER_MANAGER', 'DEALER_OPERATOR'] },
-  { to: '/transfers/approvals', label: 'Onay Masası', icon: ShieldCheck, roles: ['SUPER_ADMIN', 'HQ_ADMIN', 'RISK_ADMIN', 'AUDITOR'] },
-  { to: '/payments/top-up', label: 'Bakiye Yükle', icon: CreditCard, roles: ['SUPER_ADMIN', 'HQ_ADMIN', 'DEALER_MANAGER', 'DEALER_OPERATOR'] },
-  { to: '/risk-rules', label: 'Risk Kuralları', icon: ShieldCheck, roles: ['SUPER_ADMIN', 'HQ_ADMIN', 'RISK_ADMIN'] },
-  { to: '/reports', label: 'Raporlar & Mutabakat', icon: FileText, roles: ['SUPER_ADMIN', 'HQ_ADMIN', 'RISK_ADMIN', 'AUDITOR'] },
+  { to: '/transfers/approvals', label: 'Onay masası', icon: ShieldCheck, roles: ['SUPER_ADMIN', 'HQ_ADMIN', 'RISK_ADMIN', 'AUDITOR'] },
+  { to: '/payments/top-up', label: 'Bakiye yükle', icon: CreditCard, roles: ['SUPER_ADMIN', 'HQ_ADMIN', 'DEALER_MANAGER', 'DEALER_OPERATOR'] },
+  { to: '/risk-rules', label: 'Risk kuralları', icon: ShieldCheck, roles: ['SUPER_ADMIN', 'HQ_ADMIN', 'RISK_ADMIN'] },
+  { to: '/reports', label: 'Raporlar', icon: FileText, roles: ['SUPER_ADMIN', 'HQ_ADMIN', 'RISK_ADMIN', 'AUDITOR'] },
 ]
 
 export default function Layout() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const [open, setOpen] = useState(false)
+  const items = navItems.filter((item) => !user || item.roles.includes(user.role))
+
+  const signOut = () => {
+    logout()
+    navigate('/login')
+  }
 
   return (
-    <div className="min-h-screen bg-slate-100">
+    <div className="min-h-screen bg-paper text-ink-950">
       <div className="flex min-h-screen">
-        <aside className="w-64 bg-slate-950 text-slate-100 flex flex-col">
-          <div className="px-6 py-5 border-b border-slate-800">
-            <div className="flex items-center gap-2 text-white font-semibold text-lg">
-              <Landmark className="w-5 h-5 text-brand-500" />
-              PayGuard
+        <aside className={`${open ? 'translate-x-0' : '-translate-x-full'} fixed inset-y-0 z-30 flex w-72 flex-col bg-ink-950 text-slate-100 transition lg:static lg:translate-x-0`}>
+          <div className="flex items-center justify-between border-b border-white/10 px-5 py-5">
+            <div>
+              <div className="flex items-center gap-2 font-display text-2xl text-white">
+                <Landmark className="h-5 w-5 text-copper-500" />
+                PayGuard
+              </div>
+              <p className="mt-1 text-xs text-white/50">Cüzdan ve ödeme masası</p>
             </div>
-            <p className="text-xs text-slate-400 mt-1">B2B Cüzdan & Ödeme Yönetimi</p>
+            <button className="rounded-md p-1 text-white/70 lg:hidden" onClick={() => setOpen(false)} aria-label="Menüyü kapat">
+              <X className="h-5 w-5" />
+            </button>
           </div>
-          <nav className="flex-1 px-3 py-4 space-y-1">
-            {navItems.filter((i) => !user || i.roles.includes(user.role)).map((item) => {
+          <nav className="flex-1 space-y-1 px-3 py-4" aria-label="Ana menü">
+            {items.map((item) => {
               const Icon = item.icon
               return (
                 <NavLink
                   key={item.to}
                   to={item.to}
+                  onClick={() => setOpen(false)}
                   className={({ isActive }) =>
-                    `flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition ${
-                      isActive ? 'bg-brand-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                    `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition ${
+                      isActive ? 'bg-white text-ink-950' : 'text-slate-300 hover:bg-white/10 hover:text-white'
                     }`
                   }
                 >
-                  <Icon className="w-4 h-4" />
+                  <Icon className="h-4 w-4" />
                   {item.label}
                 </NavLink>
               )
             })}
           </nav>
-          <div className="p-4 border-t border-slate-800">
-            <div className="text-xs text-slate-400 mb-2 truncate">{user?.email}</div>
-            <div className="text-xs text-slate-500 mb-3">{user?.role}</div>
-            <button
-              onClick={() => { logout(); navigate('/login') }}
-              className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm"
-            >
-              <LogOut className="w-4 h-4" /> Çıkış
+          <div className="border-t border-white/10 p-4">
+            <div className="truncate text-sm text-white">{user?.email}</div>
+            <div className="mb-3 text-xs text-white/50">{user ? roleLabels[user.role] || user.role : ''}</div>
+            <button onClick={signOut} className="flex w-full items-center justify-center gap-2 rounded-lg bg-white/10 px-3 py-2 text-sm hover:bg-white/15">
+              <LogOut className="h-4 w-4" /> Çıkış
             </button>
           </div>
         </aside>
-        <main className="flex-1 p-6 lg:p-8">
-          <Outlet />
-        </main>
+        {open && <button className="fixed inset-0 z-20 bg-ink-950/40 lg:hidden" aria-label="Menüyü kapat" onClick={() => setOpen(false)} />}
+        <div className="min-w-0 flex-1">
+          <header className="flex items-center justify-between border-b border-line bg-paper/90 px-4 py-3 lg:hidden">
+            <button className="rounded-md p-2" onClick={() => setOpen(true)} aria-label="Menüyü aç">
+              <Menu className="h-5 w-5" />
+            </button>
+            <span className="font-display text-xl">PayGuard</span>
+            <span className="w-9" />
+          </header>
+          <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+            <Outlet />
+          </main>
+        </div>
       </div>
     </div>
   )
