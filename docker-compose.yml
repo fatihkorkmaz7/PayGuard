@@ -1,16 +1,17 @@
 services:
   db:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment:
-      - POSTGRES_USER=payguard
-      - POSTGRES_PASSWORD=payguardpw
-      - POSTGRES_DB=payguard
+      - POSTGRES_USER=${POSTGRES_USER:-payguard}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-payguardpw}
+      - POSTGRES_DB=${POSTGRES_DB:-payguard}
     volumes:
       - pgdata:/var/lib/postgresql/data
     ports:
       - "5432:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U payguard"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-payguard}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -22,17 +23,16 @@ services:
       db:
         condition: service_healthy
     environment:
-      - DATABASE_URL=postgresql+asyncpg://payguard:payguardpw@db:5432/payguard
-      - DATABASE_URL_SYNC=postgresql+psycopg://payguard:payguardpw@db:5432/payguard
-      - JWT_SECRET_KEY=dev-secret-change-me
-      - DEBUG=true
-      - CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+      - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-payguard}:${POSTGRES_PASSWORD:-payguardpw}@db:5432/${POSTGRES_DB:-payguard}
+      - DATABASE_URL_SYNC=postgresql+psycopg://${POSTGRES_USER:-payguard}:${POSTGRES_PASSWORD:-payguardpw}@db:5432/${POSTGRES_DB:-payguard}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-dev-secret-change-me}
+      - DEBUG=${DEBUG:-false}
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
     ports:
       - "8000:8000"
     volumes:
       - ./backend:/app
-    # Watch only application code. The bind mount includes .venv and would otherwise reload forever.
-    command: ["sh", "-c", "python -m app.seed && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir /app/app"]
+    command: ["sh", "-c", "alembic upgrade head && python -m app.seed && exec uvicorn app.main:app --host 0.0.0.0 --port 8000"]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
       interval: 10s
@@ -52,7 +52,7 @@ services:
       - ./frontend:/app
       - frontend_node_modules:/app/node_modules
     environment:
-      - VITE_API_BASE_URL=http://localhost:8000/api/v1
+      - VITE_API_BASE_URL=${VITE_API_BASE_URL:-http://localhost:8000/api/v1}
     command: ["sh", "-c", "if [ ! -x node_modules/.bin/vite ]; then npm install; fi && exec npm run dev -- --host 0.0.0.0 --port 5173"]
 
 volumes:

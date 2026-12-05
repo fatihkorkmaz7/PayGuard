@@ -34,10 +34,13 @@ export default function PublicSiteLayout() {
       </header>
       <main><Outlet /></main>
       <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-          <Link to="/" className="flex items-center gap-2 text-slate-700"><Landmark className="h-4 w-4 text-brand-700" /><span className="font-display text-base font-bold">PayGuard</span><span className="text-sm text-slate-400">B2B finans operasyonları</span></Link>
-          <nav className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-slate-500">{links.map((link) => <Link key={link.to} to={link.to} className="hover:text-brand-700">{link.label}</Link>)}</nav>
-          <p className="text-xs text-slate-400">© 2026 PayGuard</p>
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+          <Link to="/" className="flex items-center gap-2 text-slate-700">
+            <Landmark className="h-4 w-4 text-brand-700" />
+            <span className="font-display text-base font-bold">PayGuard</span>
+            <span className="text-sm text-slate-400">· B2B Finans Operasyonları</span>
+          </Link>
+          <p className="text-xs text-slate-400">© {new Date().getFullYear()} PayGuard · Tüm hakları saklıdır.</p>
         </div>
       </footer>
     </div>

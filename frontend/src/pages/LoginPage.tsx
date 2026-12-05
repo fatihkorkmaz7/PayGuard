@@ -42,10 +42,10 @@ const teamMembers = [
     password: 'Bayi123!',
   },
   {
-    name: 'Mehmet Ünal',
+    name: 'Furkan Mehmet Ünal',
     role: 'DEALER_OPERATOR',
     roleTitle: 'Normal Kullanıcı',
-    email: 'mehmet.unal@megagross.com',
+    email: 'furkan.unal@megagross.com',
     password: 'Bayi123!',
   },
 ]

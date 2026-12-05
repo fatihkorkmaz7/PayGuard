@@ -135,9 +135,20 @@ export default function Layout() {
   const [inboxFilter, setInboxFilter] = useState<'all' | 'approval' | 'activity'>('all')
   const [inboxItems, setInboxItems] = useState<InboxItem[]>([])
   const [inboxError, setInboxError] = useState('')
-  const [readInboxIds, setReadInboxIds] = useState<string[]>(() => {
-    try { return JSON.parse(localStorage.getItem('pg_read_notifications') || '[]') as string[] } catch { return [] }
-  })
+  const [readInboxIds, setReadInboxIds] = useState<string[]>([])
+
+  useEffect(() => {
+    if (!user?.id) {
+      setReadInboxIds([])
+      return
+    }
+    try {
+      const saved = JSON.parse(localStorage.getItem(`pg_read_notifications_${user.id}`) || '[]') as string[]
+      setReadInboxIds(Array.isArray(saved) ? saved : [])
+    } catch {
+      setReadInboxIds([])
+    }
+  }, [user?.id])
   const searchInputRef = useRef<HTMLInputElement>(null)
   const [accountOpen, setAccountOpen] = useState(false)
   const [accountView, setAccountView] = useState<'menu' | 'appearance'>('menu')
@@ -314,26 +325,135 @@ export default function Layout() {
   }, [searchTerm])
 
   const loadInbox = async () => {
+    if (!user) return
     setInboxError('')
     try {
-      const res = await api.get('/transfers?page=1&size=100')
-      const transfers = (Array.isArray(res.data) ? res.data : []) as Array<{ id: number; amount: string; status: string; type: string; created_at: string }>
-      const isReviewer = ['SUPER_ADMIN', 'HQ_ADMIN', 'RISK_ADMIN', 'AUDITOR'].includes(user?.role || '')
+      const [txRes, dealersRes] = await Promise.all([
+        api.get('/transfers?page=1&size=100'),
+        api.get('/dealers'),
+      ])
+      const transfers = (Array.isArray(txRes.data) ? txRes.data : []) as Array<{
+        id: number
+        amount: string
+        status: string
+        type: string
+        created_at: string
+        sender_wallet_id?: number | null
+        receiver_wallet_id?: number | null
+      }>
+      const dealers = (Array.isArray(dealersRes.data) ? dealersRes.data : []) as Array<{
+        id: number
+        dealer_code: string
+        name: string
+        status: string
+        wallet?: { id: number }
+      }>
+
       const typeLabel: Record<string, string> = {
         B2B_TRANSFER: 'B2B Transfer',
         TOPUP: 'Bakiye Yükleme',
         BATCH_TOPUP: 'Toplu Dağıtım',
         REVERSAL: 'Ters Kayıt',
       }
-      const visible = transfers.filter((t) => (t.status === 'PENDING_APPROVAL' && isReviewer) || ['RISK_REJECTED', 'REJECTED'].includes(t.status))
-      setInboxItems(visible.slice(0, 20).map((t) => ({
-        id: `${t.status}-${t.id}`,
-        title: t.status === 'PENDING_APPROVAL' ? `Onay Bekleyen Transfer #${t.id}` : t.status === 'RISK_REJECTED' ? `Risk Motoru Engeli #${t.id}` : `Reddedilen İşlem #${t.id}`,
-        detail: `${typeLabel[t.type] || t.type} · ${Number(t.amount).toLocaleString('tr-TR')} ₺`,
-        createdAt: t.created_at,
-        to: t.status === 'PENDING_APPROVAL' ? '/transfers/approvals' : '/reports',
-        kind: t.status === 'PENDING_APPROVAL' ? 'approval' : 'activity',
-      })))
+
+      const role = user.role
+      const isDealerRole = role === 'DEALER_MANAGER' || role === 'DEALER_OPERATOR'
+      const items: InboxItem[] = []
+
+      if (isDealerRole) {
+        // Şube kullanıcıları yalnızca kendi şubesine/cüzdanına ait bildirimleri görür
+        const ownDealer = dealers.find((d) => d.id === user.dealer_id) || dealers[0]
+        const ownWalletId = ownDealer?.wallet?.id
+
+        if (ownDealer?.status === 'FROZEN') {
+          items.push({
+            id: `frozen-own-${ownDealer.id}`,
+            title: `Şubeniz donduruldu (${ownDealer.dealer_code})`,
+            detail: `${ownDealer.name} için transferler geçici olarak durduruldu`,
+            createdAt: new Date().toISOString(),
+            to: `/dealers/${ownDealer.id}`,
+            kind: 'activity',
+          })
+        }
+
+        const ownTx = ownWalletId
+          ? transfers.filter((t) => t.sender_wallet_id === ownWalletId || t.receiver_wallet_id === ownWalletId)
+          : transfers
+
+        for (const t of ownTx.slice(0, 15)) {
+          const isIncoming = ownWalletId != null && t.receiver_wallet_id === ownWalletId
+          const amt = `${Number(t.amount).toLocaleString('tr-TR')} ₺`
+          if (t.status === 'PENDING_APPROVAL') {
+            items.push({
+              id: `dealer-pending-${t.id}`,
+              title: `Onay bekleyen talebiniz #${t.id}`,
+              detail: `${typeLabel[t.type] || t.type} · ${amt} · Merkez onayı bekleniyor`,
+              createdAt: t.created_at,
+              to: role === 'DEALER_MANAGER' ? '/transfers/approvals' : `/dealers/${ownDealer?.id ?? ''}`,
+              kind: 'approval',
+            })
+          } else if (['RISK_REJECTED', 'REJECTED'].includes(t.status)) {
+            items.push({
+              id: `dealer-risk-${t.id}`,
+              title: t.status === 'RISK_REJECTED' ? `Risk engeli #${t.id}` : `Reddedilen işlem #${t.id}`,
+              detail: `${typeLabel[t.type] || t.type} · ${amt}`,
+              createdAt: t.created_at,
+              to: ownDealer ? `/dealers/${ownDealer.id}` : '/dashboard',
+              kind: 'activity',
+            })
+          } else if (t.status === 'SUCCESS' && isIncoming) {
+            items.push({
+              id: `dealer-in-${t.id}`,
+              title: `Şubenize gelen tutar #${t.id}`,
+              detail: `${typeLabel[t.type] || t.type} · +${amt}`,
+              createdAt: t.created_at,
+              to: ownDealer ? `/dealers/${ownDealer.id}` : '/dashboard',
+              kind: 'approval',
+            })
+          }
+        }
+      } else {
+        // Merkez rolleri (SUPER_ADMIN, HQ_ADMIN, RISK_ADMIN, AUDITOR)
+        if (['SUPER_ADMIN', 'HQ_ADMIN', 'RISK_ADMIN'].includes(role)) {
+          for (const d of dealers.filter((x) => x.status === 'FROZEN').slice(0, 5)) {
+            items.push({
+              id: `frozen-dealer-${d.id}`,
+              title: `Dondurulmuş şube: ${d.name}`,
+              detail: `${d.dealer_code} · İnceleme / aktivasyon bekleniyor`,
+              createdAt: new Date().toISOString(),
+              to: `/dealers/${d.id}`,
+              kind: 'activity',
+            })
+          }
+        }
+
+        const relevantTx = transfers.filter((t) => {
+          if (role === 'RISK_ADMIN') return t.status === 'RISK_REJECTED' || t.status === 'PENDING_APPROVAL'
+          if (role === 'AUDITOR') return ['PENDING_APPROVAL', 'RISK_REJECTED', 'REJECTED'].includes(t.status) || t.type === 'REVERSAL'
+          return ['PENDING_APPROVAL', 'RISK_REJECTED', 'REJECTED'].includes(t.status)
+        })
+
+        for (const t of relevantTx.slice(0, 18)) {
+          const amt = `${Number(t.amount).toLocaleString('tr-TR')} ₺`
+          items.push({
+            id: `${t.status}-${t.id}`,
+            title:
+              t.type === 'REVERSAL'
+                ? `Ters kayıt (Reversal) #${t.id}`
+                : t.status === 'PENDING_APPROVAL'
+                  ? `Onay bekleyen transfer #${t.id}`
+                  : t.status === 'RISK_REJECTED'
+                    ? `Risk motoru engeli #${t.id}`
+                    : `Reddedilen işlem #${t.id}`,
+            detail: `${typeLabel[t.type] || t.type} · ${amt}`,
+            createdAt: t.created_at,
+            to: t.status === 'PENDING_APPROVAL' ? '/transfers/approvals' : '/reports',
+            kind: t.status === 'PENDING_APPROVAL' ? 'approval' : 'activity',
+          })
+        }
+      }
+
+      setInboxItems(items.slice(0, 20))
     } catch {
       setInboxError('Bildirimler alınamadı. Sunucu bağlantısını kontrol edip yeniden deneyin.')
     }
@@ -347,9 +467,10 @@ export default function Layout() {
   }, [user?.id, user?.role])
 
   const markInboxRead = (ids: string[]) => {
+    if (!user?.id) return
     setReadInboxIds((current) => {
       const next = Array.from(new Set([...current, ...ids]))
-      try { localStorage.setItem('pg_read_notifications', JSON.stringify(next)) } catch {}
+      try { localStorage.setItem(`pg_read_notifications_${user.id}`, JSON.stringify(next)) } catch {}
       return next
     })
   }
