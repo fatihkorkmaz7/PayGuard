@@ -88,14 +88,20 @@ export default function AuthFrame({
       {/* Sağ Giriş Form Alanı */}
       <main className="flex min-h-screen items-center justify-center bg-white px-4 py-6 sm:px-8 lg:px-10">
         <div className="w-full max-w-[520px]">
-          <div className="mb-5 flex items-center justify-between">
+          <div className="mb-6 flex items-center justify-between gap-3">
             <Link
               to="/"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-slate-900"
+              className="inline-flex items-center gap-2 rounded-xl border border-line bg-paper/70 px-3.5 py-2 text-xs font-semibold text-slate-600 transition hover:border-brand-300 hover:bg-white hover:text-ink-950"
             >
-              <ArrowLeft className="h-4 w-4" />
+              <ArrowLeft className="h-3.5 w-3.5" />
               Ana sayfaya dön
             </Link>
+
+            <span className="hidden items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50/70 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-800 sm:inline-flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-brand-600" />
+              Güvenli Erişim
+            </span>
+
             <Link to="/" className="flex items-center gap-2 text-slate-950 lg:hidden">
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-ink-950 text-white">
                 <Landmark className="h-4 w-4" />
@@ -104,15 +110,13 @@ export default function AuthFrame({
             </Link>
           </div>
 
-          <div className="mb-5">
-            <span className="text-xs font-bold uppercase tracking-[0.16em] text-brand-700">Güvenli erişim</span>
-            <h1 className="mt-1.5 font-display text-3xl font-semibold tracking-tight text-slate-950 sm:text-[34px]">
-              {title}
-            </h1>
-            <p className="mt-1.5 text-sm leading-6 text-slate-600">{subtitle}</p>
-          </div>
-
-          <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-[0_16px_48px_-24px_rgba(15,23,42,0.16)] sm:p-6">
+          <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-[0_20px_54px_-24px_rgba(15,23,42,0.18)] sm:p-7">
+            <div className="mb-6 border-b border-line pb-5">
+              <h1 className="font-display text-2xl font-semibold tracking-tight text-ink-950 sm:text-[30px]">
+                {title}
+              </h1>
+              <p className="mt-1.5 text-sm leading-6 text-slate-600">{subtitle}</p>
+            </div>
             {children}
           </div>
 

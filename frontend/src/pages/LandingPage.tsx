@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import PublicTurkeyMap from '../components/PublicTurkeyMap'
 import {
   ArrowRight,
   ArrowUpRight,
@@ -138,14 +139,6 @@ export default function LandingPage() {
             <p className="mx-auto mt-5 w-full text-base leading-7 text-slate-600 sm:text-lg">
               PayGuard; 50+ şubeli şirketlerdeki cüzdan bakiyelerini, izinli transferleri, çift onay süreçlerini ve gerçek zamanlı risk kurallarını tek bir güvenli platformda birleştirir.
             </p>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <Link to="/login" className="btn-primary !rounded-xl !px-7 !py-3.5 text-sm sm:text-base">
-                Giriş Ekranına Git <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link to="/platform" className="btn-secondary !rounded-xl !px-6 !py-3.5 text-sm sm:text-base">
-                Platformu Tanıyın <ArrowUpRight className="h-4 w-4" />
-              </Link>
-            </div>
           </div>
 
           {/* Büyük Tam Genişlikli Türkiye Haritası Vitrini */}
@@ -166,11 +159,9 @@ export default function LandingPage() {
                   <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-emerald-700">%0 Mutabakat Sapması</span>
                 </div>
               </div>
-              <img
-                src="/showcase/map.png"
-                alt="PayGuard Türkiye Bayi Ağı Canlı Haritası"
-                className="w-full object-cover"
-              />
+              <div className="p-2.5 bg-paper/40">
+                <PublicTurkeyMap height={480} />
+              </div>
             </div>
           </div>
         </div>

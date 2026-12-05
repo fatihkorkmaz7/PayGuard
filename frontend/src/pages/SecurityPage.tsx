@@ -15,8 +15,8 @@ const PILLARS = [
   },
   {
     icon: Database,
-    title: 'Sıralı Satır Kilidi & %0 Eksi Bakiye',
-    text: 'Cüzdanlar her transferde deterministik ID sırasıyla SELECT ... FOR UPDATE ile kilitlenir; veritabanındaki CHECK (balance >= 0) kısıtı eksi bakiyeyi ve deadlock oluşumunu engeller.',
+    title: 'Atomik Bakiye Koruması ve %0 Eksi Bakiye',
+    text: 'Eşzamanlı tüm transferlerde cüzdan bakiyeleri kontrollü işlem kilidiyle sırayla işlenir; sistem seviyesindeki bakiye güvencesi çifte harcamayı, kilitlenmeyi ve eksi bakiyeyi kesin olarak engeller.',
   },
   {
     icon: Scale,

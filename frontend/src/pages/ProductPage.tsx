@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { CheckCircle2 } from 'lucide-react'
+import PublicTurkeyMap from '../components/PublicTurkeyMap'
 
 const SCREENS = [
   {
@@ -96,12 +97,16 @@ export default function ProductPage() {
               <span className="text-xs font-semibold text-copper-400">{current.label}</span>
             </div>
             <div className="bg-paper/60 p-4">
-              <img
-                key={current.image}
-                src={current.image}
-                alt={current.label}
-                className="w-full rounded-xl border border-line/80 shadow-sm animate-fade-in"
-              />
+              {current.id === 'map' ? (
+                <PublicTurkeyMap height={480} />
+              ) : (
+                <img
+                  key={current.image}
+                  src={current.image}
+                  alt={current.label}
+                  className="w-full rounded-xl border border-line/80 shadow-sm animate-fade-in"
+                />
+              )}
             </div>
             <div className="flex items-center gap-2 border-t border-line bg-white px-6 py-4 text-sm text-slate-600">
               <CheckCircle2 className="h-4 w-4 shrink-0 text-brand-700" />
