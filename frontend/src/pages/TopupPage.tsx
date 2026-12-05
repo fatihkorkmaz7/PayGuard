@@ -45,6 +45,12 @@ export default function TopupPage() {
   const [loading, setLoading] = useState(false)
   const [open3DModal, setOpen3DModal] = useState(false)
   const [smsCode, setSmsCode] = useState('482910')
+  const [activeTab, setActiveTab] = useState<'single' | 'batch'>('single')
+  const [selectedBatchIds, setSelectedBatchIds] = useState<number[]>([])
+  const [batchAmount, setBatchAmount] = useState('25000')
+  const [batchLoading, setBatchLoading] = useState(false)
+
+  const canBatchTopup = ['SUPER_ADMIN', 'HQ_ADMIN'].includes(user?.role || '')
 
   const loadDealers = async () => {
     try {
@@ -113,15 +119,68 @@ export default function TopupPage() {
     }
   }
 
+  const handleBatchSubmit = async () => {
+    const perDealer = Number(batchAmount) || 0
+    if (selectedBatchIds.length === 0 || perDealer <= 0) {
+      setError('Lütfen en az bir bayi seçin ve geçerli bir tutar girin.')
+      return
+    }
+    setBatchLoading(true)
+    setError(null)
+    setMsg(null)
+    try {
+      const key = crypto.randomUUID()
+      const items = selectedBatchIds.map((dealer_id) => ({ dealer_id, amount: perDealer }))
+      await api.post('/wallets/batch-topup', { items }, { headers: { 'X-Idempotency-Key': key } })
+      const total = selectedBatchIds.length * perDealer
+      setMsg(
+        `Toplu dağıtım tamamlandı: ${selectedBatchIds.length} aktif bayiye toplam ₺${total.toLocaleString('tr-TR', { minimumFractionDigits: 2 })} aktarıldı.`
+      )
+      setSelectedBatchIds([])
+      await loadDealers()
+    } catch (err: unknown) {
+      setError(apiErrorMessage(err, 'Toplu bakiye dağıtımı başarısız oldu.'))
+    } finally {
+      setBatchLoading(false)
+    }
+  }
+
   return (
     <div className="space-y-6">
       {/* ══════════ PAGE HEADER ══════════ */}
-      <div className="page-header">
-        <p className="kicker">Bakiye İkmali</p>
-        <h1>Sanal POS ile Bakiye Yükleme</h1>
-        <p className="subtitle">
-          Kurumsal kredi kartı ve 3D Secure doğrulamasıyla bayi cüzdanlarına anlık bakiye yükleyin.
-        </p>
+      <div className="page-header flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="kicker">Bakiye İkmali</p>
+          <h1>{activeTab === 'single' ? 'Sanal POS ile Bakiye Yükleme' : 'Merkez Toplu Bakiye Dağıtımı'}</h1>
+          <p className="subtitle">
+            {activeTab === 'single'
+              ? 'Kurumsal kredi kartı ve 3D Secure doğrulamasıyla bayi cüzdanlarına anlık bakiye yükleyin.'
+              : 'Seçili aktif bayilere tek seferde Idempotency-Key korumalı atomik bütçe dağıtımı yapın.'}
+          </p>
+        </div>
+
+        {canBatchTopup && (
+          <div className="inline-flex rounded-xl border border-line bg-white p-1 shadow-sm">
+            <button
+              type="button"
+              onClick={() => setActiveTab('single')}
+              className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
+                activeTab === 'single' ? 'bg-ink-950 text-white' : 'text-slate-600 hover:text-ink-950'
+              }`}
+            >
+              Tekil Sanal POS
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('batch')}
+              className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
+                activeTab === 'batch' ? 'bg-ink-950 text-white' : 'text-slate-600 hover:text-ink-950'
+              }`}
+            >
+              Toplu Dağıtım (Batch)
+            </button>
+          </div>
+        )}
       </div>
 
       {error && (
@@ -138,7 +197,122 @@ export default function TopupPage() {
         </div>
       )}
 
-      {/* ══════════ TWO COLUMN CARD / FORM ══════════ */}
+      {activeTab === 'batch' && canBatchTopup ? (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="panel p-6 lg:col-span-8 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-4">
+              <div>
+                <h2 className="text-base font-bold text-ink-950">Aktif Bayi Seçimi ({selectedBatchIds.length}/{dealers.length})</h2>
+                <p className="text-xs text-slate-500">Yalnızca aktif durumdaki bayilere dağıtım yapılabilir; dondurulmuş bayiler güvenlik gereği hariç tutulur.</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSelectedBatchIds(dealers.slice(0, 5).map((d) => d.id))}
+                  className="rounded-lg border border-line bg-paper px-3 py-1.5 text-xs font-semibold text-ink-900 hover:bg-paper-alt"
+                >
+                  İlk 5 Bayi
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedBatchIds(selectedBatchIds.length === dealers.length ? [] : dealers.map((d) => d.id))}
+                  className="rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink-900 hover:bg-paper-alt"
+                >
+                  {selectedBatchIds.length === dealers.length ? 'Seçimi Temizle' : 'Tümünü Seç'}
+                </button>
+              </div>
+            </div>
+
+            <div className="grid max-h-[380px] grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
+              {dealers.map((d) => {
+                const checked = selectedBatchIds.includes(d.id)
+                return (
+                  <label
+                    key={d.id}
+                    className={`flex cursor-pointer items-center justify-between rounded-xl border px-3.5 py-2.5 transition ${
+                      checked ? 'border-brand-700 bg-brand-50/60' : 'border-line bg-white hover:bg-paper/60'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() =>
+                          setSelectedBatchIds((prev) =>
+                            prev.includes(d.id) ? prev.filter((id) => id !== d.id) : [...prev, d.id]
+                          )
+                        }
+                        className="h-4 w-4 rounded border-slate-300 text-brand-700 focus:ring-brand-500"
+                      />
+                      <span className="min-w-0">
+                        <span className="block truncate text-xs font-bold text-ink-950">{d.name}</span>
+                        <span className="block font-mono text-[11px] text-slate-400">{d.dealer_code}</span>
+                      </span>
+                    </span>
+                    <span className="ml-2 shrink-0 text-xs font-semibold tabular-nums text-brand-700">
+                      ₺{Number(d.wallet?.balance || 0).toLocaleString('tr-TR', { maximumFractionDigits: 0 })}
+                    </span>
+                  </label>
+                )
+              })}
+            </div>
+          </div>
+
+          <div className="panel p-6 lg:col-span-4 space-y-5">
+            <div className="border-b border-line pb-4">
+              <h2 className="text-base font-bold text-ink-950">Dağıtım Özeti</h2>
+              <p className="text-xs text-slate-500">Her seçili bayiye eşit tutar aktarılır</p>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-xs font-semibold text-ink-800">Bayi Başına Tutar (TRY)</label>
+              <input
+                type="number"
+                min={1}
+                step="100"
+                value={batchAmount}
+                onChange={(e) => setBatchAmount(e.target.value)}
+                className="field w-full text-base font-bold tabular-nums"
+              />
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {['10000', '25000', '50000', '100000'].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setBatchAmount(preset)}
+                    className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs font-semibold text-ink-800 hover:bg-paper-alt"
+                  >
+                    ₺{Number(preset).toLocaleString('tr-TR')}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-line bg-paper/60 p-4 space-y-2 text-xs">
+              <div className="flex justify-between">
+                <span className="text-slate-500">Seçili Bayi</span>
+                <span className="font-bold text-ink-950">{selectedBatchIds.length} şube</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500">Toplam Dağıtım</span>
+                <span className="text-sm font-bold tabular-nums text-brand-700">
+                  ₺{(selectedBatchIds.length * (Number(batchAmount) || 0)).toLocaleString('tr-TR', { minimumFractionDigits: 2 })}
+                </span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleBatchSubmit}
+              disabled={batchLoading || selectedBatchIds.length === 0}
+              className="btn-primary w-full py-3 text-sm"
+            >
+              {batchLoading ? 'Dağıtılıyor...' : `${selectedBatchIds.length} Bayiye Bakiye Dağıt`}
+            </button>
+          </div>
+        </div>
+      ) : (
+      /* ══════════ TWO COLUMN CARD / FORM ══════════ */
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.2fr_0.95fr]">
         {/* SOL: ÖDEME FORMU */}
         <form onSubmit={handleStartPayment} className="panel space-y-5 p-6">
@@ -428,6 +602,7 @@ export default function TopupPage() {
           </div>
         </aside>
       </div>
+      )}
 
       {/* ══════════ 3D SECURE MODAL ══════════ */}
       {open3DModal && (

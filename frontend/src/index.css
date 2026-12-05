@@ -364,20 +364,22 @@ html[data-pg-snow='on'] .pg-workspace::after {
   /* ═══════════════════════════════════════════════════
      SECTION / PAGE HEADER
      ═══════════════════════════════════════════════════ */
+  /* Sayfa başlıkları üst bardaki dinamik bağlam alanında gösterildiği için
+     sayfa içindeki tekrarlayan kicker / h1 / subtitle blokları gizlenir;
+     aksiyon butonu içeren page-header'lar sadece kompakt aksiyon şeridi olarak kalır. */
   .page-header {
-    @apply mb-6 border-b border-slate-200/80 pb-5;
+    @apply mb-2 flex items-center justify-end gap-2 border-0 pb-0;
   }
 
-  .page-header .kicker {
-    @apply inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-brand-700;
+  .page-header:not(:has(button, a)) {
+    display: none;
   }
 
-  .page-header h1 {
-    @apply mt-2 font-display text-3xl font-semibold leading-tight tracking-tight text-ink-950 sm:text-[36px];
-  }
-
-  .page-header .subtitle {
-    @apply mt-2 max-w-3xl text-base leading-6 text-slate-600;
+  .page-header .kicker,
+  .page-header h1,
+  .page-header .subtitle,
+  .page-header > div:has(h1) {
+    display: none;
   }
 
   /* ═══════════════════════════════════════════════════

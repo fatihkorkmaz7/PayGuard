@@ -117,6 +117,44 @@ export default function RiskRulesPage() {
         </div>
       )}
 
+      {/* Hazır Politika Şablonları + Canlı İnsan Dili Özet */}
+      <div className="rounded-2xl border border-line bg-white p-5 shadow-card space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-copper-600">Hazır Politika Profilleri</p>
+            <p className="text-xs text-slate-500">Tek tıkla şablon yükleyip aşağıdan kaydedebilirsiniz.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {[
+              {
+                label: 'Dengeli Kurumsal',
+                vals: { max_single_amount: '100000', max_daily_amount: '500000', maker_checker_threshold: '50000', velocity_window_minutes: 10, velocity_max_tx_count: 5, auto_freeze_violation_limit: 3 },
+              },
+              {
+                label: 'Sıkı Güvenlik',
+                vals: { max_single_amount: '50000', max_daily_amount: '200000', maker_checker_threshold: '20000', velocity_window_minutes: 10, velocity_max_tx_count: 3, auto_freeze_violation_limit: 2 },
+              },
+              {
+                label: 'Yoğun Sezon',
+                vals: { max_single_amount: '250000', max_daily_amount: '1000000', maker_checker_threshold: '100000', velocity_window_minutes: 10, velocity_max_tx_count: 8, auto_freeze_violation_limit: 4 },
+              },
+            ].map((preset) => (
+              <button
+                key={preset.label}
+                type="button"
+                onClick={() => setRule((r) => (r ? { ...r, ...preset.vals } : r))}
+                className="rounded-xl border border-line bg-paper px-3 py-1.5 text-xs font-semibold text-ink-900 transition hover:border-brand-500 hover:bg-brand-50"
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="rounded-xl border border-line bg-paper/70 px-4 py-3 text-xs leading-relaxed text-ink-800">
+          <strong>Canlı Özet:</strong> Bu kurallarla <strong>₺{Number(rule.maker_checker_threshold).toLocaleString('tr-TR')}</strong> üzeri transferler otomatik <strong>Onay Masasına</strong> düşer; <strong>₺{Number(rule.max_single_amount).toLocaleString('tr-TR')}</strong> üzeri tekil talepler reddedilir; son <strong>{rule.velocity_window_minutes} dakikada {Number(rule.velocity_max_tx_count) + 1}. işlem</strong> <code>429</code> ile engellenir ve <strong>{rule.auto_freeze_violation_limit} ardışık ihlalde</strong> cüzdan otomatik dondurulur.
+        </div>
+      </div>
+
       <p className="rounded-xl border border-slate-200 bg-white/70 px-4 py-3 text-sm text-slate-600">
         Kaydedilen eşikler yeni transferlerde uygulanır.
       </p>
@@ -137,16 +175,17 @@ export default function RiskRulesPage() {
             <p className="text-xs text-slate-500 mb-3 leading-relaxed">
               Tek transfer için izin verilen en yüksek tutar.
             </p>
-            <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">₺</span>
-              <input
-                type="number"
-                className="field pl-8 font-bold tabular-nums text-base"
-                value={rule.max_single_amount}
-                onChange={(e) => setRule({ ...rule, max_single_amount: e.target.value })}
-                required
-              />
-            </div>
+            <select
+              className="field font-bold tabular-nums text-base cursor-pointer"
+              value={String(Number(rule.max_single_amount))}
+              onChange={(e) => setRule({ ...rule, max_single_amount: e.target.value })}
+            >
+              {Array.from(new Set([25000, 50000, 75000, 100000, 150000, 250000, 500000, Number(rule.max_single_amount)])).sort((a, b) => a - b).map((val) => (
+                <option key={val} value={String(val)}>
+                  ₺{val.toLocaleString('tr-TR')}
+                </option>
+              ))}
+            </select>
           </div>
 
           {/* Rule 2: Max Daily */}
@@ -162,16 +201,17 @@ export default function RiskRulesPage() {
             <p className="text-xs text-slate-500 mb-3 leading-relaxed">
               Bir bayinin bir günde gönderebileceği toplam tutar.
             </p>
-            <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">₺</span>
-              <input
-                type="number"
-                className="field pl-8 font-bold tabular-nums text-base"
-                value={rule.max_daily_amount}
-                onChange={(e) => setRule({ ...rule, max_daily_amount: e.target.value })}
-                required
-              />
-            </div>
+            <select
+              className="field font-bold tabular-nums text-base cursor-pointer"
+              value={String(Number(rule.max_daily_amount))}
+              onChange={(e) => setRule({ ...rule, max_daily_amount: e.target.value })}
+            >
+              {Array.from(new Set([100000, 200000, 300000, 500000, 750000, 1000000, 2000000, Number(rule.max_daily_amount)])).sort((a, b) => a - b).map((val) => (
+                <option key={val} value={String(val)}>
+                  ₺{val.toLocaleString('tr-TR')}
+                </option>
+              ))}
+            </select>
           </div>
 
           {/* Rule 3: Maker-Checker */}
@@ -187,16 +227,17 @@ export default function RiskRulesPage() {
             <p className="text-xs text-slate-500 mb-3 leading-relaxed">
               Üzerindeki transferler ikinci yetkilinin onayına gönderilir.
             </p>
-            <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">₺</span>
-              <input
-                type="number"
-                className="field pl-8 font-bold tabular-nums text-base"
-                value={rule.maker_checker_threshold}
-                onChange={(e) => setRule({ ...rule, maker_checker_threshold: e.target.value })}
-                required
-              />
-            </div>
+            <select
+              className="field font-bold tabular-nums text-base cursor-pointer"
+              value={String(Number(rule.maker_checker_threshold))}
+              onChange={(e) => setRule({ ...rule, maker_checker_threshold: e.target.value })}
+            >
+              {Array.from(new Set([10000, 20000, 25000, 50000, 75000, 100000, 150000, Number(rule.maker_checker_threshold)])).sort((a, b) => a - b).map((val) => (
+                <option key={val} value={String(val)}>
+                  ₺{val.toLocaleString('tr-TR')}
+                </option>
+              ))}
+            </select>
           </div>
 
           {/* Rule 4: Velocity Window */}
@@ -212,13 +253,17 @@ export default function RiskRulesPage() {
             <p className="text-xs text-slate-500 mb-3 leading-relaxed">
               İşlem sıklığının kontrol edildiği süre.
             </p>
-            <input
-              type="number"
-              className="field font-bold tabular-nums text-base"
+            <select
+              className="field font-bold tabular-nums text-base cursor-pointer"
               value={rule.velocity_window_minutes}
               onChange={(e) => setRule({ ...rule, velocity_window_minutes: Number(e.target.value) })}
-              required
-            />
+            >
+              {Array.from(new Set([5, 10, 15, 30, 60, rule.velocity_window_minutes])).sort((a, b) => a - b).map((val) => (
+                <option key={val} value={val}>
+                  {val} dakika
+                </option>
+              ))}
+            </select>
           </div>
 
           {/* Rule 5: Velocity Max TX */}
@@ -234,13 +279,17 @@ export default function RiskRulesPage() {
             <p className="text-xs text-slate-500 mb-3 leading-relaxed">
               Belirlenen sürede izin verilen en yüksek işlem sayısı.
             </p>
-            <input
-              type="number"
-              className="field font-bold tabular-nums text-base"
+            <select
+              className="field font-bold tabular-nums text-base cursor-pointer"
               value={rule.velocity_max_tx_count}
               onChange={(e) => setRule({ ...rule, velocity_max_tx_count: Number(e.target.value) })}
-              required
-            />
+            >
+              {Array.from(new Set([2, 3, 5, 8, 10, 15, rule.velocity_max_tx_count])).sort((a, b) => a - b).map((val) => (
+                <option key={val} value={val}>
+                  Maks. {val} işlem
+                </option>
+              ))}
+            </select>
           </div>
 
           {/* Rule 6: Auto-Freeze Limit */}
@@ -256,13 +305,17 @@ export default function RiskRulesPage() {
             <p className="text-xs text-slate-500 mb-3 leading-relaxed">
               Bu sayıda ihlal oluştuğunda cüzdan dondurulur.
             </p>
-            <input
-              type="number"
-              className="field font-bold tabular-nums text-base"
+            <select
+              className="field font-bold tabular-nums text-base cursor-pointer"
               value={rule.auto_freeze_violation_limit}
               onChange={(e) => setRule({ ...rule, auto_freeze_violation_limit: Number(e.target.value) })}
-              required
-            />
+            >
+              {Array.from(new Set([2, 3, 4, 5, rule.auto_freeze_violation_limit])).sort((a, b) => a - b).map((val) => (
+                <option key={val} value={val}>
+                  {val} ardışık ihlal
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 

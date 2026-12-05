@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import {
   AlertCircle,
   BarChart3,
@@ -183,6 +184,29 @@ export default function ReportsPage() {
     ? transfers.filter((t) => t.status === statusFilter)
     : transfers
 
+  const chartStats = useMemo(() => {
+    const statusMap: Record<string, { name: string; value: number; color: string }> = {
+      SUCCESS: { name: 'Başarılı', value: 0, color: '#163F35' },
+      PENDING_APPROVAL: { name: 'Onayda', value: 0, color: '#D97706' },
+      RISK_REJECTED: { name: 'Risk Reddi', value: 0, color: '#E11D48' },
+      REJECTED: { name: 'Reddedildi', value: 0, color: '#64748B' },
+    }
+    const typeVol: Record<string, { name: string; hacim: number }> = {
+      B2B_TRANSFER: { name: 'B2B Transfer', hacim: 0 },
+      TOPUP: { name: 'Sanal POS', hacim: 0 },
+      BATCH_TOPUP: { name: 'Toplu Dağıtım', hacim: 0 },
+      REVERSAL: { name: 'Ters Kayıt', hacim: 0 },
+    }
+    for (const t of transfers) {
+      if (statusMap[t.status]) statusMap[t.status].value += 1
+      if (typeVol[t.type]) typeVol[t.type].hacim += Number(t.amount || 0)
+    }
+    return {
+      byStatus: Object.values(statusMap).filter((x) => x.value > 0),
+      byType: Object.values(typeVol),
+    }
+  }, [transfers])
+
   return (
     <div className="space-y-8">
       {/* ══════════ PAGE HEADER ══════════ */}
@@ -239,6 +263,54 @@ export default function ReportsPage() {
         <div className="alert-ok">
           <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-700 mt-0.5" />
           <div className="text-sm font-semibold leading-relaxed">{msg}</div>
+        </div>
+      )}
+
+      {/* Finansal Analitik Grafikleri (Recharts) */}
+      {transfers.length > 0 && (
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className="panel p-5 lg:col-span-7">
+            <h2 className="font-display text-base font-semibold text-ink-950">İşlem Türüne Göre Hacim (TRY)</h2>
+            <p className="text-xs text-slate-500">Son işlemlerin kanallara göre toplam parasal hacmi</p>
+            <div className="mt-3 h-52 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={chartStats.byType}>
+                  <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#475569' }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} tickFormatter={(v) => `₺${Math.round(Number(v) / 1000)}K`} />
+                  <Tooltip formatter={(val: unknown) => `₺${Number(val).toLocaleString('tr-TR')}`} />
+                  <Bar dataKey="hacim" fill="#163F35" radius={[8, 8, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          <div className="panel p-5 lg:col-span-5">
+            <h2 className="font-display text-base font-semibold text-ink-950">İşlem Durum Dağılımı</h2>
+            <p className="text-xs text-slate-500">Başarılı, onayda ve risk motoru reddi oranları</p>
+            <div className="mt-3 flex items-center gap-4">
+              <div className="h-52 w-44 shrink-0">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie data={chartStats.byStatus} dataKey="value" nameKey="name" innerRadius={42} outerRadius={72} paddingAngle={3}>
+                      {chartStats.byStatus.map((entry) => (
+                        <Cell key={entry.name} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="space-y-2 text-xs">
+                {chartStats.byStatus.map((item) => (
+                  <div key={item.name} className="flex items-center gap-2">
+                    <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: item.color }} />
+                    <span className="font-semibold text-ink-900">{item.name}:</span>
+                    <span className="tabular-nums text-slate-600">{item.value}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
       )}
 

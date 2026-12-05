@@ -394,7 +394,7 @@ export default function Layout() {
               pg-sidebar fixed inset-y-0 z-40 flex flex-col border-r text-slate-600
               shadow-elevated lg:shadow-none
               ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}
-              lg:static lg:translate-x-0
+              lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:translate-x-0
               ${collapsed ? 'lg:w-20' : 'lg:w-72'}
             `}
             style={{ width: mobileOpen ? '288px' : undefined }}
