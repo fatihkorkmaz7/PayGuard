@@ -1,121 +1,126 @@
-import { ArrowDownLeft, ArrowUpRight, BadgeCheck, CircleCheck, CircleDollarSign, Clock3, ShieldCheck, Wallet } from 'lucide-react'
+import { useState } from 'react'
+import { CheckCircle2 } from 'lucide-react'
 
-const steps = [
-  { n: '01', title: 'Cüzdanı seçin', text: 'Gönderen ve alıcı bayi cüzdanlarını kontrol edin; kullanılabilir ve bloke bakiyeyi görün.' },
-  { n: '02', title: 'İşlemi başlatın', text: 'Tutarı ve işlem bilgisini girin. İzinli hesap ve işlem limitleri sistem tarafından değerlendirilir.' },
-  { n: '03', title: 'Gerekirse onaya gönderin', text: 'Onay eşiği aşılırsa tutar ayrılır ve işlem ikinci yetkiliye sunulur.' },
-  { n: '04', title: 'Sonucu izleyin', text: 'İşlem durumu ve bakiye hareketi cüzdan görünümü ile raporlara yansır.' },
+const SCREENS = [
+  {
+    id: 'map',
+    label: 'Türkiye Bayi Haritası',
+    route: 'payguard.app / company',
+    desc: '50 bağlı şubeyi 25+ farklı şehirde gerçek harita üzerinde izleyin; tek tıkla bakiye ve durum detayına inin.',
+    image: '/showcase/map.png',
+  },
+  {
+    id: 'transfer',
+    label: 'B2B Transfer Kokpiti',
+    route: 'payguard.app / transfers / new',
+    desc: 'Yalnızca izinli alıcılara (Whitelist) transfer başlatın; göndermeden önce canlı limit ve onay rotasını görün.',
+    image: '/showcase/transfer.png',
+  },
+  {
+    id: 'approvals',
+    label: 'Onay Masası',
+    route: 'payguard.app / transfers / approvals',
+    desc: '50.000 ₺ üzeri bloke edilmiş işlemleri ikinci yetkili (Checker) olarak onaylayın veya gerekçeyle iade edin.',
+    image: '/showcase/approvals.png',
+  },
+  {
+    id: 'transactions',
+    label: 'Son İşlem Hareketleri',
+    route: 'payguard.app / dashboard',
+    desc: 'Gönderici ve alıcı şube rotasıyla tüm finansal hareketleri durum filtreleri ve sayfalama ile takip edin.',
+    image: '/showcase/transactions.png',
+  },
+  {
+    id: 'reports',
+    label: 'Raporlar & Ters Kayıt',
+    route: 'payguard.app / reports',
+    desc: 'Dijital dekont alın, hatalı işlemi kayıt silmeden Ters Kayıt (Reversal) ile dengeleyin ve CSV indirin.',
+    image: '/showcase/reports.png',
+  },
+] as const
+
+const FLOW_STEPS = [
+  { n: '01', title: 'Cüzdanı Seçin', text: 'Gönderen ve izinli alıcı şube cüzdanlarını görün; kullanılabilir ve bloke bakiyeyi anlık kontrol edin.' },
+  { n: '02', title: 'Ön Kontrolden Geçin', text: 'Tutar yazıldığı anda bakiye yeterliliği, tekil limit ve Maker–Checker rotası canlı doğrulanır.' },
+  { n: '03', title: 'Çift Onay veya Anlık Aktarım', text: 'Eşik altı işlemler anında tamamlanır; eşik üstü tutarlar bloke edilerek Onay Masasına düşer.' },
+  { n: '04', title: 'Defter & SHA-256 Mührü', text: 'Her hareket değiştirilemez muhasebe defterine yazılır ve gün sonu mutabakatında %0 sapma ile doğrulanır.' },
 ]
 
 export default function ProductPage() {
+  const [selected, setSelected] = useState(0)
+  const current = SCREENS[selected]
+
   return (
     <>
-      <section className="bg-[radial-gradient(ellipse_at_75%_0%,rgba(47,107,88,.1),transparent_36%),linear-gradient(180deg,#fffdf9,#faf8f5)]">
+      <section className="border-b border-line bg-[radial-gradient(ellipse_at_75%_0%,rgba(22,63,53,.10),transparent_40%),linear-gradient(180deg,#fffdf9,#faf8f5)]">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
           <div className="w-full">
-            <span className="text-xs font-bold uppercase tracking-[.15em] text-brand-700">Ürün görünümü · İşlemden sonuca</span>
-            <h1 className="mt-3 font-display text-3xl font-semibold leading-tight tracking-tight text-slate-950 sm:text-4xl lg:text-[2.75rem]">
-              Her bakiye hareketi için net bir işlem yolu.
+            <span className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white px-3 py-1 text-xs font-bold uppercase tracking-[.14em] text-brand-800">
+              Ürün Görünümü · Canlı Ekran Galerisi
+            </span>
+            <h1 className="mt-4 font-display text-3xl font-semibold leading-tight tracking-tight text-ink-950 sm:text-4xl lg:text-[2.85rem]">
+              Her bakiye hareketi için <span className="text-brand-700">net ve şeffaf</span> arayüzler.
             </h1>
-            <p className="mt-4 max-w-5xl text-base leading-7 text-slate-600 sm:text-lg">
-              Cüzdanı seçin, transferi başlatın, gerekiyorsa yetkili onayını alın ve sonucu defterde izleyin. PayGuard finans akışını anlaşılır adımlara böler.
+            <p className="mt-4 w-full text-base leading-7 text-slate-600 sm:text-lg">
+              Aşağıdaki sekmelerden PayGuard'ın gerçek ürün ekranları arasında geçiş yaparak tüm finansal akışı yakından inceleyebilirsiniz.
             </p>
           </div>
 
-          <div className="mt-10 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_28px_80px_-42px_rgba(15,23,42,.32)]">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-[#fffdfa] px-6 py-4">
-              <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-950 text-white">
-                  <Wallet className="h-5 w-5" />
-                </span>
-                <div>
-                  <p className="text-sm font-bold text-slate-900">Transfer ayrıntısı</p>
-                  <p className="text-xs text-slate-500">BAYI-001 → BAYI-014 · Örnek işlem</p>
-                </div>
+          {/* Interactive Screen Switcher */}
+          <div className="mt-8 flex flex-wrap gap-2">
+            {SCREENS.map((s, idx) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => setSelected(idx)}
+                className={`rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
+                  selected === idx
+                    ? 'bg-ink-950 text-white shadow-sm'
+                    : 'border border-line bg-white text-slate-600 hover:bg-paper-alt hover:text-ink-950'
+                }`}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Browser-Framed Screenshot Preview */}
+          <div className="mt-6 overflow-hidden rounded-3xl border border-line bg-white shadow-elevated">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-ink-950 px-5 py-3 text-white">
+              <div className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 rounded-full bg-rose-400" />
+                <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
+                <span className="ml-2 font-mono text-xs text-slate-300">{current.route}</span>
               </div>
-              <span className="rounded-full bg-amber-50 px-3.5 py-1.5 text-xs font-bold text-amber-800">İkinci onay bekliyor</span>
+              <span className="text-xs font-semibold text-copper-400">{current.label}</span>
             </div>
-            <div className="grid gap-0 md:grid-cols-[1.2fr_.8fr]">
-              <div className="p-6 sm:p-7">
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Transfer tutarı</p>
-                <p className="mt-1.5 font-display text-4xl font-semibold tracking-tight text-slate-950">₺ 75.000,00</p>
-                <div className="mt-6 grid gap-3.5 sm:grid-cols-2">
-                  <div className="rounded-xl border border-slate-200 p-4">
-                    <p className="text-xs text-slate-500">Gönderen cüzdan</p>
-                    <p className="mt-1 text-sm font-bold text-slate-900">Kadıköy Merkez</p>
-                    <p className="mt-1 text-xs text-slate-500">Kullanılabilir ₺1.450.000</p>
-                  </div>
-                  <div className="rounded-xl border border-slate-200 p-4">
-                    <p className="text-xs text-slate-500">Alıcı cüzdan</p>
-                    <p className="mt-1 text-sm font-bold text-slate-900">Alsancak Kordon</p>
-                    <p className="mt-1 text-xs text-slate-500">Aktif bayi cüzdanı</p>
-                  </div>
-                </div>
-                <div className="mt-5 flex items-start gap-3 rounded-xl bg-amber-50/80 p-4">
-                  <Clock3 className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
-                  <div>
-                    <p className="text-sm font-bold text-amber-900">Maker-checker kontrolü</p>
-                    <p className="mt-1 text-sm leading-6 text-amber-900/80">
-                      Tutar onay eşiğini geçti. Para ayrıldı; işlem onaylanana veya reddedilene kadar tamamlanmaz.
-                    </p>
-                  </div>
-                </div>
-              </div>
-              <aside className="border-t border-slate-100 bg-slate-50/70 p-6 md:border-l md:border-t-0">
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-400">İşlem zaman çizelgesi</p>
-                <div className="mt-5 space-y-5">
-                  {[
-                    { icon: CircleCheck, title: 'Talep oluşturuldu', meta: 'Operatör · 10:42', done: true },
-                    { icon: ShieldCheck, title: 'Limit kontrolü tamamlandı', meta: 'Risk kuralı · 10:42', done: true },
-                    { icon: BadgeCheck, title: 'Yetkili onayı bekleniyor', meta: 'Onay masası', done: false },
-                  ].map(({ icon: Icon, title, meta, done }) => (
-                    <div key={title} className="flex gap-3">
-                      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${done ? 'bg-brand-100 text-brand-800' : 'bg-amber-100 text-amber-800'}`}>
-                        <Icon className="h-4 w-4" />
-                      </span>
-                      <div>
-                        <p className="text-sm font-bold text-slate-800">{title}</p>
-                        <p className="mt-0.5 text-xs text-slate-500">{meta}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <div className="mt-6 rounded-xl border border-slate-200 bg-white p-3.5">
-                  <p className="text-xs font-bold text-slate-700">İşlem kaydı</p>
-                  <p className="mt-1 font-mono text-xs text-slate-500">TX-2026-000184 · TRY</p>
-                </div>
-              </aside>
+            <div className="bg-paper/60 p-4">
+              <img
+                key={current.image}
+                src={current.image}
+                alt={current.label}
+                className="w-full rounded-xl border border-line/80 shadow-sm animate-fade-in"
+              />
+            </div>
+            <div className="flex items-center gap-2 border-t border-line bg-white px-6 py-4 text-sm text-slate-600">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-brand-700" />
+              <span>{current.desc}</span>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-        <div className="w-full">
-          <span className="text-xs font-bold uppercase tracking-[.15em] text-brand-700">Nasıl işler?</span>
-          <h2 className="mt-2 font-display text-3xl font-semibold text-slate-950 sm:text-4xl">Dört adımda kontrollü transfer</h2>
-        </div>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {steps.map((step) => (
-            <article key={step.n} className="rounded-2xl border border-slate-200 bg-white p-6">
-              <span className="font-mono text-sm font-bold text-copper-600">{step.n}</span>
-              <h3 className="mt-4 text-base font-bold text-slate-900">{step.title}</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-600">{step.text}</p>
-            </article>
-          ))}
-        </div>
-        <div className="mt-8 grid gap-4 md:grid-cols-3">
-          {[
-            { icon: ArrowDownLeft, title: 'Gelen ve giden hareket', text: 'Bakiye değişimini işlem türü ve durumuyla inceleyin.' },
-            { icon: CircleDollarSign, title: 'Ayrılmış tutar', text: 'Onay bekleyen tutar kullanılabilir bakiyeden ayrı izlenir.' },
-            { icon: ArrowUpRight, title: 'Raporlara yansıma', text: 'Tamamlanan işlemler rapor ve denetim görünümüne taşınır.' },
-          ].map(({ icon: Icon, title, text }) => (
-            <div key={title} className="flex items-start gap-3.5 rounded-2xl bg-white p-5 ring-1 ring-slate-200">
-              <Icon className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" />
-              <div>
-                <p className="text-base font-bold text-slate-900">{title}</p>
-                <p className="mt-1.5 text-sm leading-6 text-slate-600">{text}</p>
-              </div>
+      {/* 4-Step Transaction Journey */}
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {FLOW_STEPS.map((st) => (
+            <div key={st.n} className="rounded-2xl border border-line bg-white p-6 shadow-card">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-brand-700 font-mono text-xs font-bold text-white">
+                {st.n}
+              </span>
+              <h3 className="mt-4 text-base font-bold text-ink-950">{st.title}</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">{st.text}</p>
             </div>
           ))}
         </div>
