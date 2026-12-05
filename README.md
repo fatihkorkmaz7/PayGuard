@@ -13,12 +13,15 @@ Bu repoda dokümanlara göre çalışan bir başlangıç MVP iskeleti uygulanmı
 - **Testler (PyTest + HTTPX):** Login, idempotent topup, transfer, velocity, maker-checker, mutabakat akış testleri.
 - **Altyapı:** Docker Compose (PostgreSQL + API + Frontend), `.env.example`, Alembic başlangıç migrasyonu.
 
-## Hızlı Başlangıç
+## Hızlı Başlangıç (Varsayılan: Docker'sız & Sıfır Kurulum)
 
-### Docker ile
+> **Docker & Veritabanı Notu:** Her bilgisayarda ekstra veritabanı veya Docker kurulumu olmadan anında çalışabilmesi için **varsayılan yerel mod dosya tabanlı SQLite (`backend/payguard_local.db`)** olarak yapılandırılmıştır. `docker-compose.yml`, `backend/Dockerfile` ve `frontend/Dockerfile` dosyaları projede korunmakta olup, **PostgreSQL 16 ile canlıya alım (production/deployment)** için her geliştirmede güncellenmeye devam edecektir.
 
-```bash
-docker compose up --build
+### 1) Yerel Çalıştırma (Önerilen — Detaylar için: `KURULUM_REHBERI.md`)
+
+```powershell
+.\scripts\start-backend.ps1   # FastAPI (http://localhost:8000) — ilk açılışta payguard_local.db oluşur
+.\scripts\start-frontend.ps1  # React + Vite (http://localhost:5173)
 ```
 
 Servisler:
@@ -30,14 +33,17 @@ Servisler:
 
 Backend ayağa kalktıktan sonra:
 
-```bash
+```powershell
 cd backend
-python -m app.seed
+.\.venv\Scripts\python.exe -m app.seed
 ```
 
-Docker içinde:
+### İsteğe Bağlı: Docker ile Çalıştırma (Canlıya Alım / Taşınabilirlik)
+
+Docker yapılandırması şimdilik yerel varsayılan akışta kapalıdır; ihtiyaç halinde veya canlıya alımda doğrudan kullanılabilir:
 
 ```bash
+docker compose up --build
 docker compose exec backend python -m app.seed
 ```
 

@@ -8,8 +8,8 @@ class Settings(BaseSettings):
     app_version: str = "0.1.0"
     debug: bool = False
 
-    database_url: str = "postgresql+asyncpg://payguard:payguardpw@localhost:5432/payguard"
-    database_url_sync: str = "postgresql+psycopg://payguard:payguardpw@localhost:5432/payguard"
+    database_url: str = "sqlite+aiosqlite:///./db/payguard_local.db"
+    database_url_sync: str = "sqlite:///./db/payguard_local.db"
 
     jwt_secret_key: str = "change-me-in-production"
     jwt_algorithm: str = "HS256"

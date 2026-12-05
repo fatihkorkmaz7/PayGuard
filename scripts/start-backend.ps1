@@ -1,5 +1,6 @@
 $ErrorActionPreference = "Stop"
-Set-Location "$PSScriptRoot\backend"
+$ProjectRoot = Split-Path -Parent $PSScriptRoot
+Set-Location "$ProjectRoot\backend"
 if (-not (Test-Path ".venv\Scripts\python.exe")) {
   python -m venv .venv
 }

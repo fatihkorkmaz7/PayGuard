@@ -11,9 +11,10 @@ venv/
 .env
 .env.local
 
-# DB / local
+# DB / local (yalnizca hazir seed'li backend/db/payguard_local.db GitHub ile senkronize edilir)
 *.sqlite3
 *.db
+!backend/db/payguard_local.db
 
 # Test / coverage
 .pytest_cache/

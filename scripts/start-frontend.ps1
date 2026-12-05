@@ -1,5 +1,6 @@
 $ErrorActionPreference = "Stop"
-Set-Location "$PSScriptRoot\frontend"
+$ProjectRoot = Split-Path -Parent $PSScriptRoot
+Set-Location "$ProjectRoot\frontend"
 if (-not (Test-Path "node_modules")) {
   npm install
 }
