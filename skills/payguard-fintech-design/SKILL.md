@@ -43,13 +43,26 @@ PayGuard is a multi-tenant B2B dealer wallet and central payment management plat
   info:      sky-600     #0284C7 / bg: sky-50
 ```
 
-### Dark Mode Sidebar
+### Themeable Light Sidebar & Workspace Surfaces
 ```
-  sidebar-bg:    #0C1118  (deep ink)
-  sidebar-hover: rgba(255,255,255,0.08)
-  sidebar-active: rgba(255,255,255,0.12)
-  sidebar-text:  #CBD5E1  (slate-300)
-  sidebar-label: rgba(255,255,255,0.45)
+  Default (Cream):
+    canvas:        #FAF8F5  (--pg-canvas)
+    sidebar-bg:    #FFFDF9  (--pg-sidebar-bg)
+    sidebar-border:#E8E2DA  (--pg-sidebar-border)
+    sidebar-hover: rgba(15,23,42,0.05)
+    sidebar-active:#0C1118  (white text + copper #B8613A accent)
+    sidebar-card:  #F7F4EF
+
+  Oat Surface (data-pg-surface="oat"):
+    canvas: #F7F2E9 | sidebar-bg: #FBF6EE | active: #1E1915 | accent: #C47047
+
+  Sage Surface (data-pg-surface="sage"):
+    canvas: #F1F4EE | sidebar-bg: #F5F9F3 | active: #163F35 | accent: #52A687
+
+  Background Patterns (data-pg-background):
+    default (soft radial green glow) | waves | contours | hexagons | light
+  Pattern Intensity (data-pg-intensity):
+    subtle (0.12) | soft (0.26) | clear (0.42)
 ```
 
 ## 2. Typography System
