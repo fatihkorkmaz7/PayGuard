@@ -264,9 +264,16 @@ export default function AccountSecurityPage() {
 
               <form onSubmit={submitNewPassword} className="space-y-4">
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600">
-                    Tek Kullanımlık Güvenlik Anahtarı *
-                  </label>
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                      Tek Kullanımlık Güvenlik Anahtarı *
+                    </label>
+                    {resetToken && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+                        <CheckCircle2 className="h-3 w-3" /> Anahtar Hazır
+                      </span>
+                    )}
+                  </div>
                   <input
                     className="field font-mono text-sm"
                     placeholder="Yukarıdaki 'Güvenlik Anahtarı Üret' butonuna tıklayın..."
@@ -313,8 +320,65 @@ export default function AccountSecurityPage() {
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       required
                     />
+                    {confirmPassword && (
+                      <p className={`mt-1 text-xs font-semibold ${newPassword === confirmPassword ? 'text-emerald-700' : 'text-rose-600'}`}>
+                        {newPassword === confirmPassword ? '✓ Parolalar eşleşiyor' : '✗ Parolalar eşleşmiyor'}
+                      </p>
+                    )}
                   </div>
                 </div>
+
+                {/* Live Password Strength Meter */}
+                {newPassword.length > 0 && (
+                  <div className="rounded-xl border border-line bg-paper/60 p-3.5 space-y-2.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-semibold text-slate-600">Parola Gücü</span>
+                      <span
+                        className={`font-bold ${
+                          passwordStrength <= 1
+                            ? 'text-rose-600'
+                            : passwordStrength === 2
+                              ? 'text-amber-600'
+                              : passwordStrength === 3
+                                ? 'text-brand-700'
+                                : 'text-emerald-700'
+                        }`}
+                      >
+                        {passwordStrength <= 1 ? 'Zayıf' : passwordStrength === 2 ? 'Orta' : passwordStrength === 3 ? 'Güçlü' : 'Çok Güçlü'}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-4 gap-1.5">
+                      {[1, 2, 3, 4].map((lvl) => (
+                        <div
+                          key={lvl}
+                          className={`h-1.5 rounded-full transition-colors ${
+                            passwordStrength >= lvl
+                              ? passwordStrength <= 1
+                                ? 'bg-rose-500'
+                                : passwordStrength === 2
+                                  ? 'bg-amber-500'
+                                  : 'bg-brand-700'
+                              : 'bg-line'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <div className="flex flex-wrap gap-2 text-[11px] font-medium">
+                      <span className={newPassword.length >= 8 ? 'text-emerald-700' : 'text-slate-400'}>
+                        {newPassword.length >= 8 ? '✓' : '○'} 8+ karakter
+                      </span>
+                      <span className={/[A-Z]/.test(newPassword) ? 'text-emerald-700' : 'text-slate-400'}>
+                        {/[A-Z]/.test(newPassword) ? '✓' : '○'} Büyük harf
+                      </span>
+                      <span className={/[0-9]/.test(newPassword) ? 'text-emerald-700' : 'text-slate-400'}>
+                        {/[0-9]/.test(newPassword) ? '✓' : '○'} Rakam
+                      </span>
+                      <span className={/[^A-Za-z0-9]/.test(newPassword) ? 'text-emerald-700' : 'text-slate-400'}>
+                        {/[^A-Za-z0-9]/.test(newPassword) ? '✓' : '○'} Sembol
+                      </span>
+                    </div>
+                  </div>
+                )}
 
                 {/* Strength bar */}
                 {newPassword && (

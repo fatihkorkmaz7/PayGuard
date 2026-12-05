@@ -862,7 +862,7 @@ export default function Layout() {
                         </div>
                         <section>
                           <h3 className="text-xs font-bold text-slate-800">Zemin deseni</h3>
-                          <p className="mt-0.5 text-xs text-slate-500">EMS UI paketinden uyarlanan, krem tonlarına göre düzenlenmiş seçenekler.</p>
+                          <p className="mt-0.5 text-xs text-slate-500">Çalışma alanınız için zemin deseni ve tonunu seçin.</p>
                           <div className="mt-2.5 grid grid-cols-3 gap-2">
                             {[
                               { id: 'default', label: 'Düz krem' },
@@ -872,7 +872,7 @@ export default function Layout() {
                               { id: 'light', label: 'Işık' },
                             ].map((item) => {
                               const selected = (appearance.background || 'default') === item.id
-                              return <button key={item.id} type="button" aria-pressed={selected} onClick={() => setAppearance((current) => ({ ...current, background: item.id }))} className={`appearance-swatch appearance-swatch-${item.id} ${selected ? 'is-selected' : ''}`}><span>{selected && <Check className="h-3 w-3" />}</span><small>{item.label}</small></button>
+                              return <button key={item.id} type="button" aria-pressed={selected} onClick={() => setAppearance((current) => ({ ...current, background: item.id }))} className={`appearance-swatch appearance-swatch-${item.id} ${selected ? 'is-selected' : ''}`}><span>{selected && <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-700 text-white shadow-sm"><Check className="h-3 w-3" /></span>}</span><small>{item.label}</small></button>
                             })}
                           </div>
                         </section>

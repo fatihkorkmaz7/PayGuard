@@ -140,7 +140,7 @@ REALISTIC_DEALERS = [
     ("İskenderun Primemall Şube", "Hatay / İskenderun", Decimal("384900.00"), Decimal("0.00")),
     ("Battalgazi İnönü Cad. Bayi", "Malatya / Battalgazi", Decimal("258400.00"), Decimal("0.00")),
     ("Kayapınar Diclekent Gross", "Diyarbakır / Kayapınar", Decimal("492600.00"), Decimal("0.00")),
-    ("Yakutiye Cumhuriyet Şube", "Erzurum / Yakutiye", Decimal("234800.00"), Decimal("0.00")),
+    ("Dadaş Emre Şubesi", "Erzurum / Yakutiye", Decimal("234800.00"), Decimal("0.00")),
 ]
 
 FROZEN_DEALER_INDICES = {25, 38, 46}

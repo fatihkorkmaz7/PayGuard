@@ -97,9 +97,9 @@
     transition: background-color 220ms ease, border-color 220ms ease;
   }
 
-  html[data-pg-intensity='subtle'] .pg-workspace { --pg-pattern-opacity: 0.12; }
-  html[data-pg-intensity='soft'] .pg-workspace { --pg-pattern-opacity: 0.26; }
-  html[data-pg-intensity='clear'] .pg-workspace { --pg-pattern-opacity: 0.42; }
+  html[data-pg-intensity='subtle'] .pg-workspace { --pg-pattern-opacity: 0.24; }
+  html[data-pg-intensity='soft'] .pg-workspace { --pg-pattern-opacity: 0.48; }
+  html[data-pg-intensity='clear'] .pg-workspace { --pg-pattern-opacity: 0.78; }
 
   h1, h2, h3 {
     @apply text-ink-950;

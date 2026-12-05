@@ -24,6 +24,7 @@ import {
 } from 'lucide-react'
 import api from '../api/client'
 import { useAuth } from '../auth/AuthContext'
+import TablePagination from '../components/TablePagination'
 
 type Transfer = {
   id: number
@@ -64,6 +65,8 @@ export default function ReportsPage() {
   const canReverse = !!user && ['SUPER_ADMIN', 'HQ_ADMIN'].includes(user.role)
   const [activeTab, setActiveTab] = useState<'transfers' | 'reconcile' | 'audit'>('transfers')
   const [statusFilter, setStatusFilter] = useState('')
+  const [txPage, setTxPage] = useState(1)
+  const [txPageSize, setTxPageSize] = useState(25)
   const [transfers, setTransfers] = useState<Transfer[]>([])
   const [audits, setAudits] = useState<AuditLog[]>([])
   const [reversingId, setReversingId] = useState<number | null>(null)
@@ -208,49 +211,7 @@ export default function ReportsPage() {
   }, [transfers])
 
   return (
-    <div className="space-y-8">
-      {/* ══════════ PAGE HEADER ══════════ */}
-      <div className="page-header flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <p className="kicker">İşlem ve Kontrol Kayıtları</p>
-          <h1>Raporlar</h1>
-          <p className="subtitle">İşlem geçmişini, mutabakat sonuçlarını ve denetim kayıtlarını görüntüleyin.</p>
-        </div>
-        <div className="flex flex-wrap shrink-0 gap-2">
-          <button
-            type="button"
-            onClick={exportCsv}
-            className="btn-secondary whitespace-nowrap text-sm py-2.5 px-3.5"
-          >
-            CSV İndir
-          </button>
-          <button
-            type="button"
-            onClick={verifyAuditChain}
-            className="btn-secondary whitespace-nowrap text-sm py-2.5 px-3.5"
-          >
-            SHA-256 Zincirini Doğrula
-          </button>
-          {canReconcile && (
-            <button
-              onClick={runReconcile}
-              disabled={runningRecon}
-              className="btn-primary whitespace-nowrap text-sm py-2.5 px-4"
-            >
-              {runningRecon ? (
-                <span className="flex items-center gap-1.5">
-                  <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                  Hesaplanıyor...
-                </span>
-              ) : (
-                <span className="flex items-center gap-1.5">
-                  <Scale className="h-3.5 w-3.5" /> Mutabakatı Çalıştır
-                </span>
-              )}
-            </button>
-          )}
-        </div>
-      </div>
+    <div className="space-y-6">
 
       {error && (
         <div className="alert-error" role="alert">
@@ -278,7 +239,7 @@ export default function ReportsPage() {
                   <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#475569' }} axisLine={false} tickLine={false} />
                   <YAxis tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} tickFormatter={(v) => `₺${Math.round(Number(v) / 1000)}K`} />
                   <Tooltip formatter={(val: unknown) => `₺${Number(val).toLocaleString('tr-TR')}`} />
-                  <Bar dataKey="hacim" fill="#163F35" radius={[8, 8, 0, 0]} />
+                  <Bar dataKey="hacim" fill="#163F35" radius={[8, 8, 0, 0]} barSize={44} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -396,43 +357,80 @@ export default function ReportsPage() {
         </div>
       )}
 
-      {/* ══════════ TAB NAVIGATION BAR ══════════ */}
-      <div className="flex items-center gap-2 border-b border-line pb-1">
-        <button
-          onClick={() => setActiveTab('transfers')}
-          className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
-            activeTab === 'transfers'
-              ? 'bg-ink-950 text-white shadow-sm'
-              : 'text-slate-600 hover:bg-white hover:text-ink-950'
-          }`}
-        >
-          <FileText className="h-4 w-4" />
-          İşlemler ({filteredTransfers.length})
-        </button>
+      {/* ══════════ UNIFIED TAB & ACTION BAR ══════════ */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white px-4 py-3 shadow-card">
+        <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-line bg-paper p-1">
+          <button
+            onClick={() => setActiveTab('transfers')}
+            className={`flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
+              activeTab === 'transfers'
+                ? 'bg-ink-950 text-white shadow-sm'
+                : 'text-slate-600 hover:text-ink-950'
+            }`}
+          >
+            <FileText className="h-3.5 w-3.5" />
+            İşlemler ({filteredTransfers.length})
+          </button>
 
-        <button
-          onClick={() => setActiveTab('reconcile')}
-          className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
-            activeTab === 'reconcile'
-              ? 'bg-ink-950 text-white shadow-sm'
-              : 'text-slate-600 hover:bg-white hover:text-ink-950'
-          }`}
-        >
-          <Scale className="h-4 w-4" />
-          Mutabakat {recon ? `(${recon.length})` : ''}
-        </button>
+          <button
+            onClick={() => setActiveTab('reconcile')}
+            className={`flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
+              activeTab === 'reconcile'
+                ? 'bg-ink-950 text-white shadow-sm'
+                : 'text-slate-600 hover:text-ink-950'
+            }`}
+          >
+            <Scale className="h-3.5 w-3.5" />
+            Mutabakat {recon ? `(${recon.length})` : ''}
+          </button>
 
-        <button
-          onClick={() => setActiveTab('audit')}
-          className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
-            activeTab === 'audit'
-              ? 'bg-ink-950 text-white shadow-sm'
-              : 'text-slate-600 hover:bg-white hover:text-ink-950'
-          }`}
-        >
-          <ShieldCheck className="h-4 w-4" />
-          Denetim Kayıtları ({audits.length})
-        </button>
+          <button
+            onClick={() => setActiveTab('audit')}
+            className={`flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
+              activeTab === 'audit'
+                ? 'bg-ink-950 text-white shadow-sm'
+                : 'text-slate-600 hover:text-ink-950'
+            }`}
+          >
+            <ShieldCheck className="h-3.5 w-3.5" />
+            Denetim Kayıtları ({audits.length})
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={exportCsv}
+            className="btn-secondary whitespace-nowrap text-xs py-2 px-3"
+          >
+            CSV İndir
+          </button>
+          <button
+            type="button"
+            onClick={verifyAuditChain}
+            className="btn-secondary whitespace-nowrap text-xs py-2 px-3"
+          >
+            SHA-256 Doğrula
+          </button>
+          {canReconcile && (
+            <button
+              onClick={runReconcile}
+              disabled={runningRecon}
+              className="btn-primary whitespace-nowrap text-xs py-2 px-3.5"
+            >
+              {runningRecon ? (
+                <span className="flex items-center gap-1.5">
+                  <span className="h-3 w-3 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                  Hesaplanıyor...
+                </span>
+              ) : (
+                <span className="flex items-center gap-1.5">
+                  <Scale className="h-3.5 w-3.5" /> Mutabakatı Çalıştır
+                </span>
+              )}
+            </button>
+          )}
+        </div>
       </div>
 
       {/* ══════════ TAB 1: TRANSFERS (Covering Every Status) ══════════ */}
@@ -446,7 +444,10 @@ export default function ReportsPage() {
             <select
               className="field sm:w-56 text-xs py-2"
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
+              onChange={(e) => {
+                setStatusFilter(e.target.value)
+                setTxPage(1)
+              }}
             >
               {STATUSES.map((s) => (
                 <option key={s || 'ALL'} value={s}>
@@ -470,7 +471,7 @@ export default function ReportsPage() {
               </thead>
               <tbody>
                 {!loading && filteredTransfers.length === 0 && <tr><td colSpan={6} className="py-10 text-center text-sm text-slate-500">Bu filtrede işlem kaydı yok.</td></tr>}
-                {!loading && filteredTransfers.map((t) => (
+                {!loading && filteredTransfers.slice((txPage - 1) * txPageSize, txPage * txPageSize).map((t) => (
                   <tr key={t.id}>
                     <td className="font-mono text-xs font-bold text-brand-700">#{t.id}</td>
                     <td>
@@ -529,6 +530,15 @@ export default function ReportsPage() {
               </tbody>
             </table>
           </div>
+          <TablePagination
+            embedded
+            total={filteredTransfers.length}
+            page={txPage}
+            pageSize={txPageSize}
+            onPageChange={setTxPage}
+            onPageSizeChange={setTxPageSize}
+            label="işlem"
+          />
         </div>
       )}
 

@@ -154,24 +154,6 @@ export default function ApprovalsPage() {
 
   return (
     <div className="space-y-6">
-      {/* ══════════ PAGE HEADER ══════════ */}
-      <div className="page-header flex flex-col justify-between gap-4 md:flex-row md:items-end">
-        <div>
-          <p className="kicker">Çift Kontrollü Onay</p>
-          <h1>Onay Masası</h1>
-          <p className="subtitle">
-            ₺{threshold.toLocaleString('tr-TR')} üzeri bloke edilmiş bayi transferlerini inceleyin; ikinci yetkili olarak onaylayın veya gerekçe belirterek iade edin.
-          </p>
-        </div>
-        <button
-          onClick={load}
-          disabled={loading}
-          className="btn-secondary shrink-0 whitespace-nowrap self-start px-4 py-2.5 text-sm md:self-auto"
-        >
-          <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Listeyi Yenile
-        </button>
-      </div>
-
       {error && (
         <div className="alert-error" role="alert">
           <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />
@@ -344,9 +326,19 @@ export default function ApprovalsPage() {
               </span>
             </button>
           </div>
-          <span className="text-xs text-slate-500">
-            Eşik: ₺{threshold.toLocaleString('tr-TR')} üzeri transferler
-          </span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="rounded-lg border border-line bg-paper px-3 py-1.5 text-xs font-semibold text-slate-600">
+              Eşik: ₺{threshold.toLocaleString('tr-TR')} üzeri
+            </span>
+            <button
+              type="button"
+              onClick={load}
+              disabled={loading}
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-xs font-semibold text-ink-900 transition hover:bg-paper-alt disabled:opacity-50"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} /> Yenile
+            </button>
+          </div>
         </div>
 
         <div className="overflow-x-auto">

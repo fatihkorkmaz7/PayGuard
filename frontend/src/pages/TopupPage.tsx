@@ -147,25 +147,15 @@ export default function TopupPage() {
 
   return (
     <div className="space-y-6">
-      {/* ══════════ PAGE HEADER ══════════ */}
-      <div className="page-header flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="kicker">Bakiye İkmali</p>
-          <h1>{activeTab === 'single' ? 'Sanal POS ile Bakiye Yükleme' : 'Merkez Toplu Bakiye Dağıtımı'}</h1>
-          <p className="subtitle">
-            {activeTab === 'single'
-              ? 'Kurumsal kredi kartı ve 3D Secure doğrulamasıyla bayi cüzdanlarına anlık bakiye yükleyin.'
-              : 'Seçili aktif bayilere tek seferde Idempotency-Key korumalı atomik bütçe dağıtımı yapın.'}
-          </p>
-        </div>
-
-        {canBatchTopup && (
-          <div className="inline-flex rounded-xl border border-line bg-white p-1 shadow-sm">
+      {/* ══════════ MODE SWITCHER & SECURITY BAR ══════════ */}
+      {canBatchTopup && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white px-4 py-3 shadow-card">
+          <div className="inline-flex rounded-xl border border-line bg-paper p-1">
             <button
               type="button"
               onClick={() => setActiveTab('single')}
-              className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
-                activeTab === 'single' ? 'bg-ink-950 text-white' : 'text-slate-600 hover:text-ink-950'
+              className={`rounded-lg px-4 py-2 text-xs font-semibold transition ${
+                activeTab === 'single' ? 'bg-ink-950 text-white shadow-sm' : 'text-slate-600 hover:text-ink-950'
               }`}
             >
               Tekil Sanal POS
@@ -173,15 +163,24 @@ export default function TopupPage() {
             <button
               type="button"
               onClick={() => setActiveTab('batch')}
-              className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
-                activeTab === 'batch' ? 'bg-ink-950 text-white' : 'text-slate-600 hover:text-ink-950'
+              className={`rounded-lg px-4 py-2 text-xs font-semibold transition ${
+                activeTab === 'batch' ? 'bg-ink-950 text-white shadow-sm' : 'text-slate-600 hover:text-ink-950'
               }`}
             >
               Toplu Dağıtım (Batch)
             </button>
           </div>
-        )}
-      </div>
+
+          <div className="hidden sm:flex items-center gap-2 text-[11px] font-semibold text-slate-500">
+            <span className="inline-flex items-center gap-1 rounded-lg border border-line bg-paper px-2.5 py-1 text-brand-700">
+              <Lock className="h-3 w-3" /> PCI-DSS
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-lg border border-line bg-paper px-2.5 py-1 text-ink-800">
+              <ShieldCheck className="h-3 w-3 text-emerald-600" /> 3D Secure 2.0
+            </span>
+          </div>
+        </div>
+      )}
 
       {error && (
         <div className="alert-error" role="alert">
@@ -468,10 +467,18 @@ export default function TopupPage() {
 
         {/* SAĞ: GERÇEKÇİ KURUMSAL KART + BAKİYE ÖZETİ + GÜVENLİK */}
         <aside className="space-y-5 lg:sticky lg:top-24">
-          {/* Interactive Front/Back Corporate Card */}
-          <div className="relative overflow-hidden rounded-[22px] bg-gradient-to-br from-[#0e1726] via-[#153c33] to-[#234d42] p-7 text-white shadow-[0_24px_60px_-20px_rgba(12,17,24,0.48)] ring-1 ring-white/10">
-            <div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-copper-500/20 blur-2xl" />
-            <div className="pointer-events-none absolute -bottom-16 -left-10 h-44 w-44 rounded-full bg-emerald-400/15 blur-2xl" />
+          {/* Interactive Front/Back Corporate Card (click to flip) */}
+          <div
+            onClick={() => setCvvFocused((v) => !v)}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setCvvFocused((v) => !v) }}
+            title="Kartın ön/arka yüzünü çevirmek için tıklayın"
+            className="group relative cursor-pointer select-none overflow-hidden rounded-[22px] bg-gradient-to-br from-[#0b1320] via-[#13382f] to-[#1e493e] p-7 text-white shadow-[0_24px_60px_-20px_rgba(12,17,24,0.52)] ring-1 ring-white/15 transition-transform duration-300 hover:-translate-y-0.5"
+          >
+            <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-copper-500/25 blur-2xl" />
+            <div className="pointer-events-none absolute -bottom-16 -left-10 h-48 w-48 rounded-full bg-emerald-400/15 blur-2xl" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-white/[0.04] to-white/[0.10]" />
 
             {!cvvFocused ? (
               <div className="relative">

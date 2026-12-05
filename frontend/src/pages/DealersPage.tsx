@@ -22,6 +22,7 @@ import {
 } from 'lucide-react'
 import api, { apiErrorMessage } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
+import TablePagination from '../components/TablePagination'
 
 type Wallet = { id: number; balance: string; reserved_balance: string; status: string }
 type Dealer = { id: number; dealer_code: string; name: string; region: string | null; status: string; wallet?: Wallet }
@@ -38,6 +39,8 @@ export default function DealersPage() {
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'ACTIVE' | 'FROZEN'>('ALL')
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(25)
 
   // Forms
   const [newDealer, setNewDealer] = useState({ dealer_code: '', name: '', region: '' })
@@ -208,51 +211,7 @@ export default function DealersPage() {
   const totalReserved = dealers.reduce((acc, d) => acc + Number(d.wallet?.reserved_balance || 0), 0)
 
   return (
-    <div className="space-y-8">
-      {/* ══════════ PAGE HEADER ══════════ */}
-      <div className="page-header flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-        <div className="min-w-0">
-          <p className="kicker">Bayi Ağı ve Sermaye</p>
-          <h1>Bayiler & Cüzdanlar</h1>
-          <p className="subtitle">
-            Şube cüzdan bakiyelerini, bloke tutarları, dondurma işlemlerini ve izinli transfer hesaplarını tek noktadan yönetin.
-          </p>
-        </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-2.5 lg:flex-nowrap">
-          <button type="button" onClick={load} disabled={loading} className="btn-secondary whitespace-nowrap text-sm py-2.5 px-4" aria-label="Bayi listesini yenile">
-            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Yenile
-          </button>
-          {canManage && (
-            <button
-              type="button"
-              onClick={() => {
-                setShowTopup((open) => !open)
-                setShowNewDealer(false)
-              }}
-              className="btn-secondary whitespace-nowrap text-sm py-2.5 px-4"
-            >
-              <CreditCard className="h-4 w-4" /> Hızlı Yükleme
-            </button>
-          )}
-          {canManage && (
-            <button
-              type="button"
-              onClick={() => {
-                const nextOpen = !showNewDealer
-                setShowNewDealer(nextOpen)
-                setShowTopup(false)
-                if (nextOpen && !newDealer.dealer_code) {
-                  const nextNum = dealers.length + 1
-                  setNewDealer((prev) => ({ ...prev, dealer_code: `BAYI-${String(nextNum).padStart(3, '0')}` }))
-                }
-              }}
-              className="btn-primary whitespace-nowrap text-sm py-2.5 px-4"
-            >
-              <Plus className="h-4 w-4" /> Yeni Bayi Aç
-            </button>
-          )}
-        </div>
-      </div>
+    <div className="space-y-6">
 
       {error && (
         <div className="flex flex-col gap-3 rounded-2xl border border-rose-200 bg-rose-50/80 p-4 sm:flex-row sm:items-center sm:justify-between" role="alert">
@@ -291,10 +250,11 @@ export default function DealersPage() {
                 Bayi Kodu *
               </label>
               <input
-                className="field font-mono font-bold uppercase"
+                className="field font-mono font-bold uppercase bg-paper text-slate-500 cursor-not-allowed"
                 placeholder="BAYI-051"
                 value={newDealer.dealer_code}
-                onChange={(e) => setNewDealer({ ...newDealer, dealer_code: e.target.value.toUpperCase() })}
+                readOnly
+                title="Bayi kodu sistem tarafından otomatik atanır ve değiştirilemez"
                 required
               />
             </div>
@@ -532,41 +492,69 @@ export default function DealersPage() {
         </div>
       </div>
 
-      {/* ══════════ SEARCH & FILTERS BAR ══════════ */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative flex-1 max-w-lg">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-          <input
-            className="field pl-10 text-sm py-2.5"
-            placeholder="Bayi kodu, unvan veya bölgeye göre ara..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
-
-        <div className="flex items-center gap-1.5 self-start sm:self-auto">
-          {(['ALL', 'ACTIVE', 'FROZEN'] as const).map((filter) => (
-            <button
-              key={filter}
-              type="button"
-              onClick={() => setStatusFilter(filter)}
-              className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
-                statusFilter === filter
-                  ? 'bg-ink-950 text-white'
-                  : 'bg-white border border-line text-slate-600 hover:bg-slate-50'
-              }`}
-            >
-              {filter === 'ALL' ? 'Tümü' : filter === 'ACTIVE' ? 'Aktifler' : 'Dondurulanlar'}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* ══════════ MAIN DEALERS TABLE ══════════ */}
+      {/* ══════════ MAIN DEALERS TABLE (2-ROW UNIFIED HEADER) ══════════ */}
       <div className="panel overflow-hidden">
-        <div className="flex items-center justify-between border-b border-line px-5 py-4">
-          <div><h2 className="text-base font-bold text-ink-950">Bayi listesi</h2><p className="mt-0.5 text-xs text-slate-500">{filteredDealers.length} kayıt · Bayi profilini, hareketlerini ve izinli alıcılarını açmak için satıra tıklayın</p></div>
-          <span className="hidden rounded-lg bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600 sm:inline-flex">{statusFilter === 'ALL' ? 'Tüm durumlar' : statusFilter === 'ACTIVE' ? 'Aktif bayiler' : 'Dondurulanlar'}</span>
+        {/* Satır 1: Başlık + Arama + Durum Filtresi tek şeritte */}
+        <div className="flex flex-col gap-3 border-b border-line px-5 py-3.5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex items-center gap-3 min-w-0">
+            <h2 className="text-base font-bold text-ink-950 whitespace-nowrap">Bayi listesi</h2>
+            <span className="hidden text-xs text-slate-400 xl:inline">· Detay için satıra tıklayın</span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="relative w-full sm:w-64">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+              <input
+                className="field h-9 pl-9 text-xs py-1.5"
+                placeholder="Bayi kodu, unvan veya bölge..."
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value)
+                  setPage(1)
+                }}
+              />
+            </div>
+
+            <div className="flex items-center gap-1">
+              {(['ALL', 'ACTIVE', 'FROZEN'] as const).map((filter) => (
+                <button
+                  key={filter}
+                  type="button"
+                  onClick={() => {
+                    setStatusFilter(filter)
+                    setPage(1)
+                  }}
+                  className={`h-9 rounded-lg px-3 text-xs font-semibold transition ${
+                    statusFilter === filter
+                      ? 'bg-ink-950 text-white'
+                      : 'bg-white border border-line text-slate-600 hover:bg-paper-alt'
+                  }`}
+                >
+                  {filter === 'ALL' ? 'Tümü' : filter === 'ACTIVE' ? 'Aktifler' : 'Dondurulanlar'}
+                </button>
+              ))}
+            </div>
+
+            {canManage && (
+              <div className="flex items-center border-l border-line pl-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextOpen = !showNewDealer
+                    setShowNewDealer(nextOpen)
+                    setShowTopup(false)
+                    if (nextOpen && !newDealer.dealer_code) {
+                      const nextNum = dealers.length + 1
+                      setNewDealer((prev) => ({ ...prev, dealer_code: `BAYI-${String(nextNum).padStart(3, '0')}` }))
+                    }
+                  }}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand-700 px-3.5 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-600"
+                >
+                  <Plus className="h-3.5 w-3.5" /> Yeni Bayi
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="overflow-x-auto">
@@ -584,7 +572,7 @@ export default function DealersPage() {
               </tr>
             </thead>
             <tbody>
-              {!loading && filteredDealers.map((d) => {
+              {!loading && filteredDealers.slice((page - 1) * pageSize, page * pageSize).map((d) => {
                 return (
                   <tr
                     key={d.id}
@@ -654,6 +642,15 @@ export default function DealersPage() {
             </tbody>
           </table>
         </div>
+        <TablePagination
+          embedded
+          total={filteredDealers.length}
+          page={page}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+          label="bayi"
+        />
       </div>
     </div>
   )

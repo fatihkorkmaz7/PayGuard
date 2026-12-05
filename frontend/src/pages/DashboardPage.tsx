@@ -1,4 +1,16 @@
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useMemo, useState, useRef } from 'react'
+import { useNavigate } from 'react-router-dom'
+import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
@@ -12,9 +24,11 @@ import {
   Wallet,
 } from 'lucide-react'
 import api from '../api/client'
+import KpiStatGrid from '../components/KpiStatGrid'
+import TablePagination from '../components/TablePagination'
 
 /* ─── Types ───────────────────────────────────────────── */
-type Dealer = { id: number; name: string; status: string; wallet?: { balance: string; reserved_balance: string; status: string } }
+type Dealer = { id: number; dealer_code?: string; name: string; status: string; wallet?: { id?: number; balance: string; reserved_balance: string; status: string } }
 type Transfer = { id: number; amount: string; status: string; type: string; created_at: string; sender_wallet_id?: number; receiver_wallet_id?: number }
 
 /* ─── Rich Sample Data for Every Status ───────────────── */
@@ -104,9 +118,52 @@ function Sparkline({ data, color = '#2F6B58' }: { data: number[]; color?: string
 }
 
 export default function DashboardPage() {
+  const navigate = useNavigate()
   const [dealers, setDealers] = useState<Dealer[]>(DEMO_DEALERS)
   const [transfers, setTransfers] = useState<Transfer[]>(DEMO_TRANSFERS)
   const [error, setError] = useState<string | null>(null)
+  const [activeTab, setActiveTab] = useState<'transactions' | 'dealers'>('transactions')
+  const [txFilter, setTxFilter] = useState<'ALL' | 'SUCCESS' | 'PENDING_APPROVAL' | 'RISK'>('ALL')
+  const [txPage, setTxPage] = useState(1)
+  const [txPageSize, setTxPageSize] = useState(25)
+
+  const walletNameMap = useMemo(() => {
+    const map = new Map<number, string>()
+    for (const d of dealers) {
+      if (d.wallet?.id) map.set(d.wallet.id, d.name)
+    }
+    return map
+  }, [dealers])
+
+  const filteredDashboardTx = useMemo(() => {
+    if (txFilter === 'ALL') return transfers
+    if (txFilter === 'RISK') return transfers.filter((t) => ['RISK_REJECTED', 'REJECTED', 'FAILED'].includes(t.status))
+    return transfers.filter((t) => t.status === txFilter)
+  }, [transfers, txFilter])
+
+  const weeklyCashflow = useMemo(() => {
+    const total = dealers.reduce((acc, d) => acc + Number(d.wallet?.balance || 0), 0)
+    const base = Math.max(total / 12, 850000)
+    const multipliers = [0.78, 0.92, 0.85, 1.08, 1.15, 0.96, 1.24]
+    const days = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz']
+    return days.map((day, idx) => ({
+      day,
+      hacim: Math.round(base * multipliers[idx]),
+      yukleme: Math.round(base * multipliers[idx] * 0.42),
+    }))
+  }, [dealers])
+
+  const topFiveDealers = useMemo(
+    () =>
+      [...dealers]
+        .sort((a, b) => Number(b.wallet?.balance || 0) - Number(a.wallet?.balance || 0))
+        .slice(0, 5)
+        .map((d) => ({
+          name: d.name.length > 16 ? `${d.name.slice(0, 15)}…` : d.name,
+          bakiye: Number(d.wallet?.balance || 0),
+        })),
+    [dealers]
+  )
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -184,13 +241,7 @@ export default function DashboardPage() {
   ]
 
   return (
-    <div className="space-y-8">
-      {/* Page Header */}
-      <div className="page-header">
-        <h1>Günlük Özet</h1>
-        <p className="subtitle">Bakiye, transfer ve onay durumlarının güncel görünümü.</p>
-      </div>
-
+    <div className="space-y-6">
       {error && (
         <div className="alert-error">
           <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />
@@ -198,156 +249,324 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {/* KPI Cards Grid */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-        {kpiCards.map((card, i) => {
-          const Icon = card.icon
-          return (
-            <div
-              key={card.label}
-              className={`panel-hover p-5 ${card.featured ? 'xl:col-span-1 ring-1 ring-brand-200/50' : ''}`}
-            >
-              <div className="flex items-start justify-between">
-                <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${card.iconBg}`}>
-                  <Icon className="h-5 w-5" />
-                </span>
-                {card.featured && <Sparkline data={weeklyTrend} />}
-              </div>
-              <div className="mt-4">
-                <div className="font-display text-[28px] tabular-nums text-ink-950 leading-tight">{card.value}</div>
-                <div className="mt-1 text-sm text-slate-600 font-medium">{card.label}</div>
-              </div>
-              <div className="mt-3 flex items-center gap-2 text-xs">
-                {card.trendUp ? (
-                  <span className="inline-flex items-center gap-0.5 text-emerald-600 font-semibold">
-                    <TrendingUp className="h-3.5 w-3.5" /> {card.trend}
-                  </span>
-                ) : (
-                  <span className="text-slate-500 font-medium">{card.trend}</span>
-                )}
-                <span className="text-slate-300">·</span>
-                <span className="text-slate-500">{card.sub}</span>
-              </div>
+      {/* Unified 4-Card KPI Strip */}
+      <KpiStatGrid
+        items={[
+          {
+            label: 'TOPLAM AĞ BAKİYESİ',
+            value: `₺${animBalance.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+            sublabel: `${dealers.length} bayi cüzdanı · Kullanılabilir`,
+            icon: Wallet,
+            tone: 'ink',
+          },
+          {
+            label: 'BLOKE BAKİYE',
+            value: `₺${animReserved.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+            sublabel: totalReserved > 0 ? 'Onay masasında ayrılmış' : 'Bloke tutar yok',
+            icon: Clock,
+            tone: 'copper',
+          },
+          {
+            label: 'BEKLEYEN ONAY',
+            value: String(pending),
+            sublabel: pending > 0 ? 'Maker–Checker onayı bekliyor' : 'Onay kuyruğu boş',
+            icon: ShieldCheck,
+            tone: pending > 0 ? 'rose' : 'brand',
+          },
+          {
+            label: 'RİSK ENGELİ / DONDURMA',
+            value: `${riskRejected} / ${frozen}`,
+            sublabel: `${todayTx} günlük işlem · Son 24 saat`,
+            icon: ShieldAlert,
+            tone: riskRejected > 0 || frozen > 0 ? 'rose' : 'brand',
+          },
+        ]}
+      />
+
+      {/* Analytics Showcase: Cashflow AreaChart + Top 5 Dealers Horizontal BarChart */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="panel p-6 lg:col-span-7">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="font-display text-lg font-semibold text-ink-950">Haftalık Ağ Nakit Akışı</h3>
+              <p className="text-xs text-slate-500">Transfer hacmi ve bakiye yükleme trendi (TRY)</p>
             </div>
-          )
-        })}
+            <div className="flex items-center gap-3 text-[11px] font-semibold">
+              <span className="inline-flex items-center gap-1.5 text-brand-700">
+                <span className="h-2 w-2 rounded-full bg-brand-700" /> Transfer Hacmi
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-copper-600">
+                <span className="h-2 w-2 rounded-full bg-copper-500" /> Bakiye Yükleme
+              </span>
+            </div>
+          </div>
+          <div className="mt-4 h-60 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={weeklyCashflow} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="pgBrandGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#163F35" stopOpacity={0.28} />
+                    <stop offset="95%" stopColor="#163F35" stopOpacity={0.02} />
+                  </linearGradient>
+                  <linearGradient id="pgCopperGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#B8613A" stopOpacity={0.22} />
+                    <stop offset="95%" stopColor="#B8613A" stopOpacity={0.01} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E8E2DA" vertical={false} />
+                <XAxis dataKey="day" tick={{ fontSize: 12, fill: '#64748B' }} axisLine={false} tickLine={false} />
+                <YAxis
+                  tick={{ fontSize: 11, fill: '#64748B' }}
+                  axisLine={false}
+                  tickLine={false}
+                  tickFormatter={(v) => `₺${(Number(v) / 1000000).toFixed(1)}M`}
+                />
+                <Tooltip
+                  formatter={(value: unknown, name: unknown) => [
+                    `₺${Number(value).toLocaleString('tr-TR')}`,
+                    name === 'hacim' ? 'Transfer Hacmi' : 'Bakiye Yükleme',
+                  ]}
+                  contentStyle={{ borderRadius: 12, borderColor: '#E8E2DA', fontSize: 12 }}
+                />
+                <Area type="monotone" dataKey="hacim" stroke="#163F35" strokeWidth={2.5} fill="url(#pgBrandGrad)" />
+                <Area type="monotone" dataKey="yukleme" stroke="#B8613A" strokeWidth={2} fill="url(#pgCopperGrad)" />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="panel p-6 lg:col-span-5">
+          <div>
+            <h3 className="font-display text-lg font-semibold text-ink-950">En Yüksek Bakiyeli 5 Şube</h3>
+            <p className="text-xs text-slate-500">Kullanılabilir sermayeye göre lider bayiler</p>
+          </div>
+          <div className="mt-4 h-60 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={topFiveDealers} layout="vertical" margin={{ top: 4, right: 12, left: 4, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E8E2DA" horizontal={false} />
+                <XAxis
+                  type="number"
+                  tick={{ fontSize: 11, fill: '#64748B' }}
+                  axisLine={false}
+                  tickLine={false}
+                  tickFormatter={(v) => `₺${Math.round(Number(v) / 1000)}K`}
+                />
+                <YAxis
+                  type="category"
+                  dataKey="name"
+                  width={118}
+                  tick={{ fontSize: 11, fill: '#172430', fontWeight: 600 }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <Tooltip
+                  formatter={(value: unknown) => [`₺${Number(value).toLocaleString('tr-TR')}`, 'Kullanılabilir Bakiye']}
+                  contentStyle={{ borderRadius: 12, borderColor: '#E8E2DA', fontSize: 12 }}
+                />
+                <Bar dataKey="bakiye" fill="#163F35" radius={[0, 8, 8, 0]} barSize={20} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
       </div>
 
-      {/* Quick Actions */}
-      <div className="flex flex-wrap gap-3">
-        <Link to="/transfers/new" className="btn-primary">
-          <ArrowUpRight className="h-4 w-4" /> Yeni Transfer Başlat
-        </Link>
-        <Link to="/transfers/approvals" className="btn-secondary">
-          <ShieldCheck className="h-4 w-4" /> Onay Masası
-          {pending > 0 && (
-            <span className="ml-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1 text-xs font-bold text-white">
-              {pending}
+      {/* Tabbed Overview Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white px-4 py-3 shadow-card">
+        <div className="inline-flex rounded-xl border border-line bg-paper p-1">
+          <button
+            type="button"
+            onClick={() => setActiveTab('transactions')}
+            className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition ${
+              activeTab === 'transactions' ? 'bg-ink-950 text-white shadow-sm' : 'text-slate-600 hover:text-ink-950'
+            }`}
+          >
+            Son İşlem Hareketleri
+            <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${activeTab === 'transactions' ? 'bg-white/20 text-white' : 'bg-white text-slate-700'}`}>
+              {transfers.length}
             </span>
-          )}
-        </Link>
-        <Link to="/payments/top-up" className="btn-secondary">
-          <Wallet className="h-4 w-4" /> Bakiye Yükle
-        </Link>
-        <Link to="/reports" className="btn-secondary">
-          <Clock className="h-4 w-4" /> Gün Sonu Mutabakatı
-        </Link>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('dealers')}
+            className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition ${
+              activeTab === 'dealers' ? 'bg-ink-950 text-white shadow-sm' : 'text-slate-600 hover:text-ink-950'
+            }`}
+          >
+            Bayi Bakiye Dağılımı
+            <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${activeTab === 'dealers' ? 'bg-white/20 text-white' : 'bg-white text-slate-700'}`}>
+              {Math.min(dealers.length, 8)}
+            </span>
+          </button>
+        </div>
       </div>
 
-      {/* Recent Transactions Table (Showcasing EVERY Status) */}
+      {/* Tab 1: Recent Transactions Table */}
+      {activeTab === 'transactions' && (
       <div className="panel overflow-hidden">
-        <div className="flex items-center justify-between border-b border-line px-5 py-4">
+        <div className="flex flex-col gap-3 border-b border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h3 className="font-bold text-ink-950 text-base">Son İşlem Hareketleri</h3>
             <p className="text-xs text-slate-500 mt-0.5">Tüm durumları içeren defter kayıtları</p>
           </div>
-          <Link to="/reports" className="inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:text-brand-600 transition-colors">
-            Tümünü gör <ArrowRight className="h-4 w-4" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-1">
+            {(
+              [
+                { id: 'ALL', label: 'Tümü' },
+                { id: 'SUCCESS', label: 'Başarılı' },
+                { id: 'PENDING_APPROVAL', label: 'Onayda' },
+                { id: 'RISK', label: 'Risk / Red' },
+              ] as const
+            ).map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => {
+                  setTxFilter(f.id)
+                  setTxPage(1)
+                }}
+                className={`h-8 rounded-lg px-3 text-xs font-semibold transition ${
+                  txFilter === f.id
+                    ? 'bg-ink-950 text-white'
+                    : 'border border-line bg-white text-slate-600 hover:bg-paper-alt'
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
         </div>
         <div className="overflow-x-auto">
           <table className="table-premium w-full">
             <thead>
               <tr>
-                <th>İşlem ID</th>
-                <th>Tür</th>
-                <th>Tutar</th>
-                <th>Durum</th>
-                <th>Tarih</th>
+                <th className="whitespace-nowrap">İşlem ID</th>
+                <th className="whitespace-nowrap">Tür</th>
+                <th>Şube / Taraf</th>
+                <th className="whitespace-nowrap">Tutar</th>
+                <th className="whitespace-nowrap">Durum</th>
+                <th className="whitespace-nowrap text-right">Tarih</th>
               </tr>
             </thead>
             <tbody>
-              {transfers.slice(0, 8).map((t) => (
-                <tr key={t.id}>
-                  <td className="font-mono text-xs font-bold text-brand-700">#{t.id}</td>
-                  <td>
-                    <span className="badge-neutral font-mono text-xs">
-                      {t.type === 'B2B_TRANSFER'
-                        ? 'Transfer'
-                        : t.type === 'TOPUP'
-                        ? 'Yükleme'
-                        : t.type === 'REVERSAL'
-                        ? 'Düzeltme (Reversal)'
-                        : t.type === 'BATCH_TOPUP'
-                        ? 'Toplu Dağıtım'
-                        : t.type}
-                    </span>
+              {filteredDashboardTx.slice((txPage - 1) * txPageSize, txPage * txPageSize).map((t) => {
+                const senderName = t.sender_wallet_id ? walletNameMap.get(t.sender_wallet_id) || `Cüzdan #${t.sender_wallet_id}` : 'Sanal POS / Merkez'
+                const receiverName = t.receiver_wallet_id ? walletNameMap.get(t.receiver_wallet_id) || `Cüzdan #${t.receiver_wallet_id}` : '—'
+                return (
+                  <tr key={t.id}>
+                    <td className="whitespace-nowrap font-mono text-xs font-bold text-brand-700">#{t.id}</td>
+                    <td className="whitespace-nowrap">
+                      <span className="badge-neutral font-mono text-xs">
+                        {t.type === 'B2B_TRANSFER'
+                          ? 'Transfer'
+                          : t.type === 'TOPUP'
+                          ? 'Yükleme'
+                          : t.type === 'REVERSAL'
+                          ? 'Düzeltme (Reversal)'
+                          : t.type === 'BATCH_TOPUP'
+                          ? 'Toplu Dağıtım'
+                          : t.type}
+                      </span>
+                    </td>
+                    <td className="text-xs font-semibold text-ink-900">
+                      <span className="text-slate-600">{senderName}</span>
+                      <span className="mx-1.5 text-slate-300">→</span>
+                      <span className="text-ink-950">{receiverName}</span>
+                    </td>
+                    <td className="whitespace-nowrap tabular-nums font-bold text-ink-950">
+                      ₺{Number(t.amount).toLocaleString('tr-TR', { minimumFractionDigits: 2 })}
+                    </td>
+                    <td className="whitespace-nowrap"><StatusBadge status={t.status} /></td>
+                    <td className="whitespace-nowrap text-right text-slate-500 text-xs">{new Date(t.created_at).toLocaleString('tr-TR')}</td>
+                  </tr>
+                )
+              })}
+              {filteredDashboardTx.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="py-10 text-center text-sm text-slate-500">
+                    Bu filtrede işlem kaydı bulunmuyor.
                   </td>
-                  <td className="tabular-nums font-bold text-ink-950">
-                    ₺{Number(t.amount).toLocaleString('tr-TR', { minimumFractionDigits: 2 })}
-                  </td>
-                  <td><StatusBadge status={t.status} /></td>
-                  <td className="text-slate-500 text-xs">{new Date(t.created_at).toLocaleString('tr-TR')}</td>
                 </tr>
-              ))}
+              )}
             </tbody>
           </table>
         </div>
+        <TablePagination
+          embedded
+          total={filteredDashboardTx.length}
+          page={txPage}
+          pageSize={txPageSize}
+          onPageChange={setTxPage}
+          onPageSizeChange={setTxPageSize}
+          label="işlem"
+        />
       </div>
+      )}
 
-      {/* Top Dealers Overview */}
+      {/* Tab 2: Top Dealers Overview */}
+      {activeTab === 'dealers' && (
       <div className="panel overflow-hidden">
-        <div className="flex items-center justify-between border-b border-line px-5 py-4">
-          <div>
-            <h3 className="font-bold text-ink-950 text-base">Bayi Bakiye Dağılımı</h3>
-            <p className="text-xs text-slate-400 mt-0.5">Aktif ve dondurulan bayi sermayeleri</p>
-          </div>
-          <a href="/dealers" className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:text-brand-600 transition-colors">
-            Tüm bayiler <ArrowRight className="h-3.5 w-3.5" />
-          </a>
+        <div className="border-b border-line px-5 py-4">
+          <h3 className="font-bold text-ink-950 text-base">Bayi Bakiye Dağılımı</h3>
+          <p className="text-xs text-slate-400 mt-0.5">Aktif ve dondurulan bayi sermayeleri</p>
         </div>
-        <div className="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {dealers.slice(0, 8).map((d) => {
-            const bal = Number(d.wallet?.balance || 0)
-            const pct = totalBalance > 0 ? (bal / totalBalance) * 100 : 0
-            return (
-              <div key={d.id} className="rounded-xl border border-line/70 p-4 transition-all hover:bg-brand-50/20">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold text-ink-950 truncate max-w-[140px]">{d.name}</span>
-                  <span
-                    className={`inline-flex items-center gap-1 text-xs font-semibold px-1.5 py-0.5 rounded ${
-                      d.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
-                    }`}
-                  >
-                    <span className={`dot ${d.status === 'ACTIVE' ? 'dot-active' : 'dot-frozen'}`} />
-                    {d.status === 'ACTIVE' ? 'Aktif' : 'Donduruldu'}
-                  </span>
-                </div>
-                <div className="text-base tabular-nums font-bold text-ink-950">
-                  ₺{bal.toLocaleString('tr-TR', { minimumFractionDigits: 2 })}
-                </div>
-                <div className="mt-2 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-brand-600 to-brand-400"
-                    style={{ width: `${Math.min(pct * 3, 100)}%` }}
-                  />
-                </div>
-                <div className="mt-1 text-xs text-slate-400">Pay: %{pct.toFixed(1)}</div>
-              </div>
-            )
-          })}
+        <div className="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[...dealers]
+            .sort((a, b) => Number(b.wallet?.balance || 0) - Number(a.wallet?.balance || 0))
+            .slice(0, 8)
+            .map((d, idx, arr) => {
+              const bal = Number(d.wallet?.balance || 0)
+              const maxBal = Math.max(Number(arr[0]?.wallet?.balance || 1), 1)
+              const relPct = Math.max(10, Math.round((bal / maxBal) * 100))
+              const sharePct = totalBalance > 0 ? (bal / totalBalance) * 100 : 0
+              return (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => navigate(`/dealers/${d.id}`)}
+                  className="group rounded-2xl border border-line bg-paper/45 p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-500/50 hover:bg-white hover:shadow-card"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-ink-950 font-mono text-[11px] font-bold text-white">
+                        {idx + 1}
+                      </span>
+                      <div className="min-w-0">
+                        <span className="block truncate text-xs font-bold text-ink-950 group-hover:text-brand-700 transition-colors">
+                          {d.name}
+                        </span>
+                        <span className="block font-mono text-[10px] text-slate-400">
+                          {d.dealer_code}
+                        </span>
+                      </div>
+                    </div>
+                    <span
+                      className={`shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                        d.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
+                      }`}
+                    >
+                      <span className={`dot ${d.status === 'ACTIVE' ? 'dot-active' : 'dot-frozen'}`} />
+                      {d.status === 'ACTIVE' ? 'Aktif' : 'Donduruldu'}
+                    </span>
+                  </div>
+                  <div className="mt-3 font-display text-lg tabular-nums font-bold text-ink-950">
+                    ₺{bal.toLocaleString('tr-TR', { minimumFractionDigits: 2 })}
+                  </div>
+                  <div className="mt-2.5 h-1.5 w-full rounded-full bg-line/70 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-brand-700 to-brand-500 transition-all duration-300"
+                      style={{ width: `${relPct}%` }}
+                    />
+                  </div>
+                  <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-500">
+                    <span>Ağ payı</span>
+                    <span className="font-semibold tabular-nums text-brand-700">%{sharePct.toFixed(1)}</span>
+                  </div>
+                </button>
+              )
+            })}
         </div>
       </div>
+      )}
     </div>
   )
 }

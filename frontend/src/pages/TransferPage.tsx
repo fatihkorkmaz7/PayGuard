@@ -1,15 +1,18 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react'
 import {
   AlertCircle,
+  ArrowRight,
   CheckCircle2,
   Lock,
   Scale,
   Send,
   ShieldCheck,
   Wallet,
+  XCircle,
 } from 'lucide-react'
 import api, { apiErrorMessage } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
+import KpiStatGrid from '../components/KpiStatGrid'
 
 type WalletData = { id: number; dealer_id: number | null; balance: string; reserved_balance: string; status: string }
 type Dealer = { id: number; dealer_code: string; name: string; region: string | null; status: string; wallet?: WalletData }
@@ -22,12 +25,17 @@ const TRANSFER_PURPOSES = [
   'Merkez Mahsuplaşma',
 ]
 
+function formatTRY(value: number) {
+  return `₺${value.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+}
+
 export default function TransferPage() {
   const { user } = useAuth()
   const [dealers, setDealers] = useState<Dealer[]>([])
   const [selectedSenderDealerId, setSelectedSenderDealerId] = useState<number | null>(null)
   const [whitelist, setWhitelist] = useState<Whitelist[]>([])
   const [threshold, setThreshold] = useState<number>(50000)
+  const [maxSingle, setMaxSingle] = useState<number>(100000)
   const [receiverWalletId, setReceiverWalletId] = useState('')
   const [amount, setAmount] = useState('')
   const [purpose, setPurpose] = useState<string>(TRANSFER_PURPOSES[0])
@@ -54,8 +62,13 @@ export default function TransferPage() {
   }, [dealers, activeDealers, isHqUser, user, selectedSenderDealerId])
 
   const senderWallet = senderDealer?.wallet || null
+  const availableBalance = Number(senderWallet?.balance || 0)
+  const reservedBalance = Number(senderWallet?.reserved_balance || 0)
   const numAmount = Number(amount) || 0
-  const isMakerChecker = numAmount > threshold
+  const remainingBalance = availableBalance - numAmount
+  const isInsufficient = numAmount > availableBalance
+  const isOverSingleLimit = numAmount > maxSingle
+  const isMakerChecker = numAmount > threshold && !isOverSingleLimit
 
   const walletToDealer = useMemo(() => {
     const map = new Map<number, Dealer>()
@@ -79,11 +92,10 @@ export default function TransferPage() {
         }
         try {
           const rRes = await api.get('/risk-rules')
-          if (rRes.data?.maker_checker_threshold) {
-            setThreshold(Number(rRes.data.maker_checker_threshold))
-          }
+          if (rRes.data?.maker_checker_threshold) setThreshold(Number(rRes.data.maker_checker_threshold))
+          if (rRes.data?.max_single_amount) setMaxSingle(Number(rRes.data.max_single_amount))
         } catch {
-          // Non-admin users keep default 50.000 threshold
+          // Non-admin users keep default limits
         }
       } catch (err: unknown) {
         setError(apiErrorMessage(err, 'Bayi ve cüzdan bilgileri yüklenemedi.'))
@@ -112,6 +124,13 @@ export default function TransferPage() {
       active = false
     }
   }, [senderDealer?.id])
+
+  const selectedTargetLabel = useMemo(() => {
+    const found = whitelist.find((w) => String(w.target_wallet_id) === receiverWalletId)
+    if (!found) return 'Alıcı seçilmedi'
+    const targetDealer = walletToDealer.get(found.target_wallet_id)
+    return targetDealer ? `${targetDealer.name} (${targetDealer.dealer_code})` : found.alias_name
+  }, [whitelist, receiverWalletId, walletToDealer])
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault()
@@ -142,7 +161,7 @@ export default function TransferPage() {
       const isPending = res.data.status === 'PENDING_APPROVAL'
       setMsg(
         isPending
-          ? `İşlem #${res.data.id} oluşturuldu. Tutar ₺${threshold.toLocaleString('tr-TR')} eşiğini aştığı için tutar bloke edildi ve Onay Masası'na iletildi.`
+          ? `İşlem #${res.data.id} oluşturuldu. Tutar ${formatTRY(threshold)} eşiğini aştığı için bloke edildi ve Onay Masası'na iletildi.`
           : `Transfer #${res.data.id} başarıyla tamamlandı. Tutar alıcı şube cüzdanına anında aktarıldı.`
       )
       setAmount('')
@@ -157,23 +176,34 @@ export default function TransferPage() {
     }
   }
 
-  const selectedTargetLabel = useMemo(() => {
-    const found = whitelist.find((w) => String(w.target_wallet_id) === receiverWalletId)
-    if (!found) return 'Henüz seçilmedi'
-    const targetDealer = walletToDealer.get(found.target_wallet_id)
-    return targetDealer ? `${targetDealer.name} · ${targetDealer.dealer_code}` : found.alias_name
-  }, [whitelist, receiverWalletId, walletToDealer])
-
   return (
     <div className="space-y-6">
-      {/* ══════════ PAGE HEADER ══════════ */}
-      <div className="page-header">
-        <p className="kicker">Fon Hareketi</p>
-        <h1>B2B Bakiye Transferi</h1>
-        <p className="subtitle">
-          Yalnızca izinli bayi hesaplarına anlık transfer başlatın. ₺{threshold.toLocaleString('tr-TR')} üzeri işlemler çift onay sürecine yönlendirilir.
-        </p>
-      </div>
+      {/* Unified 3-Card KPI Strip */}
+      <KpiStatGrid
+        items={[
+          {
+            label: 'KULLANILABİLİR BAKİYE',
+            value: formatTRY(availableBalance),
+            sublabel: senderDealer ? `${senderDealer.name} · ${senderDealer.dealer_code}` : 'Kaynak cüzdan',
+            icon: Wallet,
+            tone: 'ink',
+          },
+          {
+            label: 'İŞLEM SONRASI TAHMİNİ',
+            value: numAmount > 0 ? formatTRY(remainingBalance) : formatTRY(availableBalance),
+            sublabel: isInsufficient ? 'Yetersiz bakiye!' : 'Transfer sonrası net kalan',
+            icon: ShieldCheck,
+            tone: isInsufficient ? 'rose' : 'brand',
+          },
+          {
+            label: 'BLOKE BAKİYE',
+            value: formatTRY(reservedBalance),
+            sublabel: `Çift onay eşiği: ${formatTRY(threshold)}`,
+            icon: Scale,
+            tone: 'copper',
+          },
+        ]}
+      />
 
       {error && (
         <div className="alert-error" role="alert">
@@ -195,106 +225,67 @@ export default function TransferPage() {
         </div>
       )}
 
-      {/* ══════════ 2-COLUMN FULL-WIDTH LAYOUT ══════════ */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.45fr_0.85fr] lg:items-start">
-        {/* SOL SÜTUN: CÜZDAN + TRANSFER FORMU */}
-        <div className="space-y-6">
-          {/* WALLET BALANCE CARD */}
-          <div className="panel bg-gradient-to-br from-white via-white to-brand-50/30 p-6">
-            <div className="flex flex-col justify-between gap-4 border-b border-line pb-4 sm:flex-row sm:items-center">
-              <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-700 text-white shadow-sm">
-                  <Wallet className="h-5 w-5" />
-                </span>
-                <div>
-                  <span className="text-xs font-semibold uppercase tracking-wider text-copper-600">
-                    Kaynak Bayi Cüzdanı
-                  </span>
-                  <h3 className="text-base font-bold text-ink-950">
-                    {senderDealer ? `${senderDealer.name} · ${senderDealer.dealer_code}` : 'Cüzdan yükleniyor...'}
-                  </h3>
-                </div>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <span className="badge-success">
-                  <span className="dot dot-active" /> Aktif Cüzdan
-                </span>
-                <span className="font-mono text-xs text-slate-500">
-                  Wallet #{senderWallet?.id ?? '—'}
-                </span>
-              </div>
+      {/* 2-Column Fintech Transfer Cockpit */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+        {/* LEFT: TRANSFER FORM (7/12) */}
+        <form onSubmit={onSubmit} className="panel p-6 space-y-5 lg:col-span-7">
+          {/* Visual Route Banner */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-paper/70 px-4 py-3 text-xs">
+            <div className="min-w-0">
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Gönderen</span>
+              <span className="block truncate font-bold text-ink-950">
+                {senderDealer ? `${senderDealer.name} (${senderDealer.dealer_code})` : '—'}
+              </span>
             </div>
-
-            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="rounded-xl border border-line/80 bg-white p-4">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Kullanılabilir Bakiye</span>
-                <div className="mt-1.5 font-display text-2xl font-bold tabular-nums text-ink-950 sm:text-3xl">
-                  ₺{Number(senderWallet?.balance || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2 })}
-                </div>
-                <p className="mt-1.5 text-xs font-medium text-emerald-700">Anında transfere uygun net sermaye</p>
-              </div>
-
-              <div className="rounded-xl border border-line/80 bg-white p-4">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Bloke Tutar</span>
-                <div className="mt-1.5 font-display text-2xl font-bold tabular-nums text-amber-700 sm:text-3xl">
-                  ₺{Number(senderWallet?.reserved_balance || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2 })}
-                </div>
-                <p className="mt-1.5 text-xs text-slate-500">Onay masasında bekleyen ayrılmış tutar</p>
-              </div>
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white">
+              <ArrowRight className="h-3.5 w-3.5" />
+            </span>
+            <div className="min-w-0 text-right">
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Alıcı (Whitelist)</span>
+              <span className="block truncate font-bold text-brand-700">{selectedTargetLabel}</span>
             </div>
           </div>
 
-          {/* TRANSFER FORM */}
-          <form onSubmit={onSubmit} className="panel space-y-5 p-6">
-            <div className="border-b border-line pb-4">
-              <h2 className="text-base font-bold text-ink-950">Transfer Detayları</h2>
-              <p className="mt-1 text-sm text-slate-500">
-                Tüm transferler tekil işlem anahtarıyla imzalanır ve değiştirilemez denetim kaydına işlenir.
-              </p>
-            </div>
-
-            {/* HQ Sender Selector */}
+          {/* Sender + Receiver Row */}
+          <div className={`grid grid-cols-1 gap-4 ${isHqUser ? 'sm:grid-cols-2' : ''}`}>
             {isHqUser && (
               <div>
                 <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600">
                   Gönderen Bayi Cüzdanı *
                 </label>
                 <select
-                  className="field text-sm"
+                  className="field text-sm cursor-pointer"
                   value={senderDealer?.id ?? ''}
                   onChange={(e) => setSelectedSenderDealerId(Number(e.target.value))}
                   required
                 >
                   {activeDealers.map((d) => (
                     <option key={d.id} value={d.id}>
-                      {d.name} · {d.dealer_code} (₺{Number(d.wallet?.balance || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2 })})
+                      {d.name} · {d.dealer_code} ({formatTRY(Number(d.wallet?.balance || 0))})
                     </option>
                   ))}
                 </select>
               </div>
             )}
 
-            {/* Receiver Select */}
             <div>
               <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600">
                 İzinli Alıcı Cüzdan *
               </label>
               <select
-                className="field text-sm"
+                className="field text-sm cursor-pointer"
                 value={receiverWalletId}
                 onChange={(e) => setReceiverWalletId(e.target.value)}
                 required
               >
                 <option value="">
-                  {whitelist.length > 0
-                    ? 'İzin verilen hedef şube cüzdanını seçin...'
-                    : 'Bu şube için aktif izinli alıcı tanımlanmamış'}
+                  {whitelist.length > 0 ? 'İzinli hedef şube seçin...' : 'Tanımlı izinli alıcı yok'}
                 </option>
                 {whitelist.map((w) => {
                   const target = walletToDealer.get(w.target_wallet_id)
                   const label = target
-                    ? `${target.name} · ${target.dealer_code} (Wallet #${w.target_wallet_id})`
-                    : `${w.alias_name} · Wallet #${w.target_wallet_id}`
+                    ? `${target.name} · ${target.dealer_code}`
+                    : `${w.alias_name} · #${w.target_wallet_id}`
                   return (
                     <option key={w.id} value={w.target_wallet_id}>
                       {label}
@@ -302,190 +293,190 @@ export default function TransferPage() {
                   )
                 })}
               </select>
-              <p className="mt-1.5 flex items-center gap-1.5 text-xs text-slate-500">
-                <Lock className="h-3.5 w-3.5 shrink-0 text-brand-600" />
-                Yalnızca bu şube için merkez tarafından onaylanmış güvenli hesaplara transfer yapılabilir.
-              </p>
+            </div>
+          </div>
+
+          {/* Amount + Quick Presets */}
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600">
+              Transfer Tutarı (TRY) *
+            </label>
+            <div className="relative">
+              <span className="absolute left-4 top-1/2 -translate-y-1/2 font-display text-xl font-bold text-slate-400">
+                ₺
+              </span>
+              <input
+                type="number"
+                step="0.01"
+                min="1"
+                placeholder="0,00"
+                className="field pl-10 text-xl font-bold tabular-nums"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                required
+              />
             </div>
 
-            {/* Amount Input */}
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              {[10000, 25000, 50000, 75000, 100000].map((quick) => (
+                <button
+                  key={quick}
+                  type="button"
+                  onClick={() => setAmount(String(quick))}
+                  className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                    numAmount === quick
+                      ? 'border-brand-700 bg-brand-700 text-white'
+                      : 'border-line bg-paper text-ink-800 hover:border-brand-500'
+                  }`}
+                >
+                  ₺{quick.toLocaleString('tr-TR')}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Purpose + Description */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600">
-                Transfer Tutarı *
-              </label>
-              <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 font-display text-lg font-bold text-slate-400">
-                  ₺
-                </span>
-                <input
-                  type="number"
-                  step="0.01"
-                  min="1"
-                  placeholder="0,00"
-                  className="field pl-9 text-lg font-bold tabular-nums"
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div className="mt-2.5 flex flex-wrap gap-2">
-                {[10000, 25000, 50000, 75000, 100000].map((quick) => (
-                  <button
-                    key={quick}
-                    type="button"
-                    onClick={() => setAmount(String(quick))}
-                    className={`rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition ${
-                      numAmount === quick
-                        ? 'border-brand-600 bg-brand-50 text-brand-800'
-                        : 'border-line bg-paper-alt text-slate-600 hover:border-brand-500 hover:text-brand-700'
-                    }`}
-                  >
-                    ₺{quick.toLocaleString('tr-TR')}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Dynamic Maker-Checker Warning */}
-            {isMakerChecker && (
-              <div className="alert-warning">
-                <Scale className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
-                <div>
-                  <strong className="block text-sm font-semibold">Çift Onay Eşiği Aşıldı</strong>
-                  <p className="mt-1 text-sm leading-relaxed">
-                    Girilen tutar <strong>₺{numAmount.toLocaleString('tr-TR', { minimumFractionDigits: 2 })}</strong> kurumsal onay eşiğinin üzerindedir. Bakiye bloke edilerek yetkili finans yöneticisinin onayına sunulacaktır.
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {/* Transfer Purpose Pills */}
-            <div>
-              <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-600">
                 Transfer Amacı
               </label>
-              <div className="grid grid-cols-2 gap-2">
-                {TRANSFER_PURPOSES.map((item) => (
-                  <button
-                    key={item}
-                    type="button"
-                    onClick={() => setPurpose(item)}
-                    className={`rounded-xl border px-3.5 py-2.5 text-left text-xs font-semibold transition ${
-                      purpose === item
-                        ? 'border-brand-600 bg-brand-50/70 text-brand-900 shadow-2xs'
-                        : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'
-                    }`}
-                  >
-                    {item}
-                  </button>
+              <select
+                className="field text-sm cursor-pointer"
+                value={purpose}
+                onChange={(e) => setPurpose(e.target.value)}
+              >
+                {TRANSFER_PURPOSES.map((p) => (
+                  <option key={p} value={p}>
+                    {p}
+                  </option>
                 ))}
-              </div>
+              </select>
             </div>
 
-            {/* Description */}
             <div>
               <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600">
-                Fatura / İrsaliye Notu
+                Ek Açıklama (İsteğe Bağlı)
               </label>
               <input
+                type="text"
+                maxLength={140}
+                placeholder="Fatura / sevk no..."
                 className="field text-sm"
-                placeholder="Örn: Hafta 48 Mal Tedarik Bedeli / FT-2026-084"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
               />
             </div>
-
-            {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={submitting || !senderWallet || !receiverWalletId || numAmount <= 0}
-              className="btn-primary w-full py-3.5 text-base"
-            >
-              {submitting ? (
-                <span className="flex items-center justify-center gap-2">
-                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                  Transfer İşleniyor...
-                </span>
-              ) : (
-                <span className="flex items-center justify-center gap-2">
-                  <Send className="h-4 w-4" />
-                  {isMakerChecker ? 'Onay Masasına Gönder' : 'Transferi Anında Başlat'}
-                </span>
-              )}
-            </button>
-          </form>
-        </div>
-
-        {/* SAĞ SÜTUN: CANLI ÖZET + GÜVENLİK DENETİMLERİ */}
-        <aside className="space-y-5 lg:sticky lg:top-24">
-          <div className="panel p-6">
-            <span className="text-xs font-bold uppercase tracking-wider text-brand-700">Canlı İşlem Özeti</span>
-            <h3 className="mt-1 font-display text-2xl font-semibold text-ink-950">
-              ₺{numAmount.toLocaleString('tr-TR', { minimumFractionDigits: 2 })}
-            </h3>
-
-            <dl className="mt-5 space-y-3 border-t border-line pt-4 text-sm">
-              <div className="flex items-center justify-between gap-3">
-                <dt className="text-slate-500">Gönderen</dt>
-                <dd className="text-right font-semibold text-ink-950">
-                  {senderDealer ? senderDealer.name : '—'}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <dt className="text-slate-500">Alıcı Cüzdan</dt>
-                <dd className="text-right font-semibold text-ink-950">{selectedTargetLabel}</dd>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <dt className="text-slate-500">Transfer Amacı</dt>
-                <dd className="text-right font-medium text-slate-700">{purpose}</dd>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <dt className="text-slate-500">Onay Akışı</dt>
-                <dd>
-                  {isMakerChecker ? (
-                    <span className="badge-warning">Çift Onay Gerektirir</span>
-                  ) : (
-                    <span className="badge-success">Anında Aktarım</span>
-                  )}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between gap-3 border-t border-line/60 pt-3">
-                <dt className="text-slate-500">İşlem Sonrası Bakiye</dt>
-                <dd
-                  className={`font-bold tabular-nums ${
-                    Number(senderWallet?.balance || 0) - numAmount < 0 ? 'text-rose-600' : 'text-ink-950'
-                  }`}
-                >
-                  ₺{Math.max(0, Number(senderWallet?.balance || 0) - numAmount).toLocaleString('tr-TR', { minimumFractionDigits: 2 })}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <dt className="text-slate-500">Kurum İçi İşlem Ücreti</dt>
-                <dd className="font-semibold text-emerald-700">₺0,00</dd>
-              </div>
-            </dl>
           </div>
 
-          <div className="panel space-y-3 p-6">
-            <div className="flex items-center gap-2 text-sm font-bold text-ink-950">
-              <ShieldCheck className="h-5 w-5 text-brand-700" />
-              Otomatik Güvenlik Denetimleri
+          {/* Submit */}
+          <button
+            type="submit"
+            disabled={submitting || !receiverWalletId || numAmount <= 0 || isInsufficient || isOverSingleLimit}
+            className="btn-primary w-full py-3.5 text-sm font-semibold"
+          >
+            <Send className="h-4 w-4" />
+            {submitting
+              ? 'İşleniyor...'
+              : isMakerChecker
+                ? `Onay Masasına Gönder (${formatTRY(numAmount)})`
+                : numAmount > 0
+                  ? `Transferi Tamamla (${formatTRY(numAmount)})`
+                  : 'Transferi Başlat'}
+          </button>
+        </form>
+
+        {/* RIGHT: LIVE PRE-FLIGHT RISK CHECK (5/12) */}
+        <aside className="space-y-4 lg:col-span-5">
+          <div className="panel p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-line pb-3">
+              <div>
+                <h2 className="text-sm font-bold text-ink-950">Canlı İşlem Ön Kontrolü</h2>
+                <p className="text-xs text-slate-500">Göndermeden önce risk ve limit denetimi</p>
+              </div>
+              <Lock className="h-4 w-4 text-brand-700" />
             </div>
-            <ul className="space-y-2.5 text-sm leading-6 text-slate-600">
+
+            <div className="space-y-2.5 text-xs">
+              {/* Check 1: Balance */}
+              <div className="flex items-center justify-between rounded-xl border border-line bg-paper/50 px-3.5 py-2.5">
+                <span className="font-medium text-ink-800">Bakiye Yeterliliği</span>
+                {numAmount <= 0 ? (
+                  <span className="text-slate-400">Tutar bekleniyor</span>
+                ) : isInsufficient ? (
+                  <span className="inline-flex items-center gap-1 font-bold text-rose-600">
+                    <XCircle className="h-3.5 w-3.5" /> Yetersiz
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 font-bold text-emerald-700">
+                    <CheckCircle2 className="h-3.5 w-3.5" /> Uygun
+                  </span>
+                )}
+              </div>
+
+              {/* Check 2: Single Limit */}
+              <div className="flex items-center justify-between rounded-xl border border-line bg-paper/50 px-3.5 py-2.5">
+                <span className="font-medium text-ink-800">Tekil Limit ({formatTRY(maxSingle)})</span>
+                {numAmount <= 0 ? (
+                  <span className="text-slate-400">—</span>
+                ) : isOverSingleLimit ? (
+                  <span className="inline-flex items-center gap-1 font-bold text-rose-600">
+                    <XCircle className="h-3.5 w-3.5" /> Limit Aşımı
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 font-bold text-emerald-700">
+                    <CheckCircle2 className="h-3.5 w-3.5" /> Sınır İçinde
+                  </span>
+                )}
+              </div>
+
+              {/* Check 3: Approval Route */}
+              <div className="flex items-center justify-between rounded-xl border border-line bg-paper/50 px-3.5 py-2.5">
+                <span className="font-medium text-ink-800">Onay Rotası</span>
+                {numAmount <= 0 ? (
+                  <span className="text-slate-400">—</span>
+                ) : isMakerChecker ? (
+                  <span className="inline-flex items-center gap-1 font-bold text-amber-700">
+                    <Scale className="h-3.5 w-3.5" /> Maker–Checker Onayı
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 font-bold text-emerald-700">
+                    <CheckCircle2 className="h-3.5 w-3.5" /> Anında Aktarım
+                  </span>
+                )}
+              </div>
+
+              {/* Check 4: Whitelist */}
+              <div className="flex items-center justify-between rounded-xl border border-line bg-paper/50 px-3.5 py-2.5">
+                <span className="font-medium text-ink-800">İzinli Alıcı (Whitelist)</span>
+                {receiverWalletId ? (
+                  <span className="inline-flex items-center gap-1 font-bold text-emerald-700">
+                    <CheckCircle2 className="h-3.5 w-3.5" /> Doğrulandı
+                  </span>
+                ) : (
+                  <span className="text-slate-400">Alıcı seçin</span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* 3-Step Execution Flow */}
+          <div className="panel p-5 space-y-3">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">Güvenlik & Defter Akışı</h3>
+            <ol className="space-y-2.5 text-xs text-slate-600">
               <li className="flex items-start gap-2.5">
-                <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-emerald-600" />
-                <span>Sıralı satır kilidi ile eşzamanlı işlemlerde eksi bakiye ve kilitlenme önlenir.</span>
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-50 font-bold text-brand-700">1</span>
+                <span>Otomatik <code className="font-mono text-[11px]">X-Idempotency-Key</code> ile çifte çekim engellenir.</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-emerald-600" />
-                <span>Son 10 dakikada en fazla 5 işlem hız limiti anlık olarak denetlenir.</span>
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-50 font-bold text-brand-700">2</span>
+                <span>Cüzdanlar sıralı satır kilidiyle (<code className="font-mono text-[11px]">FOR UPDATE</code>) kilitlenerek eksi bakiye ve deadlock önlenir.</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-emerald-600" />
-                <span>Her talep benzersiz işlem anahtarıyla gönderilerek çifte çekim engellenir.</span>
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-50 font-bold text-brand-700">3</span>
+                <span>Hareket silinemez muhasebe defterine ve <code className="font-mono text-[11px]">SHA-256</code> denetim zincirine işlenir.</span>
               </li>
-            </ul>
+            </ol>
           </div>
         </aside>
       </div>
