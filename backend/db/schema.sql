@@ -34,7 +34,7 @@ CREATE TABLE dealers (
 	name VARCHAR(255) NOT NULL, 
 	region VARCHAR(128), 
 	status VARCHAR(6) NOT NULL, 
-	created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL, 
+	created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL, city VARCHAR(64), latitude FLOAT, longitude FLOAT, is_headquarters BOOLEAN NOT NULL DEFAULT 0, 
 	PRIMARY KEY (id), 
 	CONSTRAINT uq_dealers_company_dealer_code UNIQUE (company_id, dealer_code), 
 	FOREIGN KEY(company_id) REFERENCES companies (id) ON DELETE RESTRICT

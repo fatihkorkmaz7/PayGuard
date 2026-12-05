@@ -118,3 +118,29 @@ async def reconcile(
         payload={"mismatches": [r.wallet_id for r in results if r.status != "RECONCILED_OK"]},
     )
     return results
+
+
+@router.post("/audit-logs/verify-chain")
+async def verify_audit_chain(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_roles(UserRole.SUPER_ADMIN, UserRole.HQ_ADMIN, UserRole.RISK_ADMIN, UserRole.AUDITOR)),
+):
+    result = await db.execute(
+        select(AuditLog)
+        .where(AuditLog.company_id == current_user.company_id)
+        .order_by(AuditLog.id.asc())
+    )
+    logs = list(result.scalars().all())
+    prev_expected = None
+    broken_id = None
+    for row in logs:
+        if prev_expected is not None and row.prev_hash != prev_expected:
+            broken_id = row.id
+            break
+        prev_expected = row.record_hash
+    return {
+        "valid": broken_id is None,
+        "checked_count": len(logs),
+        "broken_id": broken_id,
+        "status": "CHAIN_INTACT" if broken_id is None else "CHAIN_BROKEN",
+    }

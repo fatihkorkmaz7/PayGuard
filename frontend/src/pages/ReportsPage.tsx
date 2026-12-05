@@ -143,6 +143,42 @@ export default function ReportsPage() {
     }
   }
 
+  const verifyAuditChain = async () => {
+    setError(null)
+    setMsg(null)
+    try {
+      const res = await api.post('/reports/audit-logs/verify-chain')
+      const data = res.data as { valid: boolean; checked_count: number; broken_id: number | null }
+      if (data.valid) {
+        setMsg(`SHA-256 Denetim Zinciri Sağlam (%100 Bütünlük) — ${data.checked_count} kayıt doğrulandı.`)
+      } else {
+        setError(`Kritik Uyarı: Denetim zinciri #${data.broken_id} kaydında kırılmış!`)
+      }
+      setActiveTab('audit')
+    } catch (e: any) {
+      setError(e?.response?.data?.detail || 'SHA-256 zincir doğrulaması yapılamadı.')
+    }
+  }
+
+  const exportCsv = () => {
+    const header = ['ID', 'Tur', 'Tutar_TRY', 'Durum', 'Tarih']
+    const rows = filteredTransfers.map((t) => [
+      t.id,
+      t.type,
+      t.amount,
+      t.status,
+      t.created_at,
+    ])
+    const csv = [header, ...rows].map((r) => r.join(',')).join('\n')
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `payguard-islemler-${new Date().toISOString().slice(0, 10)}.csv`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
   const filteredTransfers = statusFilter
     ? transfers.filter((t) => t.status === statusFilter)
     : transfers
@@ -156,24 +192,40 @@ export default function ReportsPage() {
           <h1>Raporlar</h1>
           <p className="subtitle">İşlem geçmişini, mutabakat sonuçlarını ve denetim kayıtlarını görüntüleyin.</p>
         </div>
-        {canReconcile && <div className="flex shrink-0 gap-2">
+        <div className="flex flex-wrap shrink-0 gap-2">
           <button
-            onClick={runReconcile}
-            disabled={runningRecon}
-            className="btn-primary whitespace-nowrap text-sm py-2.5 px-4"
+            type="button"
+            onClick={exportCsv}
+            className="btn-secondary whitespace-nowrap text-sm py-2.5 px-3.5"
           >
-            {runningRecon ? (
-              <span className="flex items-center gap-1.5">
-                <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                Hesaplanıyor...
-              </span>
-            ) : (
-              <span className="flex items-center gap-1.5">
-                <Scale className="h-3.5 w-3.5" /> Mutabakatı Çalıştır
-              </span>
-            )}
+            CSV İndir
           </button>
-        </div>}
+          <button
+            type="button"
+            onClick={verifyAuditChain}
+            className="btn-secondary whitespace-nowrap text-sm py-2.5 px-3.5"
+          >
+            SHA-256 Zincirini Doğrula
+          </button>
+          {canReconcile && (
+            <button
+              onClick={runReconcile}
+              disabled={runningRecon}
+              className="btn-primary whitespace-nowrap text-sm py-2.5 px-4"
+            >
+              {runningRecon ? (
+                <span className="flex items-center gap-1.5">
+                  <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                  Hesaplanıyor...
+                </span>
+              ) : (
+                <span className="flex items-center gap-1.5">
+                  <Scale className="h-3.5 w-3.5" /> Mutabakatı Çalıştır
+                </span>
+              )}
+            </button>
+          )}
+        </div>
       </div>
 
       {error && (

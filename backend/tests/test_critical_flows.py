@@ -77,3 +77,13 @@ async def test_reconcile_endpoint(client, seeded):
     rows = r.json()
     assert len(rows) >= 1
     assert all(row["status"] == "RECONCILED_OK" for row in rows)
+
+
+@pytest.mark.asyncio
+async def test_audit_chain_verification(client, seeded):
+    token = await login(client, "MEGA", "admin@megagross.com", "Admin123!")
+    r = await client.post("/api/v1/reports/audit-logs/verify-chain", headers={"Authorization": f"Bearer {token}"})
+    assert r.status_code == 200, r.text
+    data = r.json()
+    assert data["valid"] is True
+    assert data["status"] == "CHAIN_INTACT"

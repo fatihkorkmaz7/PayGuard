@@ -14,6 +14,7 @@ import AccountSecurityPage from './pages/AccountSecurityPage'
 import Verify2faPage from './pages/Verify2faPage'
 import ResetPasswordPage from './pages/ResetPasswordPage'
 import TopupPage from './pages/TopupPage'
+import CompanyCommandPage from './pages/CompanyCommandPage'
 import PublicSiteLayout from './components/PublicSiteLayout'
 import PlatformPage from './pages/PlatformPage'
 import ProductPage from './pages/ProductPage'
@@ -48,6 +49,7 @@ export default function App() {
         }
       >
         <Route path="dashboard" element={<DashboardPage />} />
+        <Route path="company" element={<CompanyCommandPage />} />
         <Route path="dealers" element={<DealersPage />} />
         <Route path="dealers/:id" element={<DealerDetailPage />} />
         <Route path="transfers/new" element={<TransferPage />} />

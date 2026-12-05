@@ -32,6 +32,64 @@ from .models import (
 )
 from .security import hash_password
 
+TURKEY_CITY_COORDS: dict[str, tuple[float, float]] = {
+    "İstanbul": (41.0082, 28.9784),
+    "Ankara": (39.9334, 32.8597),
+    "İzmir": (38.4237, 27.1428),
+    "Bursa": (40.1885, 29.0610),
+    "Antalya": (36.8969, 30.7133),
+    "Adana": (37.0000, 35.3213),
+    "Gaziantep": (37.0662, 37.3833),
+    "Konya": (37.8746, 32.4932),
+    "Kayseri": (38.7312, 35.4787),
+    "Eskişehir": (39.7767, 30.5206),
+    "Samsun": (41.2867, 36.3300),
+    "Trabzon": (41.0027, 39.7168),
+    "Erzurum": (39.9055, 41.2658),
+    "Diyarbakır": (37.9144, 40.2306),
+    "Van": (38.4891, 43.4089),
+    "Mersin": (36.8121, 34.6415),
+    "Denizli": (37.7765, 29.0864),
+    "Muğla": (37.2153, 28.3636),
+    "Kocaeli": (40.8533, 29.8815),
+    "Sakarya": (40.7569, 30.3781),
+    "Tekirdağ": (40.9833, 27.5167),
+    "Balıkesir": (39.6484, 27.8826),
+    "Manisa": (38.6191, 27.4289),
+    "Aydın": (37.8560, 27.8416),
+    "Hatay": (36.4018, 36.3498),
+    "Şanlıurfa": (37.1591, 38.7969),
+    "Malatya": (38.3552, 38.3095),
+    "Sivas": (39.7477, 37.0179),
+    "Ordu": (40.9839, 37.8764),
+    "Rize": (41.0201, 40.5234),
+    "Kahramanmaraş": (37.5858, 36.9371),
+    "Afyonkarahisar": (38.7507, 30.5567),
+    "Çanakkale": (40.1553, 26.4142),
+    "Edirne": (41.6818, 26.5623),
+    "Isparta": (37.7648, 30.5566),
+    "Elazığ": (38.6810, 39.2264),
+    "Mardin": (37.3212, 40.7245),
+    "Zonguldak": (41.4564, 31.7987),
+    "Bolu": (40.7350, 31.6061),
+    "Kütahya": (39.4167, 29.9833),
+}
+
+FALLBACK_SPREAD_CITIES = list(TURKEY_CITY_COORDS.keys())
+
+
+def resolve_dealer_geo(region: str | None, index: int) -> tuple[str, float, float, bool]:
+    raw_city = (region or "").split("/")[0].strip()
+    city = raw_city if raw_city in TURKEY_CITY_COORDS else FALLBACK_SPREAD_CITIES[(index - 1) % len(FALLBACK_SPREAD_CITIES)]
+    base_lat, base_lng = TURKEY_CITY_COORDS[city]
+    # Small deterministic jitter so multiple branches in the same metro don't overlap on the map
+    angle = ((index * 137) % 360) * 0.0174533
+    radius = 0.0 if index == 1 else (0.04 + (index % 4) * 0.025)
+    lat = round(base_lat + radius * (0.6 if index % 2 == 0 else -0.6) * (0.5 + (angle % 1.0) * 0.5), 4)
+    lng = round(base_lng + radius * (0.8 if index % 3 == 0 else -0.8) * (0.5 + ((angle * 1.3) % 1.0) * 0.5), 4)
+    return city, lat, lng, (index == 1)
+
+
 REALISTIC_DEALERS = [
     ("Kadıköy Merkez Mağaza", "İstanbul / Kadıköy", Decimal("1485000.00"), Decimal("75000.00")),
     ("Beşiktaş Çarşı Şubesi", "İstanbul / Beşiktaş", Decimal("912400.00"), Decimal("120000.00")),
@@ -104,6 +162,7 @@ async def seed() -> None:
             for i in range(1, 51):
                 code = f"BAYI-{i:03d}"
                 real_name, real_region, _, _ = REALISTIC_DEALERS[i - 1]
+                city, lat, lng, is_hq = resolve_dealer_geo(real_region, i)
                 if code in dealers_by_code:
                     dealer = dealers_by_code[code]
                     is_generic = dealer.name.startswith("Bayi ") or (dealer.region or "").startswith("Bölge ")
@@ -111,6 +170,10 @@ async def seed() -> None:
                         dealer.name = real_name
                         dealer.region = real_region
                         updated_demo_labels += 1
+                    dealer.city = city
+                    dealer.latitude = lat
+                    dealer.longitude = lng
+                    dealer.is_headquarters = is_hq
                     if i in FROZEN_DEALER_INDICES:
                         dealer.status = DealerStatus.FROZEN
                     continue
@@ -119,6 +182,10 @@ async def seed() -> None:
                     dealer_code=code,
                     name=real_name,
                     region=real_region,
+                    city=city,
+                    latitude=lat,
+                    longitude=lng,
+                    is_headquarters=is_hq,
                     status=DealerStatus.FROZEN if i in FROZEN_DEALER_INDICES else DealerStatus.ACTIVE,
                 )
                 db.add(dealer)
@@ -327,6 +394,7 @@ async def seed() -> None:
         # Create 50 realistic dealers
         for i in range(1, 51):
             name, region, _, _ = REALISTIC_DEALERS[i - 1]
+            city, lat, lng, is_hq = resolve_dealer_geo(region, i)
             status = DealerStatus.FROZEN if i in FROZEN_DEALER_INDICES else DealerStatus.ACTIVE
 
             dealer = Dealer(
@@ -334,6 +402,10 @@ async def seed() -> None:
                 dealer_code=f"BAYI-{i:03d}",
                 name=name,
                 region=region,
+                city=city,
+                latitude=lat,
+                longitude=lng,
+                is_headquarters=is_hq,
                 status=status,
             )
             db.add(dealer)

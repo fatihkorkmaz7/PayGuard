@@ -63,6 +63,10 @@ class DealerOut(BaseModel):
     dealer_code: str
     name: str
     region: str | None
+    city: str | None = None
+    latitude: float | None = None
+    longitude: float | None = None
+    is_headquarters: bool = False
     status: DealerStatus
     created_at: datetime
 

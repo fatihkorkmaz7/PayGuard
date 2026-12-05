@@ -48,6 +48,20 @@ const roleBadgeColors: Record<string, string> = {
   DEALER_OPERATOR: 'bg-slate-100 text-slate-600',
 }
 
+function getPageContext(pathname: string): { section: string; title: string } {
+  if (pathname.startsWith('/dashboard')) return { section: 'Genel Bakış', title: 'Yönetici Özeti' }
+  if (pathname.startsWith('/company')) return { section: 'Kurumsal Ağ', title: 'Şirket Komuta Merkezi' }
+  if (/^\/dealers\/\d+/.test(pathname)) return { section: 'Kurumsal Ağ', title: 'Bayi Detay ve Cüzdan' }
+  if (pathname.startsWith('/dealers')) return { section: 'Kurumsal Ağ', title: 'Bayiler ve Ağ Yönetimi' }
+  if (pathname.startsWith('/transfers/new')) return { section: 'Fon Hareketi', title: 'B2B Bakiye Transferi' }
+  if (pathname.startsWith('/transfers/approvals')) return { section: 'Fon Hareketi', title: 'Maker–Checker Onay Masası' }
+  if (pathname.startsWith('/payments/top-up')) return { section: 'Fon Hareketi', title: 'Bakiye Yükleme ve Dağıtım' }
+  if (pathname.startsWith('/risk-rules')) return { section: 'Güvenlik', title: 'Risk ve Fraud Kuralları' }
+  if (pathname.startsWith('/reports')) return { section: 'Denetim', title: 'Raporlar, Mutabakat ve İz' }
+  if (pathname.startsWith('/account/security')) return { section: 'Hesap', title: 'Güvenlik ve 2FA Ayarları' }
+  return { section: 'PayGuard', title: 'B2B Finans Paneli' }
+}
+
 type NavGroup = {
   label: string
   items: { to: string; label: string; icon: typeof LayoutDashboard; roles: string[]; badge?: number }[]
@@ -58,6 +72,7 @@ const navGroups: NavGroup[] = [
     label: 'Ana Menü',
     items: [
       { to: '/dashboard', label: 'Özet', icon: LayoutDashboard, roles: ['SUPER_ADMIN', 'HQ_ADMIN', 'RISK_ADMIN', 'AUDITOR', 'DEALER_MANAGER', 'DEALER_OPERATOR'] },
+      { to: '/company', label: 'Şirket Merkezi', icon: Landmark, roles: ['SUPER_ADMIN', 'HQ_ADMIN', 'RISK_ADMIN', 'AUDITOR'] },
       { to: '/dealers', label: 'Bayiler', icon: Building2, roles: ['SUPER_ADMIN', 'HQ_ADMIN', 'RISK_ADMIN', 'AUDITOR', 'DEALER_MANAGER', 'DEALER_OPERATOR'] },
     ],
   },
@@ -117,6 +132,7 @@ export default function Layout() {
   const [searchLoading, setSearchLoading] = useState(false)
   const [searchError, setSearchError] = useState('')
   const [inboxOpen, setInboxOpen] = useState(false)
+  const [inboxFilter, setInboxFilter] = useState<'all' | 'approval' | 'activity'>('all')
   const [inboxItems, setInboxItems] = useState<InboxItem[]>([])
   const [inboxError, setInboxError] = useState('')
   const [readInboxIds, setReadInboxIds] = useState<string[]>(() => {
@@ -227,6 +243,17 @@ export default function Layout() {
   }, [])
 
   useEffect(() => {
+    if (!searchOpen && !inboxOpen) return
+    const onPointerDown = (event: MouseEvent) => {
+      const target = event.target as HTMLElement
+      if (searchOpen && !target.closest('[data-search-menu]')) setSearchOpen(false)
+      if (inboxOpen && !target.closest('[data-inbox-menu]')) setInboxOpen(false)
+    }
+    document.addEventListener('mousedown', onPointerDown)
+    return () => document.removeEventListener('mousedown', onPointerDown)
+  }, [searchOpen, inboxOpen])
+
+  useEffect(() => {
     const term = searchTerm.trim().toLocaleLowerCase('tr-TR')
     if (!term) { setSearchResults([]); setSearchLoading(false); return }
     let cancelled = false
@@ -239,13 +266,42 @@ export default function Layout() {
           api.get('/transfers?page=1&size=100'),
         ])
         if (cancelled) return
-        const dealers = (Array.isArray(dealersRes.data) ? dealersRes.data : []) as Array<{ id: number; dealer_code: string; name: string; region?: string | null }>
+        const dealers = (Array.isArray(dealersRes.data) ? dealersRes.data : []) as Array<{ id: number; dealer_code: string; name: string; city?: string | null; region?: string | null; status?: string }>
         const transfers = (Array.isArray(transfersRes.data) ? transfersRes.data : []) as Array<{ id: number; amount: string; status: string; type: string; sender_wallet_id?: number | null; receiver_wallet_id?: number | null }>
+        const typeLabel: Record<string, string> = {
+          B2B_TRANSFER: 'B2B Transfer',
+          TOPUP: 'Bakiye Yükleme',
+          BATCH_TOPUP: 'Toplu Dağıtım',
+          REVERSAL: 'Ters Kayıt',
+        }
+        const statusLabel: Record<string, string> = {
+          SUCCESS: 'Başarılı',
+          PENDING_APPROVAL: 'Onay Bekliyor',
+          RISK_REJECTED: 'Risk Reddi',
+          REJECTED: 'Reddedildi',
+          FAILED: 'Başarısız',
+        }
         const matches: QuickResult[] = [
-          ...dealers.filter((d) => `${d.dealer_code} ${d.name} ${d.region || ''}`.toLocaleLowerCase('tr-TR').includes(term)).slice(0, 6)
-            .map((d) => ({ id: `dealer-${d.id}`, title: d.name, detail: `${d.dealer_code} · ${d.region || 'Bölge belirtilmemiş'}`, to: '/dealers', icon: Building2 })),
-          ...transfers.filter((t) => `${t.id} ${t.amount} ${t.status} ${t.type} ${t.sender_wallet_id || ''} ${t.receiver_wallet_id || ''}`.toLocaleLowerCase('tr-TR').includes(term)).slice(0, 6)
-            .map((t) => ({ id: `transfer-${t.id}`, title: `İşlem #${t.id} · ${Number(t.amount).toLocaleString('tr-TR')} ₺`, detail: `${t.type} · ${t.status}`, to: t.status === 'PENDING_APPROVAL' ? '/transfers/approvals' : '/reports', icon: ArrowLeftRight })),
+          ...dealers
+            .filter((d) => `${d.dealer_code} ${d.name} ${d.city || ''} ${d.region || ''}`.toLocaleLowerCase('tr-TR').includes(term))
+            .slice(0, 6)
+            .map((d) => ({
+              id: `dealer-${d.id}`,
+              title: d.name,
+              detail: `${d.dealer_code} · ${d.city || d.region || 'Türkiye'}${d.status === 'FROZEN' ? ' · Dondurulmuş' : ''}`,
+              to: `/dealers/${d.id}`,
+              icon: Building2,
+            })),
+          ...transfers
+            .filter((t) => `${t.id} ${t.amount} ${t.status} ${t.type} ${typeLabel[t.type] || ''} ${statusLabel[t.status] || ''}`.toLocaleLowerCase('tr-TR').includes(term))
+            .slice(0, 6)
+            .map((t) => ({
+              id: `transfer-${t.id}`,
+              title: `İşlem #${t.id} · ${Number(t.amount).toLocaleString('tr-TR')} ₺`,
+              detail: `${typeLabel[t.type] || t.type} · ${statusLabel[t.status] || t.status}`,
+              to: t.status === 'PENDING_APPROVAL' ? '/transfers/approvals' : '/reports',
+              icon: ArrowLeftRight,
+            })),
         ].slice(0, 8)
         setSearchResults(matches)
       } catch {
@@ -253,7 +309,7 @@ export default function Layout() {
       } finally {
         if (!cancelled) setSearchLoading(false)
       }
-    }, 220)
+    }, 200)
     return () => { cancelled = true; window.clearTimeout(timer) }
   }, [searchTerm])
 
@@ -263,11 +319,17 @@ export default function Layout() {
       const res = await api.get('/transfers?page=1&size=100')
       const transfers = (Array.isArray(res.data) ? res.data : []) as Array<{ id: number; amount: string; status: string; type: string; created_at: string }>
       const isReviewer = ['SUPER_ADMIN', 'HQ_ADMIN', 'RISK_ADMIN', 'AUDITOR'].includes(user?.role || '')
-      const visible = transfers.filter((t) => t.status === 'PENDING_APPROVAL' && isReviewer || ['RISK_REJECTED', 'REJECTED'].includes(t.status))
+      const typeLabel: Record<string, string> = {
+        B2B_TRANSFER: 'B2B Transfer',
+        TOPUP: 'Bakiye Yükleme',
+        BATCH_TOPUP: 'Toplu Dağıtım',
+        REVERSAL: 'Ters Kayıt',
+      }
+      const visible = transfers.filter((t) => (t.status === 'PENDING_APPROVAL' && isReviewer) || ['RISK_REJECTED', 'REJECTED'].includes(t.status))
       setInboxItems(visible.slice(0, 20).map((t) => ({
         id: `${t.status}-${t.id}`,
-        title: t.status === 'PENDING_APPROVAL' ? `Onay bekleyen transfer #${t.id}` : `İşlem sonucu: ${t.status === 'RISK_REJECTED' ? 'risk nedeniyle durduruldu' : 'reddedildi'}`,
-        detail: `${t.type} · ${Number(t.amount).toLocaleString('tr-TR')} ₺`,
+        title: t.status === 'PENDING_APPROVAL' ? `Onay Bekleyen Transfer #${t.id}` : t.status === 'RISK_REJECTED' ? `Risk Motoru Engeli #${t.id}` : `Reddedilen İşlem #${t.id}`,
+        detail: `${typeLabel[t.type] || t.type} · ${Number(t.amount).toLocaleString('tr-TR')} ₺`,
         createdAt: t.created_at,
         to: t.status === 'PENDING_APPROVAL' ? '/transfers/approvals' : '/reports',
         kind: t.status === 'PENDING_APPROVAL' ? 'approval' : 'activity',
@@ -476,10 +538,44 @@ export default function Layout() {
                 </button>
 
                 <span className="font-display text-xl text-slate-950 font-bold sm:hidden">PayGuard</span>
+
+                {/* Active Page Context (Section · Title) */}
+                {(() => {
+                  const ctx = getPageContext(location.pathname)
+                  return (
+                    <div className="hidden sm:flex items-center gap-2.5 min-w-0">
+                      <span className="inline-flex items-center rounded-md bg-copper-500/10 px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-copper-600 whitespace-nowrap">
+                        {ctx.section}
+                      </span>
+                      <span className="text-slate-300 select-none">/</span>
+                      <span className="font-display text-lg font-semibold tracking-tight text-ink-950 truncate">
+                        {ctx.title}
+                      </span>
+                    </div>
+                  )
+                })()}
               </div>
 
               {/* Right Action Icons */}
               <div className="flex items-center gap-2">
+                {/* Quick Search Trigger Pill */}
+                <div className="relative" data-search-menu>
+                  <button
+                    type="button"
+                    aria-label="Arama yap"
+                    title="Hızlı Arama (Ctrl+K)"
+                    onClick={() => { setSearchOpen((open) => !open); setInboxOpen(false) }}
+                    aria-expanded={searchOpen}
+                    className="flex h-9 items-center gap-2 rounded-xl border border-line bg-paper/70 px-3 text-xs font-medium text-slate-500 transition hover:border-line-dark hover:bg-paper hover:text-ink-900"
+                  >
+                    <Search className="h-3.5 w-3.5 text-brand-700" />
+                    <span className="hidden md:inline">Bayi, şehir veya işlem ara…</span>
+                    <kbd className="hidden sm:inline-flex items-center rounded border border-line bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-400">
+                      Ctrl K
+                    </kbd>
+                  </button>
+                </div>
+
                 <button
                   type="button"
                   onClick={() => setAppearance((current) => ({ ...current, snow: !current.snow }))}
@@ -490,16 +586,16 @@ export default function Layout() {
                 >
                   <SnowflakeIcon className="h-[18px] w-[18px]" />
                 </button>
-                <button className="btn-icon" aria-label="Arama yap" title="Arama (Ctrl+K)" onClick={() => { setSearchOpen((open) => !open); setInboxOpen(false) }} aria-expanded={searchOpen}>
-                  <Search className="h-[18px] w-[18px]" />
-                </button>
-                <button className="btn-icon relative" aria-label={`Bildirimler${unreadCount ? `, ${unreadCount} okunmamış` : ''}`} title="Bildirimler" onClick={() => { setInboxOpen((open) => !open); setSearchOpen(false) }} aria-expanded={inboxOpen}>
-                  <Bell className="h-[18px] w-[18px]" />
-                  {unreadCount > 0 && <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white">{unreadCount > 9 ? '9+' : unreadCount}</span>}
-                </button>
+                <div className="relative" data-inbox-menu>
+                  <button className="btn-icon relative" aria-label={`Bildirimler${unreadCount ? `, ${unreadCount} okunmamış` : ''}`} title="Bildirimler" onClick={() => { setInboxOpen((open) => !open); setSearchOpen(false) }} aria-expanded={inboxOpen}>
+                    <Bell className="h-[18px] w-[18px]" />
+                    {unreadCount > 0 && <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white">{unreadCount > 9 ? '9+' : unreadCount}</span>}
+                  </button>
+                </div>
                 {searchOpen && (
                   <div
-                    className="absolute right-4 top-[calc(100%+0.6rem)] z-[60] w-[min(28rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_24px_64px_-20px_rgba(15,23,42,0.3)] sm:right-28"
+                    data-search-menu
+                    className="absolute right-4 top-[calc(100%+0.6rem)] z-[60] w-[min(30rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-line bg-white shadow-[0_24px_64px_-20px_rgba(15,23,42,0.3)] sm:right-28"
                     role="dialog"
                     aria-label="Sistemde ara"
                   >
@@ -602,7 +698,105 @@ export default function Layout() {
                     </div>
                   </div>
                 )}
-                {inboxOpen && <div className="absolute right-16 top-[calc(100%+0.55rem)] z-[60] w-[min(23rem,calc(100vw-1rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_20px_60px_-20px_rgba(15,23,42,0.28)]" role="dialog" aria-label="Bildirimler"><div className="flex items-center justify-between border-b border-slate-100 px-4 py-3"><div><p className="text-sm font-bold text-slate-900">Bildirimler</p><p className="text-xs text-slate-500">İşlem akışınızdaki güncel durumlar</p></div><div className="flex gap-2"><button type="button" onClick={() => void loadInbox()} className="text-xs font-semibold text-brand-700 hover:text-brand-900">Yenile</button>{unreadCount > 0 && <button type="button" onClick={() => markInboxRead(inboxItems.map((item) => item.id))} className="text-xs font-semibold text-slate-500 hover:text-slate-800">Tümünü okundu</button>}</div></div><div className="max-h-[min(24rem,65vh)] overflow-y-auto p-2">{inboxError ? <div className="p-4 text-center"><p className="text-sm text-rose-700">{inboxError}</p><button type="button" onClick={() => void loadInbox()} className="mt-2 text-xs font-semibold text-brand-700">Tekrar dene</button></div> : inboxItems.length === 0 ? <p className="px-4 py-9 text-center text-sm text-slate-500">Yeni bildiriminiz yok.</p> : inboxItems.map((item) => <button key={item.id} type="button" onClick={() => { markInboxRead([item.id]); navigate(item.to); setInboxOpen(false) }} className={`flex w-full items-start gap-3 rounded-xl px-3 py-3 text-left hover:bg-slate-50 ${readInboxIds.includes(item.id) ? 'opacity-70' : ''}`}><span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${item.kind === 'approval' ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-600'}`}>{item.kind === 'approval' ? <ShieldCheck className="h-4 w-4"/> : <Bell className="h-4 w-4"/>}</span><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-slate-800">{item.title}</span><span className="mt-0.5 block text-xs text-slate-500">{item.detail}</span><span className="mt-1 block text-[11px] text-slate-400">{new Date(item.createdAt).toLocaleString('tr-TR')}</span></span>{!readInboxIds.includes(item.id) && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-brand-600" aria-label="Okunmadı"/>}</button>)}</div></div>}
+                {inboxOpen && (() => {
+                  const visibleInbox = inboxFilter === 'all' ? inboxItems : inboxItems.filter((i) => i.kind === inboxFilter)
+                  return (
+                    <div
+                      data-inbox-menu
+                      className="absolute right-4 top-[calc(100%+0.6rem)] z-[60] w-[min(25rem,calc(100vw-1rem))] overflow-hidden rounded-2xl border border-line bg-white shadow-[0_24px_64px_-20px_rgba(15,23,42,0.28)] sm:right-16"
+                      role="dialog"
+                      aria-label="Bildirimler"
+                    >
+                      <div className="border-b border-line bg-paper/60 px-4 py-3">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="text-sm font-bold text-ink-950">Bildirim Merkezi</p>
+                            <p className="text-[11px] text-slate-500">Onay bekleyen işlemler ve risk uyarıları</p>
+                          </div>
+                          <div className="flex items-center gap-2.5">
+                            <button type="button" onClick={() => void loadInbox()} className="text-xs font-semibold text-brand-700 hover:text-brand-600">
+                              Yenile
+                            </button>
+                            {unreadCount > 0 && (
+                              <button type="button" onClick={() => markInboxRead(inboxItems.map((item) => item.id))} className="text-xs font-semibold text-slate-500 hover:text-ink-900">
+                                Tümünü oku
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                        <div className="mt-2.5 flex items-center gap-1.5">
+                          {(
+                            [
+                              { id: 'all', label: `Tümü (${inboxItems.length})` },
+                              { id: 'approval', label: 'Onaylar' },
+                              { id: 'activity', label: 'Risk / Red' },
+                            ] as const
+                          ).map((tab) => (
+                            <button
+                              key={tab.id}
+                              type="button"
+                              onClick={() => setInboxFilter(tab.id)}
+                              className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+                                inboxFilter === tab.id
+                                  ? 'bg-ink-950 text-white'
+                                  : 'bg-white text-slate-600 border border-line hover:bg-paper-alt'
+                              }`}
+                            >
+                              {tab.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="max-h-[min(24rem,65vh)] overflow-y-auto p-2 space-y-1">
+                        {inboxError ? (
+                          <div className="p-4 text-center">
+                            <p className="text-sm text-rose-700">{inboxError}</p>
+                            <button type="button" onClick={() => void loadInbox()} className="mt-2 text-xs font-semibold text-brand-700">
+                              Tekrar dene
+                            </button>
+                          </div>
+                        ) : visibleInbox.length === 0 ? (
+                          <p className="px-4 py-9 text-center text-sm text-slate-500">Bu kategoride bildirim yok.</p>
+                        ) : (
+                          visibleInbox.map((item) => {
+                            const isRead = readInboxIds.includes(item.id)
+                            return (
+                              <button
+                                key={item.id}
+                                type="button"
+                                onClick={() => {
+                                  markInboxRead([item.id])
+                                  navigate(item.to)
+                                  setInboxOpen(false)
+                                }}
+                                className={`flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-paper/80 ${isRead ? 'opacity-65' : 'bg-paper/35'}`}
+                              >
+                                <span
+                                  className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
+                                    item.kind === 'approval'
+                                      ? 'bg-amber-50 text-amber-700 ring-1 ring-amber-200/70'
+                                      : 'bg-rose-50 text-rose-600 ring-1 ring-rose-200/70'
+                                  }`}
+                                >
+                                  {item.kind === 'approval' ? <ShieldCheck className="h-4 w-4" /> : <ShieldAlert className="h-4 w-4" />}
+                                </span>
+                                <span className="min-w-0 flex-1">
+                                  <span className="block truncate text-xs font-bold text-ink-950">{item.title}</span>
+                                  <span className="mt-0.5 block text-xs font-medium tabular-nums text-slate-600">{item.detail}</span>
+                                  <span className="mt-1 block text-[10px] text-slate-400">
+                                    {new Date(item.createdAt).toLocaleString('tr-TR')}
+                                  </span>
+                                </span>
+                                {!isRead && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-copper-500" aria-label="Okunmadı" />}
+                              </button>
+                            )
+                          })
+                        )}
+                      </div>
+                    </div>
+                  )
+                })()}
                 <div className="relative ml-1 border-l border-slate-200 pl-2 sm:ml-2 sm:pl-3" data-account-menu>
                   <button
                     type="button"
