@@ -466,15 +466,15 @@ export default function TransferPage() {
             <ol className="space-y-2.5 text-xs text-slate-600">
               <li className="flex items-start gap-2.5">
                 <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-50 font-bold text-brand-700">1</span>
-                <span>Otomatik <code className="font-mono text-[11px]">X-Idempotency-Key</code> ile çifte çekim engellenir.</span>
+                <span>Otomatik mükerrer işlem koruması ile çifte çekim engellenir.</span>
               </li>
               <li className="flex items-start gap-2.5">
                 <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-50 font-bold text-brand-700">2</span>
-                <span>Cüzdanlar sıralı satır kilidiyle (<code className="font-mono text-[11px]">FOR UPDATE</code>) kilitlenerek eksi bakiye ve deadlock önlenir.</span>
+                <span>Cüzdanlar eşzamanlı işlem kilidiyle korunarak eksi bakiye ve çakışma önlenir.</span>
               </li>
               <li className="flex items-start gap-2.5">
                 <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-50 font-bold text-brand-700">3</span>
-                <span>Hareket silinemez muhasebe defterine ve <code className="font-mono text-[11px]">SHA-256</code> denetim zincirine işlenir.</span>
+                <span>Hareket silinemez muhasebe defterine ve SHA-256 denetim zincirine işlenir.</span>
               </li>
             </ol>
           </div>

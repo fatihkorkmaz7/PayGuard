@@ -48,17 +48,17 @@ const MODULES = [
     features: [
       'Merkez tarafından yönetilen zorunlu İzinli Alıcı (Whitelist) havuzu',
       'Tutar yazıldığı anda canlı bakiye, limit ve onay rotası ön kontrolü',
-      'Sıralı satır kilidi (FOR UPDATE) ile %0 çifte çekim ve eksi bakiye',
-      'X-Idempotency-Key koruması ile mükerrer istek engelleme',
+      'Eşzamanlı bakiye kilidi ile %0 çifte çekim ve eksi bakiye',
+      'Mükerrer işlem koruması ile aynı talebin tekrar işlenmesini engelleme',
     ],
     spec: {
       badge: 'Atomik Motor',
       title: 'Transfer Güvencesi',
       items: [
         { label: 'Alıcı Kısıtı', val: 'Zorunlu Whitelist' },
-        { label: 'Eşzamanlılık', val: 'FOR UPDATE Kilidi' },
-        { label: 'Mükerrer Koruma', val: 'X-Idempotency-Key' },
-        { label: 'Eksi Bakiye', val: '%0 (DB + Servis)' },
+        { label: 'Eşzamanlılık', val: 'Sıralı Bakiye Kilidi' },
+        { label: 'Mükerrer Koruma', val: 'Tekil İşlem Anahtarı' },
+        { label: 'Eksi Bakiye', val: '%0 Garanti' },
       ],
     },
   },

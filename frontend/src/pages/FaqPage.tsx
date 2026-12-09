@@ -38,7 +38,7 @@ const sections = [
       },
       {
         q: 'Bakiye yükleme ve toplu dağıtım nasıl yapılır?',
-        a: 'Bayiler 3D Secure Sanal POS ile kendi cüzdanlarına tekil yükleme yapabilir; Süper/Merkez Yöneticiler ise Toplu Dağıtım (Batch Top-Up) sekmesinden seçili aktif bayilere tek seferde Idempotency-Key korumalı atomik bütçe dağıtabilir.',
+        a: 'Bayiler 3D Secure Sanal POS ile kendi cüzdanlarına tekil yükleme yapabilir; Süper/Merkez Yöneticiler ise Toplu Dağıtım (Batch Top-Up) sekmesinden seçili aktif bayilere tek seferde mükerrer işlem korumalı atomik bütçe dağıtabilir.',
       },
     ],
   },
@@ -53,7 +53,7 @@ const sections = [
       },
       {
         q: 'Hatalı bir işlem yapılırsa geçmiş kayıt silinebilir mi?',
-        a: 'Asla. Muhasebe defteri (ledger_entries) ve denetim izi (audit_logs) yalnızca eklenebilir (Append-Only) tasarlanmıştır. Hatalı işlemler silinmez; yetkili yönetici tarafından Ters Kayıt (Reversal) oluşturularak dengelenir.',
+        a: 'Asla. Muhasebe defteri ve denetim izi yalnızca eklenebilir (Append-Only) tasarlanmıştır. Hatalı işlemler silinmez; yetkili yönetici tarafından Ters Kayıt (Reversal) oluşturularak dengelenir.',
       },
       {
         q: 'Mutabakat ve SHA-256 doğrulama neyi kanıtlar?',

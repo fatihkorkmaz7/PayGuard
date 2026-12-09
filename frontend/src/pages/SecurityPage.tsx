@@ -1,4 +1,4 @@
-﻿import {
+import {
   CheckCircle2,
   Database,
   Fingerprint,
@@ -21,13 +21,13 @@ const PILLARS = [
     icon: Database,
     label: '02 · ATOMİK BAKİYE',
     title: 'Atomik Bakiye Koruması ve %0 Eksi Bakiye',
-    text: 'Eşzamanlı tüm transferlerde cüzdan bakiyeleri kontrollü işlem kilidiyle (FOR UPDATE) sırayla işlenir; çifte harcama, kilitlenme ve eksi bakiye kesin olarak engellenir.',
+    text: 'Eşzamanlı tüm transferlerde cüzdan bakiyeleri kontrollü işlem kilidiyle sırayla işlenir; çifte harcama, kilitlenme ve eksi bakiye kesin olarak engellenir.',
   },
   {
     icon: Scale,
     label: '03 · GÖREVLER AYRILIĞI',
     title: 'Görevler Ayrılığı (Maker–Checker)',
-    text: '50.000 ₺ üzeri transferler otomatik bloke edilerek Onay Masasına düşer. Servis katmanındaki initiated_by != approved_by kuralıyla başlatan kişi kendi işlemini onaylayamaz.',
+    text: '50.000 ₺ üzeri transferler otomatik bloke edilerek Onay Masasına düşer. Görevler ayrılığı kuralıyla işlemi başlatan kişi kendi talebini onaylayamaz.',
   },
   {
     icon: ShieldAlert,

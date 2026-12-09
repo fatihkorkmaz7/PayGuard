@@ -1,4 +1,4 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   AlertTriangle,
@@ -128,7 +128,7 @@ export default function LandingPage() {
         : {
             badge: 'ANINDA ATOMİK AKTARIM',
             title: 'İzinli alıcıya (Whitelist) anlık transfer',
-            desc: 'Tutar eşik altında ve kurallara uygun; FOR UPDATE satır kilidi ile saniyeler içinde tamamlanır.',
+            desc: 'Tutar eşik altında ve kurallara uygun; güvenli işlem kilidiyle saniyeler içinde tamamlanır.',
             tone: 'border-[#172430]/25 bg-[#DCEBFE] text-[#0C1118]',
             icon: CheckCircle2,
           }
@@ -231,7 +231,7 @@ export default function LandingPage() {
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#172430]/10 bg-[#F4F8FF]/80 px-6 py-3.5 text-xs">
                 <span className="inline-flex items-center gap-2 text-slate-600">
                   <Gauge className="h-4 w-4 text-[#1E40AF]" />
-                  Tüm transferler FOR UPDATE satır kilidi ve X-Idempotency-Key ile korunur.
+                  Tüm transferler çifte çekim ve mükerrer işlem korumasıyla güvence altındadır.
                 </span>
                 <Link
                   to="/surec"

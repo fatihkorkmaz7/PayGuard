@@ -42,3 +42,6 @@ logs/
 server.log
 ui_preview.log
 npm_output.log
+
+# Documentation & presentation drafts
+Docs/
