@@ -107,7 +107,7 @@ export default function LoginPage() {
               Şirket Kodu
             </label>
             <input
-              className="field font-bold uppercase tracking-wide"
+              className="field !border-[#172430]/15 !bg-[#F8FBFF] font-bold uppercase tracking-wide focus:!border-[#2563EB] focus:!ring-[#3B82F6]/20"
               autoComplete="organization"
               value={companyCode}
               onChange={(e) => setCompanyCode(e.target.value.toUpperCase())}
@@ -122,7 +122,7 @@ export default function LoginPage() {
             </label>
             <input
               type="email"
-              className="field"
+              className="field !border-[#172430]/15 !bg-[#F8FBFF] focus:!border-[#2563EB] focus:!ring-[#3B82F6]/20"
               autoComplete="username"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -137,14 +137,14 @@ export default function LoginPage() {
             <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
               Parola
             </label>
-            <Link to="/reset-password" className="text-xs font-semibold text-brand-700 hover:text-brand-600 hover:underline">
+            <Link to="/reset-password" className="text-xs font-semibold text-[#1E40AF] hover:text-[#2563EB] hover:underline">
               Şifremi unuttum
             </Link>
           </div>
           <div className="relative">
             <input
               type={showPassword ? 'text' : 'password'}
-              className="field pr-11"
+              className="field !border-[#172430]/15 !bg-[#F8FBFF] pr-11 focus:!border-[#2563EB] focus:!ring-[#3B82F6]/20"
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -154,7 +154,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => setShowPassword((visible) => !visible)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 transition hover:bg-[#DCEBFE]/70 hover:text-[#1E40AF]"
               aria-label={showPassword ? 'Parolayı gizle' : 'Parolayı göster'}
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -165,7 +165,7 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={loading}
-          className="btn-primary w-full py-3 text-sm font-semibold"
+          className="inline-flex w-full items-center justify-center rounded-xl border border-[#60A5FA]/70 bg-gradient-to-r from-[#3B82F6] to-[#0EA5E9] py-3 text-sm font-semibold text-white shadow-[0_8px_20px_-6px_rgba(59,130,246,0.4)] transition hover:-translate-y-0.5 hover:from-[#2563EB] hover:to-[#0284C7] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading ? (
             <span className="flex items-center justify-center gap-2">
@@ -181,13 +181,13 @@ export default function LoginPage() {
       </form>
 
       {/* Demo Ekibi Hızlı Seçim */}
-      <div className="mt-5 border-t border-slate-200/80 pt-4">
+      <div className="mt-5 border-t border-[#172430]/12 pt-4">
         <div className="mb-2.5 flex items-center justify-between">
-          <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-700">
-            <Users className="h-3.5 w-3.5 text-brand-700" />
+          <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#172430]">
+            <Users className="h-3.5 w-3.5 text-[#1E40AF]" />
             Demo ekibiyle oturum aç
           </span>
-          <span className="rounded-full bg-copper-50 px-2.5 py-0.5 text-xs font-semibold text-copper-700">
+          <span className="rounded-full border border-[#1E40AF]/15 bg-[#DCEBFE] px-2.5 py-0.5 text-xs font-semibold text-[#1E40AF]">
             6 hesap
           </span>
         </div>
@@ -202,15 +202,15 @@ export default function LoginPage() {
                 onClick={() => applyTeamMember(member)}
                 className={`group relative rounded-xl border px-3 py-2.5 text-left transition-all ${
                   isSelected
-                    ? 'border-brand-600 bg-brand-50/60 shadow-sm ring-1 ring-brand-500/40'
-                    : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/70'
+                    ? 'border-[#2563EB]/55 bg-[#DCEBFE]/80 shadow-sm ring-1 ring-[#3B82F6]/30'
+                    : 'border-[#172430]/12 bg-[#EDF4FF]/65 hover:border-[#1E40AF]/30 hover:bg-[#E7F0FD]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="block truncate text-sm font-bold text-ink-950">{member.name}</span>
-                  {isSelected && <Check className="h-4 w-4 shrink-0 text-brand-700" />}
+                  <span className="block truncate text-sm font-bold text-[#0C1118]">{member.name}</span>
+                  {isSelected && <Check className="h-4 w-4 shrink-0 text-[#1E40AF]" />}
                 </div>
-                <span className="mt-0.5 block truncate text-xs font-semibold text-brand-700">
+                <span className="mt-0.5 block truncate text-xs font-semibold text-[#1E40AF]">
                   {member.roleTitle}
                 </span>
                 <span className="mt-0.5 block truncate text-xs text-slate-500">
@@ -223,9 +223,9 @@ export default function LoginPage() {
       </div>
 
       {/* Alt Bilgi */}
-      <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3.5 text-xs font-medium text-slate-500">
+      <div className="mt-4 flex items-center justify-between border-t border-[#172430]/10 pt-3.5 text-xs font-medium text-slate-500">
         <span>Doğrudan kurumsal oturum girişi aktif</span>
-        <Link to="/reset-password" className="font-semibold text-brand-700 hover:text-brand-600 hover:underline">
+        <Link to="/reset-password" className="font-semibold text-[#1E40AF] hover:text-[#2563EB] hover:underline">
           Parola yenile →
         </Link>
       </div>

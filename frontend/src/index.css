@@ -12,7 +12,7 @@
 
   body {
     @apply text-ink-800 font-sans text-[15px] leading-relaxed;
-    background: #faf8f5;
+    background: #edf4ff;
     min-height: 100vh;
   }
 

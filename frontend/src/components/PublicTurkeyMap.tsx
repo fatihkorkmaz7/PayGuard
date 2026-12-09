@@ -100,9 +100,9 @@ export default function PublicTurkeyMap({ height = 500 }: Props) {
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
+    <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
       {/* Üst Etkileşimli Kontrol Çubuğu */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-paper/70 px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 bg-slate-50/90 px-4 py-3">
         <div className="flex flex-wrap items-center gap-1.5">
           {(
             [

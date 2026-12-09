@@ -18,6 +18,7 @@ import CompanyCommandPage from './pages/CompanyCommandPage'
 import PublicSiteLayout from './components/PublicSiteLayout'
 import PlatformPage from './pages/PlatformPage'
 import ProductPage from './pages/ProductPage'
+import ProcessPage from './pages/ProcessPage'
 import SecurityPage from './pages/SecurityPage'
 import FaqPage from './pages/FaqPage'
 
@@ -35,6 +36,7 @@ export default function App() {
         <Route index element={<LandingPage />} />
         <Route path="platform" element={<PlatformPage />} />
         <Route path="urun" element={<ProductPage />} />
+        <Route path="surec" element={<ProcessPage />} />
         <Route path="guvenlik" element={<SecurityPage />} />
         <Route path="sss" element={<FaqPage />} />
       </Route>
