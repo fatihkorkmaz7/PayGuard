@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import {
   AlertCircle,
@@ -25,6 +26,7 @@ import {
 import api from '../api/client'
 import { useAuth } from '../auth/AuthContext'
 import TablePagination from '../components/TablePagination'
+import { useLanguage } from '../i18n/LanguageContext'
 
 type Transfer = {
   id: number
@@ -60,6 +62,8 @@ const statusLabels: Record<string, string> = { SUCCESS: 'Başarılı', PENDING_A
 const typeLabels: Record<string, string> = { B2B_TRANSFER: 'Bayi transferi', TOPUP: 'Bakiye yükleme', BATCH_TOPUP: 'Toplu yükleme', REVERSAL: 'İade' }
 
 export default function ReportsPage() {
+  const { lang } = useLanguage()
+  const isEn = lang === 'en'
   const { user } = useAuth()
   const canReconcile = !!user && ['SUPER_ADMIN', 'HQ_ADMIN', 'AUDITOR'].includes(user.role)
   const canReverse = !!user && ['SUPER_ADMIN', 'HQ_ADMIN'].includes(user.role)
@@ -299,63 +303,148 @@ export default function ReportsPage() {
         </div>
       )}
 
-      {/* ══════════ DIGITAL RECEIPT MODAL ══════════ */}
-      {receipt && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-950/70 backdrop-blur-sm p-4">
-          <div className="panel max-w-lg w-full p-6 shadow-elevated animate-scale-in">
-            <div className="flex items-center justify-between border-b border-line pb-3 mb-4">
-              <div className="flex items-center gap-2">
-                <FileCheck className="h-5 w-5 text-brand-700" />
-                <span className="font-bold text-ink-950 text-sm">Resmi Dijital Transfer Dekontu</span>
-              </div>
-              <button onClick={() => setReceipt(null)} className="text-slate-400 hover:text-slate-600 text-xs">
-                Kapat
-              </button>
-            </div>
-
-            <div className="space-y-3 text-xs">
-              <div className="flex justify-between border-b border-line/50 pb-2">
-                <span className="text-slate-500">Dekont No:</span>
-                <span className="font-mono font-bold text-ink-950">{receipt.receipt_id || '#RCT-2026-001'}</span>
-              </div>
-              <div className="flex justify-between border-b border-line/50 pb-2">
-                <span className="text-slate-500">Transfer ID:</span>
-                <span className="font-mono font-bold text-brand-700">#{receipt.transfer_id}</span>
-              </div>
-              <div className="flex justify-between border-b border-line/50 pb-2">
-                <span className="text-slate-500">Transfer Tutarı:</span>
-                <span className="font-display font-bold text-base text-ink-950">
-                  ₺{Number(receipt.amount || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2 })}
-                </span>
-              </div>
-              <div className="flex justify-between border-b border-line/50 pb-2">
-                <span className="text-slate-500">Durum:</span>
-                <span className="badge-success">{receipt.status || 'BAŞARILI'}</span>
-              </div>
-              <div className="flex justify-between border-b border-line/50 pb-2">
-                <span className="text-slate-500">Tarih (UTC):</span>
-                <span>{new Date(receipt.created_at || Date.now()).toLocaleString('tr-TR')}</span>
+      {/* ══════════ DIGITAL RECEIPT MODAL (Portal over full viewport) ══════════ */}
+      {receipt &&
+        createPortal(
+          <div
+            onClick={() => setReceipt(null)}
+            className="fixed inset-0 z-[9999] flex items-center justify-center bg-ink-950/75 p-4 backdrop-blur-sm"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="panel max-h-[88vh] w-full max-w-lg overflow-y-auto bg-white p-6 shadow-2xl animate-scale-in"
+            >
+              <div className="mb-4 flex items-center justify-between border-b border-line pb-3">
+                <div className="flex items-center gap-2">
+                  <FileCheck className="h-5 w-5 text-brand-700" />
+                  <span className="text-sm font-bold text-ink-950">Resmi Dijital Transfer Dekontu</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setReceipt(null)}
+                  className="rounded-lg px-2 py-1 text-xs font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+                >
+                  Kapat
+                </button>
               </div>
 
-              <div>
-                <span className="block text-slate-500 mb-1">Kriptografik İmzalı Bütünlük Özeti:</span>
-                <pre className="text-xs bg-slate-100 p-3 rounded-lg overflow-x-auto font-mono text-slate-700">
-                  {JSON.stringify(receipt, null, 2)}
-                </pre>
+              <div className="space-y-3 text-xs">
+                <div className="flex justify-between border-b border-line/50 pb-2">
+                  <span className="text-slate-500">Dekont No:</span>
+                  <span className="font-mono font-bold text-ink-950">{receipt.receipt_id || '#RCT-2026-001'}</span>
+                </div>
+                <div className="flex justify-between border-b border-line/50 pb-2">
+                  <span className="text-slate-500">Transfer ID:</span>
+                  <span className="font-mono font-bold text-brand-700">#{receipt.transfer_id}</span>
+                </div>
+                <div className="flex justify-between border-b border-line/50 pb-2">
+                  <span className="text-slate-500">Transfer Tutarı:</span>
+                  <span className="font-display text-base font-bold text-ink-950">
+                    ₺{Number(receipt.amount || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2 })}
+                  </span>
+                </div>
+                <div className="flex justify-between border-b border-line/50 pb-2">
+                  <span className="text-slate-500">Durum:</span>
+                  <span className="badge-success">{receipt.status || 'BAŞARILI'}</span>
+                </div>
+                <div className="flex justify-between border-b border-line/50 pb-2">
+                  <span className="text-slate-500">Tarih (UTC):</span>
+                  <span>{new Date(receipt.created_at || Date.now()).toLocaleString('tr-TR')}</span>
+                </div>
+
+                <div>
+                  <span className="mb-1 block text-slate-500">Kriptografik İmzalı Bütünlük Özeti:</span>
+                  <pre className="overflow-x-auto rounded-lg bg-slate-100 p-3 font-mono text-xs text-slate-700">
+                    {JSON.stringify(receipt, null, 2)}
+                  </pre>
+                </div>
+              </div>
+
+              <div className="mt-5 flex justify-end gap-2">
+                <button type="button" onClick={() => setReceipt(null)} className="btn-secondary py-2 text-xs">
+                  Kapat
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const esc = (s: string) =>
+                      s
+                        .replace(/ğ/g, 'g').replace(/Ğ/g, 'G')
+                        .replace(/ü/g, 'u').replace(/Ü/g, 'U')
+                        .replace(/ş/g, 's').replace(/Ş/g, 'S')
+                        .replace(/ı/g, 'i').replace(/İ/g, 'I')
+                        .replace(/ö/g, 'o').replace(/Ö/g, 'O')
+                        .replace(/ç/g, 'c').replace(/Ç/g, 'C')
+                        .replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)')
+                    const lines = isEn
+                      ? [
+                          'PAYGUARD - OFFICIAL DIGITAL TRANSFER RECEIPT',
+                          '====================================================',
+                          `Receipt No     : ${receipt.receipt_id || 'PG-001'}`,
+                          `Transfer ID    : #${receipt.transfer_id}`,
+                          `Type           : ${receipt.type || '-'}`,
+                          `Amount (TRY)   : ${Number(receipt.amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })} TRY`,
+                          `Status         : ${receipt.status || 'SUCCESS'}`,
+                          `Date           : ${new Date(receipt.created_at || Date.now()).toLocaleString('en-US')}`,
+                          `Idempotency Key: ${receipt.idempotency_key || '-'}`,
+                          '====================================================',
+                          'Verified via PayGuard SHA-256 cryptographic audit chain.',
+                        ]
+                      : [
+                          'PAYGUARD - RESMI DIJITAL TRANSFER DEKONTU',
+                          '====================================================',
+                          `Dekont No      : ${receipt.receipt_id || 'PG-001'}`,
+                          `Transfer ID    : #${receipt.transfer_id}`,
+                          `Islem Turu     : ${receipt.type || '-'}`,
+                          `Tutar (TRY)    : ${Number(receipt.amount || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2 })} TRY`,
+                          `Durum          : ${receipt.status || 'SUCCESS'}`,
+                          `Tarih          : ${new Date(receipt.created_at || Date.now()).toLocaleString('tr-TR')}`,
+                          `Idempotency Key: ${receipt.idempotency_key || '-'}`,
+                          '====================================================',
+                          'Bu dekont PayGuard SHA-256 denetim zinciri ile dogrulanmistir.',
+                        ]
+                    const stream = [
+                      'BT',
+                      '/F1 12 Tf',
+                      '50 760 Td',
+                      '18 TL',
+                      ...lines.map((l, i) => `${i === 0 ? '' : 'T* '}(${esc(l)}) Tj`),
+                      'ET',
+                    ].join('\n')
+                    const objs = [
+                      '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj',
+                      '2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj',
+                      '3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj',
+                      `4 0 obj << /Length ${stream.length} >> stream\n${stream}\nendstream endobj`,
+                      '5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Courier >> endobj',
+                    ]
+                    let pdf = '%PDF-1.4\n'
+                    const offsets: number[] = []
+                    for (const o of objs) {
+                      offsets.push(pdf.length)
+                      pdf += o + '\n'
+                    }
+                    const xrefPos = pdf.length
+                    pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`
+                    for (const off of offsets) pdf += `${String(off).padStart(10, '0')} 00000 n \n`
+                    pdf += `trailer << /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`
+                    const blob = new Blob([pdf], { type: 'application/pdf' })
+                    const url = URL.createObjectURL(blob)
+                    const a = document.createElement('a')
+                    a.href = url
+                    a.download = `${isEn ? 'PayGuard_Receipt' : 'PayGuard_Dekont'}_${receipt.receipt_id || receipt.transfer_id}.pdf`
+                    a.click()
+                    URL.revokeObjectURL(url)
+                  }}
+                  className="btn-primary py-2 text-xs"
+                >
+                  <Download className="h-3.5 w-3.5" /> PDF İndir
+                </button>
               </div>
             </div>
-
-            <div className="mt-5 flex justify-end gap-2">
-              <button onClick={() => setReceipt(null)} className="btn-secondary text-xs py-2">
-                Kapat
-              </button>
-              <button onClick={() => window.print()} className="btn-primary text-xs py-2">
-                <Printer className="h-3.5 w-3.5" /> Yazdır / PDF İndir
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
 
       {/* ══════════ UNIFIED TAB & ACTION BAR ══════════ */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white px-4 py-3 shadow-card">

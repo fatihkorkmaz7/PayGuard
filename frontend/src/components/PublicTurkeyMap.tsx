@@ -3,11 +3,12 @@ import { MapContainer, Marker, TileLayer, Tooltip, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import { Building2, Compass, MapPin, RotateCcw, Search, X } from 'lucide-react'
 import { PUBLIC_MAP_DEALERS, type PublicMapDealer } from '../data/publicMapDealers'
+import { useLanguage } from '../i18n/LanguageContext'
 
 const TURKEY_CENTER: [number, number] = [39.0, 35.3]
 const TURKEY_BOUNDS: [[number, number], [number, number]] = [
-  [35.5, 25.5],
-  [42.5, 45.0],
+  [35.8, 26.0],
+  [42.1, 44.8],
 ]
 
 function createPublicPinIcon(dealer: PublicMapDealer, isSelected: boolean) {
@@ -42,7 +43,7 @@ function MapFlyController({ target, resetTick }: { target: PublicMapDealer | nul
   const map = useMap()
 
   useEffect(() => {
-    map.fitBounds(TURKEY_BOUNDS, { padding: [14, 14] })
+    map.fitBounds(TURKEY_BOUNDS, { padding: [6, 6] })
   }, [map])
 
   useEffect(() => {
@@ -70,6 +71,8 @@ type Props = {
 }
 
 export default function PublicTurkeyMap({ height = 500 }: Props) {
+  const { lang } = useLanguage()
+  const isEn = lang === 'en'
   const [filter, setFilter] = useState<FilterMode>('ALL')
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState<PublicMapDealer | null>(null)
@@ -110,10 +113,10 @@ export default function PublicTurkeyMap({ height = 500 }: Props) {
         <div className="flex flex-wrap items-center gap-1.5">
           {(
             [
-              { id: 'ALL', label: `Tümü (${counts.all})` },
-              { id: 'HQ', label: `Genel Merkez (${counts.hq})` },
-              { id: 'ACTIVE', label: `Aktif (${counts.active})` },
-              { id: 'FROZEN', label: `Dondurulmuş (${counts.frozen})` },
+              { id: 'ALL', label: `${isEn ? 'All' : 'Tümü'} (${counts.all})` },
+              { id: 'HQ', label: `${isEn ? 'Headquarters' : 'Genel Merkez'} (${counts.hq})` },
+              { id: 'ACTIVE', label: `${isEn ? 'Active' : 'Aktif'} (${counts.active})` },
+              { id: 'FROZEN', label: `${isEn ? 'Frozen' : 'Dondurulmuş'} (${counts.frozen})` },
             ] as const
           ).map((tab) => (
             <button
@@ -137,7 +140,7 @@ export default function PublicTurkeyMap({ height = 500 }: Props) {
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Şehir veya şube ara..."
+              placeholder={isEn ? 'Search city or branch...' : 'Şehir veya şube ara...'}
               className="h-8 w-48 rounded-lg border border-line bg-white pl-8 pr-7 text-xs text-ink-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none sm:w-56"
             />
             {query && (
@@ -155,11 +158,11 @@ export default function PublicTurkeyMap({ height = 500 }: Props) {
           <button
             type="button"
             onClick={handleResetView}
-            title="Tüm Türkiye görünümüne dön"
+            title={isEn ? 'Reset to full Turkey view' : 'Tüm Türkiye görünümüne dön'}
             className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-white px-2.5 text-xs font-semibold text-slate-600 transition hover:bg-paper-alt hover:text-ink-950"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Sıfırla</span>
+            <span className="hidden sm:inline">{isEn ? 'Reset' : 'Sıfırla'}</span>
           </button>
         </div>
       </div>
@@ -229,10 +232,10 @@ export default function PublicTurkeyMap({ height = 500 }: Props) {
                     }`}
                   >
                     {selected.is_headquarters
-                      ? 'Genel Merkez'
+                      ? isEn ? 'Headquarters' : 'Genel Merkez'
                       : selected.status === 'FROZEN'
-                        ? 'Dondurulmuş'
-                        : 'Aktif Şube'}
+                        ? isEn ? 'Frozen' : 'Dondurulmuş'
+                        : isEn ? 'Active Branch' : 'Aktif Şube'}
                   </span>
                 </div>
                 <p className="mt-1 truncate text-sm font-bold text-ink-950">{selected.name}</p>
@@ -255,7 +258,11 @@ export default function PublicTurkeyMap({ height = 500 }: Props) {
           ) : (
             <div className="pointer-events-auto flex items-center gap-2.5 rounded-xl border border-white/70 bg-white/90 px-3.5 py-2.5 text-xs font-medium text-slate-700 shadow-lg backdrop-blur-md">
               <Compass className="h-4 w-4 shrink-0 text-brand-700" />
-              <span>Şube adını görmek için haritadaki herhangi bir noktaya tıklayın.</span>
+              <span>
+                {isEn
+                  ? 'Click any pin on the map to view branch details.'
+                  : 'Şube adını görmek için haritadaki herhangi bir noktaya tıklayın.'}
+              </span>
             </div>
           )}
         </div>
@@ -263,13 +270,13 @@ export default function PublicTurkeyMap({ height = 500 }: Props) {
         {/* Sağ Alt: Renk Göstergesi (Legend) */}
         <div className="pointer-events-none absolute bottom-4 right-4 z-[400] hidden items-center gap-3 rounded-xl border border-white/70 bg-white/90 px-3.5 py-2 text-[11px] font-semibold text-slate-700 shadow-lg backdrop-blur-md md:flex">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-copper-500" /> Genel Merkez
+            <span className="h-2.5 w-2.5 rounded-full bg-copper-500" /> {isEn ? 'Headquarters' : 'Genel Merkez'}
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-brand-700" /> Aktif Şube
+            <span className="h-2.5 w-2.5 rounded-full bg-brand-700" /> {isEn ? 'Active Branch' : 'Aktif Şube'}
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-rose-600" /> Dondurulmuş
+            <span className="h-2.5 w-2.5 rounded-full bg-rose-600" /> {isEn ? 'Frozen' : 'Dondurulmuş'}
           </span>
         </div>
       </div>

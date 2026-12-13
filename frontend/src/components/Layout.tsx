@@ -124,7 +124,7 @@ const SNOWFLAKES = Array.from({ length: 34 }, (_, i) => {
 
 export default function Layout() {
   const { user, logout } = useAuth()
-  const { t } = useLanguage()
+  const { lang, t } = useLanguage()
   const navigate = useNavigate()
   const location = useLocation()
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -539,7 +539,7 @@ export default function Layout() {
                         PayGuard
                       </span>
                       <p className="text-xs uppercase tracking-[0.08em] text-slate-500 font-semibold whitespace-nowrap">
-                        B2B Finans Paneli
+                        {t('page.title.default')}
                       </p>
                     </div>
                   </div>
@@ -692,7 +692,9 @@ export default function Layout() {
                     className="flex h-9 items-center gap-2 rounded-xl border border-line bg-paper/70 px-3 text-xs font-medium text-slate-500 transition hover:border-line-dark hover:bg-paper hover:text-ink-900"
                   >
                     <Search className="h-3.5 w-3.5 text-brand-700" />
-                    <span className="hidden md:inline">Bayi, şehir veya işlem ara…</span>
+                    <span className="hidden md:inline">
+                      {lang === 'en' ? 'Search dealer, city, or tx…' : 'Bayi, şehir veya işlem ara…'}
+                    </span>
                     <kbd className="hidden sm:inline-flex items-center rounded border border-line bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-400">
                       Ctrl K
                     </kbd>

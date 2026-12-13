@@ -8,12 +8,14 @@
   html {
     @apply scroll-smooth antialiased;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    overflow-x: clip;
   }
 
   body {
     @apply text-ink-800 font-sans text-[15px] leading-relaxed;
     background: #edf4ff;
     min-height: 100vh;
+    overflow-x: clip;
   }
 
   .pg-workspace {

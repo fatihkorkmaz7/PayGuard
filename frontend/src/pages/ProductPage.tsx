@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { CheckCircle2 } from 'lucide-react'
 import PublicTurkeyMap from '../components/PublicTurkeyMap'
 import { PageHero, SectionHeading } from '../components/PublicUi'
+import { useLanguage } from '../i18n/LanguageContext'
 
-const SCREENS = [
+const SCREENS_TR = [
   {
     id: 'map',
     label: 'Türkiye Bayi Haritası',
@@ -41,7 +42,45 @@ const SCREENS = [
   },
 ] as const
 
-const FLOW_STEPS = [
+const SCREENS_EN = [
+  {
+    id: 'map',
+    label: 'Turkey Dealer Map',
+    route: 'payguard.app / company',
+    desc: 'Monitor 50 connected branches across 25+ cities on a live map; inspect balances and branch status in one click.',
+    image: '/showcase/map.png',
+  },
+  {
+    id: 'transfer',
+    label: 'B2B Transfer Cockpit',
+    route: 'payguard.app / transfers / new',
+    desc: 'Initiate transfers exclusively to Whitelist recipients; preview live limit checks and approval routing before sending.',
+    image: '/showcase/transfer.png',
+  },
+  {
+    id: 'approvals',
+    label: 'Approval Desk',
+    route: 'payguard.app / transfers / approvals',
+    desc: 'Approve reserved transfers above ₺50,000 as an authorized Checker or reject with a reason to release funds instantly.',
+    image: '/showcase/approvals.png',
+  },
+  {
+    id: 'transactions',
+    label: 'Recent Transactions',
+    route: 'payguard.app / dashboard',
+    desc: 'Track every financial movement with sender/receiver branch routing, status filters, and clean pagination.',
+    image: '/showcase/transactions.png',
+  },
+  {
+    id: 'reports',
+    label: 'Reports & Reversals',
+    route: 'payguard.app / reports',
+    desc: 'Generate digital receipts, balance erroneous entries via Reversal without deleting records, and export CSV reports.',
+    image: '/showcase/reports.png',
+  },
+] as const
+
+const FLOW_STEPS_TR = [
   {
     n: '01',
     title: 'Cüzdanı Seçin',
@@ -64,27 +103,62 @@ const FLOW_STEPS = [
   },
 ] as const
 
+const FLOW_STEPS_EN = [
+  {
+    n: '01',
+    title: 'Select Wallets',
+    text: 'Choose sender and whitelisted recipient branch wallets; check available and reserved balances in real time.',
+  },
+  {
+    n: '02',
+    title: 'Pass Live Pre-Check',
+    text: 'As you type the amount, balance sufficiency, single-tx limit, and Maker–Checker routing are verified live.',
+  },
+  {
+    n: '03',
+    title: 'Dual Approval or Instant Settlement',
+    text: 'Below-threshold transfers settle immediately; above-threshold amounts are reserved for the Approval Desk.',
+  },
+  {
+    n: '04',
+    title: 'Ledger & SHA-256 Seal',
+    text: 'Every movement is written to an append-only ledger and verified at end-of-day reconciliation with 0% drift.',
+  },
+] as const
+
 export default function ProductPage() {
+  const { lang } = useLanguage()
+  const isEn = lang === 'en'
+  const screens = isEn ? SCREENS_EN : SCREENS_TR
+  const flowSteps = isEn ? FLOW_STEPS_EN : FLOW_STEPS_TR
   const [selected, setSelected] = useState(0)
-  const current = SCREENS[selected]
+  const current = screens[selected]
 
   return (
     <>
       <PageHero
-        eyebrow="ÜRÜN GÖRÜNÜMÜ"
-        title="Her bakiye hareketi için net ve şeffaf arayüzler."
-        desc="Aşağıdaki sekmelerden PayGuard'ın gerçek ürün ekranları arasında geçiş yaparak harita, transfer, onay masası ve raporlama akışlarını yakından inceleyebilirsiniz."
+        eyebrow={isEn ? 'PRODUCT SHOWCASE' : 'ÜRÜN GÖRÜNÜMÜ'}
+        title={
+          isEn
+            ? 'Clear, transparent interfaces for every balance movement.'
+            : 'Her bakiye hareketi için net ve şeffaf arayüzler.'
+        }
+        desc={
+          isEn
+            ? 'Switch between live PayGuard screens below to explore the network map, controlled transfers, approval desk, and reconciliation reports.'
+            : "Aşağıdaki sekmelerden PayGuard'ın gerçek ürün ekranları arasında geçiş yaparak harita, transfer, onay masası ve raporlama akışlarını yakından inceleyebilirsiniz."
+        }
         stats={[
-          { value: '5 Ekran', label: 'Uçtan uca canlı ürün vitrini' },
-          { value: 'Canlı Harita', label: '25+ şehirde şube görünürlüğü' },
-          { value: 'Anlık Kontrol', label: 'Gönderim öncesi risk denetimi' },
+          { value: isEn ? '5 Screens' : '5 Ekran', label: isEn ? 'End-to-end live product showcase' : 'Uçtan uca canlı ürün vitrini' },
+          { value: isEn ? 'Live Map' : 'Canlı Harita', label: isEn ? 'Branch visibility across 25+ cities' : '25+ şehirde şube görünürlüğü' },
+          { value: isEn ? 'Instant Check' : 'Anlık Kontrol', label: isEn ? 'Pre-transfer risk verification' : 'Gönderim öncesi risk denetimi' },
         ]}
       />
 
       <section className="border-b border-[#172430]/10 bg-[linear-gradient(180deg,#EDF4FF_0%,#E7F0FD_100%)] py-14 lg:py-16">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-10">
           <div className="flex flex-wrap justify-center gap-2">
-            {SCREENS.map((s, idx) => (
+            {screens.map((s, idx) => (
               <button
                 key={s.id}
                 type="button"
@@ -129,7 +203,7 @@ export default function ProductPage() {
               <p className="text-sm text-slate-600">{current.desc}</p>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[#172430]/15 bg-[#DCEBFE] px-3 py-1 text-xs font-semibold text-[#1E40AF]">
                 <CheckCircle2 className="h-3.5 w-3.5" />
-                Canlı Sistem Görünümü
+                {isEn ? 'Live System View' : 'Canlı Sistem Görünümü'}
               </span>
             </div>
           </div>
@@ -142,13 +216,21 @@ export default function ProductPage() {
       >
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-10">
           <SectionHeading
-            eyebrow="İŞLEM YAŞAM DÖNGÜSÜ"
-            title="Bir B2B transferin dört adımlı güvenli yolculuğu."
-            desc="Her ödeme talebi; cüzdan seçiminden kriptografik defter mührüne kadar aynı deterministik kontrol zincirinden geçer."
+            eyebrow={isEn ? 'TRANSACTION LIFECYCLE' : 'İŞLEM YAŞAM DÖNGÜSÜ'}
+            title={
+              isEn
+                ? 'The four-step secure journey of a B2B transfer.'
+                : 'Bir B2B transferin dört adımlı güvenli yolculuğu.'
+            }
+            desc={
+              isEn
+                ? 'Every payment request passes through the same deterministic control chain, from wallet selection to the cryptographic ledger seal.'
+                : 'Her ödeme talebi; cüzdan seçiminden kriptografik defter mührüne kadar aynı deterministik kontrol zincirinden geçer.'
+            }
           />
 
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {FLOW_STEPS.map((step) => (
+            {flowSteps.map((step) => (
               <article
                 key={step.n}
                 className="rounded-2xl border border-[#172430]/14 bg-[#F4F8FF]/75 p-6 shadow-sm backdrop-blur-md"

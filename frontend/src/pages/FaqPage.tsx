@@ -2,16 +2,17 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ChevronDown, Layers, ShieldCheck } from 'lucide-react'
 import { PageHero } from '../components/PublicUi'
+import { useLanguage } from '../i18n/LanguageContext'
 
-const sections = [
+const sectionsTr = [
   {
     id: 'platform',
-    title: 'Platform ve Bayi Ağı',
+    title: 'Sistem ve Bayi Ağı',
     summary: 'Çalışma alanı, harita, roller ve bildirimler',
     items: [
       {
         q: 'PayGuard ne için kullanılır?',
-        a: 'PayGuard, 50+ şubeli şirketlerin bayi cüzdan bakiyelerini, Türkiye genelindeki şube haritasını, izinli B2B transferleri, çift onay süreçlerini ve finansal denetim kayıtlarını tek merkezden yönetmesi için geliştirilmiş çok kiracılı B2B platformudur.',
+        a: 'PayGuard, 50+ şubeli şirketlerin bayi cüzdan bakiyelerini, Türkiye genelindeki şube haritasını, izinli B2B transferleri, çift onay süreçlerini ve finansal denetim kayıtlarını tek merkezden yönetmesi için geliştirilmiş kurumsal B2B finans sistemidir.',
       },
       {
         q: 'Sistemde hangi kullanıcı rolleri var ve bildirimler nasıl çalışır?',
@@ -63,7 +64,70 @@ const sections = [
   },
 ]
 
+const sectionsEn = [
+  {
+    id: 'platform',
+    title: 'System & Dealer Network',
+    summary: 'Workspace, map, roles, and notifications',
+    items: [
+      {
+        q: 'What is PayGuard used for?',
+        a: 'PayGuard is an enterprise B2B treasury system built for 50+ branch companies to manage dealer wallet balances, a live Turkey branch map, whitelisted B2B transfers, dual-control approvals, and financial audit logs from one center.',
+      },
+      {
+        q: 'Which user roles exist and how do notifications work?',
+        a: 'There are 6 roles: Super Admin, HQ Admin, Risk Admin, Chief Auditor, Dealer Manager, and Dealer Operator. Screen permissions and the Notification Center are strictly scoped to each role; branch users only see their own branch activity.',
+      },
+      {
+        q: 'What can be monitored on the Company Hub map?',
+        a: 'The live Turkey map tracks 50 connected branches across 25+ cities with real-time available balances, reserved amounts, and active/frozen status pins; clicking any pin opens that branch’s detail view.',
+      },
+    ],
+  },
+  {
+    id: 'transfer',
+    title: 'Transfers, Top-Up & Approvals',
+    summary: 'Whitelist, live pre-check, dual control, and batch top-up',
+    items: [
+      {
+        q: 'Can dealers send money to any arbitrary IBAN?',
+        a: 'No. Free-form IBAN input is disabled by design. Each branch can only initiate transfers to approved recipient wallets enabled in HQ’s Whitelist.',
+      },
+      {
+        q: 'How are transfers above ₺50,000 processed?',
+        a: 'When an amount exceeds the threshold, funds are moved into the sender’s reserved balance and routed to the Approval Desk. Under Maker–Checker rules, the initiator cannot approve their own request; another authorized Checker approves or rejects (releasing funds immediately).',
+      },
+      {
+        q: 'How do wallet top-ups and batch distributions work?',
+        a: 'Dealers can top up their own wallets via 3D Secure Virtual POS, while HQ/Super Admins can distribute atomic, idempotency-protected budgets to multiple active branches at once via Batch Top-Up.',
+      },
+    ],
+  },
+  {
+    id: 'risk',
+    title: 'Risk, Reconciliation & Audit',
+    summary: 'Live limit rules, Reversals, and SHA-256 chain',
+    items: [
+      {
+        q: 'Can Risk and Fraud rules be updated live?',
+        a: 'Yes. Risk Admins can update per-transaction limits, daily caps, dual-approval thresholds, 10-minute velocity limits, and auto-freeze thresholds with zero downtime.',
+      },
+      {
+        q: 'Can a past record be deleted if an error occurs?',
+        a: 'Never. The ledger and audit trail are strictly Append-Only. Erroneous transactions are balanced by an authorized admin creating a Reversal entry.',
+      },
+      {
+        q: 'What do reconciliation and SHA-256 verification prove?',
+        a: 'End-of-day reconciliation compares available + reserved balances across all 50 branches against the ledger to prove 0% drift. "Verify SHA-256" proves 100% cryptographic integrity of the audit hash chain in one click.',
+      },
+    ],
+  },
+]
+
 export default function FaqPage() {
+  const { lang } = useLanguage()
+  const isEn = lang === 'en'
+  const sections = isEn ? sectionsEn : sectionsTr
   const [selectedCategory, setSelectedCategory] = useState<string>('all')
   const [openQuestion, setOpenQuestion] = useState<string>(sections[0].items[0].q)
 
@@ -76,13 +140,21 @@ export default function FaqPage() {
   return (
     <>
       <PageHero
-        eyebrow="YARDIM MERKEZİ · SSS"
-        title="Merak edilen tüm detaylar, net ve güncel yanıtlarla."
-        desc="PayGuard’ın bayi ağı, kontrollü transfer akışları, çift onay mekanizması, risk kuralları ve SHA-256 denetim kayıtlarına dair güncel yanıtlar."
+        eyebrow={isEn ? 'HELP CENTER · FAQ' : 'YARDIM MERKEZİ · SSS'}
+        title={
+          isEn
+            ? 'All key details, with clear and up-to-date answers.'
+            : 'Merak edilen tüm detaylar, net ve güncel yanıtlarla.'
+        }
+        desc={
+          isEn
+            ? 'Up-to-date answers on PayGuard’s dealer network, controlled transfer flows, dual-control approvals, risk rules, and SHA-256 audit records.'
+            : 'PayGuard’ın bayi ağı, kontrollü transfer akışları, çift onay mekanizması, risk kuralları ve SHA-256 denetim kayıtlarına dair güncel yanıtlar.'
+        }
         stats={[
-          { value: `${sections.length} Kategori`, label: 'Konu bazlı hızlı erişim' },
-          { value: `${totalQuestions} Yanıt`, label: 'Güncel operasyon rehberi' },
-          { value: '%0 Sapma', label: 'Doğrulanabilir denetim izi' },
+          { value: isEn ? `${sections.length} Categories` : `${sections.length} Kategori`, label: isEn ? 'Quick topic access' : 'Konu bazlı hızlı erişim' },
+          { value: isEn ? `${totalQuestions} Answers` : `${totalQuestions} Yanıt`, label: isEn ? 'Operations guide' : 'Güncel operasyon rehberi' },
+          { value: isEn ? '0% Drift' : '%0 Sapma', label: isEn ? 'Verifiable audit trail' : 'Doğrulanabilir denetim izi' },
         ]}
       />
 
@@ -93,8 +165,12 @@ export default function FaqPage() {
           <aside className="space-y-4 lg:sticky lg:top-24">
             <div className="rounded-2xl border border-[#172430]/14 bg-[#F4F8FF]/80 p-4 shadow-sm backdrop-blur-md">
               <div className="mb-2 flex items-center justify-between px-1.5">
-                <span className="text-[11px] font-bold uppercase tracking-[.14em] text-[#1E40AF]">Kategoriler</span>
-                <span className="text-xs font-semibold text-slate-500">{totalQuestions} soru</span>
+                <span className="text-[11px] font-bold uppercase tracking-[.14em] text-[#1E40AF]">
+                  {isEn ? 'Categories' : 'Kategoriler'}
+                </span>
+                <span className="text-xs font-semibold text-slate-500">
+                  {totalQuestions} {isEn ? 'questions' : 'soru'}
+                </span>
               </div>
               <div className="space-y-2">
                 <button
@@ -110,7 +186,7 @@ export default function FaqPage() {
                   }`}
                 >
                   <Layers className="h-4 w-4 shrink-0 text-[#1E40AF]" />
-                  <span className="text-sm font-semibold">Tüm konular</span>
+                  <span className="text-sm font-semibold">{isEn ? 'All topics' : 'Tüm konular'}</span>
                   <span className="ml-auto text-xs font-medium text-slate-500">{totalQuestions}</span>
                 </button>
                 {sections.map((section) => {

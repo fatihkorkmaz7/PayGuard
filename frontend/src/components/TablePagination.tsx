@@ -1,6 +1,15 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { useLanguage } from '../i18n/LanguageContext'
 
 export const PAGE_SIZE_OPTIONS = [25, 50, 75, 100] as const
+
+const EN_LABEL_MAP: Record<string, string> = {
+  kayıt: 'records',
+  işlem: 'transactions',
+  bayi: 'dealers',
+  talep: 'requests',
+  log: 'logs',
+}
 
 type Props = {
   total: number
@@ -21,6 +30,9 @@ export default function TablePagination({
   label = 'kayıt',
   embedded = false,
 }: Props) {
+  const { lang } = useLanguage()
+  const isEn = lang === 'en'
+  const displayLabel = isEn ? (EN_LABEL_MAP[label.toLowerCase()] ?? label) : label
   const totalPages = Math.max(1, Math.ceil(total / pageSize))
   const safePage = Math.min(page, totalPages)
   const start = total === 0 ? 0 : (safePage - 1) * pageSize + 1
@@ -35,7 +47,7 @@ export default function TablePagination({
       }
     >
       <div className="flex items-center gap-2 text-slate-600">
-        <span>Sayfa başına:</span>
+        <span>{isEn ? 'Per page:' : 'Sayfa başına:'}</span>
         <select
           value={pageSize}
           onChange={(e) => {
@@ -43,7 +55,7 @@ export default function TablePagination({
             onPageChange(1)
           }}
           className="h-8 rounded-lg border border-line bg-white px-2.5 font-semibold text-ink-950 focus:border-brand-500 focus:outline-none cursor-pointer"
-          aria-label="Sayfa başına kayıt sayısı"
+          aria-label={isEn ? 'Items per page' : 'Sayfa başına kayıt sayısı'}
         >
           {PAGE_SIZE_OPTIONS.map((opt) => (
             <option key={opt} value={opt}>
@@ -52,7 +64,7 @@ export default function TablePagination({
           ))}
         </select>
         <span className="ml-1 tabular-nums text-slate-500">
-          {start}–{end} / <strong className="text-ink-950">{total}</strong> {label}
+          {start}–{end} / <strong className="text-ink-950">{total}</strong> {displayLabel}
         </span>
       </div>
 
@@ -63,7 +75,7 @@ export default function TablePagination({
           onClick={() => onPageChange(safePage - 1)}
           className="inline-flex h-8 items-center gap-1 rounded-lg border border-line bg-white px-2.5 font-semibold text-ink-800 transition hover:bg-paper-alt disabled:cursor-not-allowed disabled:opacity-45"
         >
-          <ChevronLeft className="h-3.5 w-3.5" /> Önceki
+          <ChevronLeft className="h-3.5 w-3.5" /> {isEn ? 'Previous' : 'Önceki'}
         </button>
         <span className="px-2 font-semibold tabular-nums text-ink-900">
           {safePage} / {totalPages}
@@ -74,7 +86,7 @@ export default function TablePagination({
           onClick={() => onPageChange(safePage + 1)}
           className="inline-flex h-8 items-center gap-1 rounded-lg border border-line bg-white px-2.5 font-semibold text-ink-800 transition hover:bg-paper-alt disabled:cursor-not-allowed disabled:opacity-45"
         >
-          Sonraki <ChevronRight className="h-3.5 w-3.5" />
+          {isEn ? 'Next' : 'Sonraki'} <ChevronRight className="h-3.5 w-3.5" />
         </button>
       </div>
     </div>

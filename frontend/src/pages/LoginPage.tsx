@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import {
   AlertCircle,
   ArrowLeft,
@@ -75,9 +75,9 @@ export default function LoginPage() {
   return (
     <AuthFrame title={t('login.title')} subtitle={t('login.subtitle')}>
       {/* 2-Step Progress Bar */}
-      <div className="mb-5 grid grid-cols-2 gap-2.5">
+      <div className="mb-5 grid grid-cols-2 gap-2">
         <div
-          className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+          className={`flex items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-[11px] font-semibold transition sm:justify-start sm:gap-2 sm:px-3 sm:text-xs ${
             step === 1
               ? 'border-[#2563EB]/40 bg-[#EFF6FF] text-[#1E3A8A]'
               : 'border-emerald-200 bg-emerald-50/70 text-emerald-800'
@@ -86,35 +86,43 @@ export default function LoginPage() {
           {step > 1 ? (
             <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
           ) : (
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#2563EB] text-[11px] font-bold text-white">
+            <span className="flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full bg-[#2563EB] text-[10px] font-bold text-white sm:h-5 sm:w-5 sm:text-[11px]">
               1
             </span>
           )}
-          <span className="truncate">{t('login.step1')}</span>
+          <span className="whitespace-nowrap">{t('login.step1')}</span>
         </div>
 
         <div
-          className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+          className={`flex items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-[11px] font-semibold transition sm:justify-start sm:gap-2 sm:px-3 sm:text-xs ${
             step === 2
               ? 'border-[#2563EB]/40 bg-[#EFF6FF] text-[#1E3A8A]'
               : 'border-slate-200/80 bg-slate-50/70 text-slate-400'
           }`}
         >
           <span
-            className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
+            className={`flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold sm:h-5 sm:w-5 sm:text-[11px] ${
               step === 2 ? 'bg-[#2563EB] text-white' : 'bg-slate-200 text-slate-500'
             }`}
           >
             2
           </span>
-          <span className="truncate">{t('login.step2')}</span>
+          <span className="whitespace-nowrap">{t('login.step2')}</span>
         </div>
       </div>
 
       {error && (
         <div className="alert-error mb-4" role="alert">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
-          <div className="text-xs leading-relaxed">{error}</div>
+          <div className="text-xs leading-relaxed">
+            <p className="font-semibold">{error}</p>
+            <p className="mt-1 text-rose-700/90">
+              {t(
+                'login.contactAdmin',
+                'Parolanızı unuttuysanız veya giriş sorunu yaşıyorsanız lütfen sistem yöneticiniz ile iletişime geçiniz.'
+              )}
+            </p>
+          </div>
         </div>
       )}
 
@@ -142,7 +150,6 @@ export default function LoginPage() {
                 <KeyRound className="h-3.5 w-3.5 text-slate-400" />
                 {t('login.companyPasscode')}
               </label>
-              <span className="text-[11px] font-medium text-slate-400">{t('login.companyPasscodeHint')}</span>
             </div>
             <div className="relative">
               <input
@@ -227,12 +234,6 @@ export default function LoginPage() {
                 <Lock className="h-3.5 w-3.5 text-slate-400" />
                 {t('login.password')}
               </label>
-              <Link
-                to="/reset-password"
-                className="text-xs font-semibold text-[#1E40AF] hover:text-[#2563EB] hover:underline"
-              >
-                {t('login.forgotPassword')}
-              </Link>
             </div>
             <div className="relative">
               <input
@@ -274,14 +275,17 @@ export default function LoginPage() {
       )}
 
       {/* Footer */}
-      <div className="mt-6 flex items-center justify-between border-t border-slate-200/80 pt-4 text-xs text-slate-500">
-        <span className="inline-flex items-center gap-1.5">
-          <ShieldCheck className="h-3.5 w-3.5 text-[#1E40AF]" />
+      <div className="mt-6 space-y-2 border-t border-slate-200/80 pt-4 text-[11px] text-slate-500 sm:text-xs">
+        <div className="flex items-center gap-1.5 font-medium text-slate-600">
+          <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#1E40AF]" />
           {t('login.footer2fa')}
-        </span>
-        <Link to="/reset-password" className="font-semibold text-[#1E40AF] hover:underline">
-          {t('login.resetPassword')}
-        </Link>
+        </div>
+        <p className="leading-relaxed text-slate-500">
+          {t(
+            'login.contactAdmin',
+            'Parola sıfırlama veya erişim sorunları için lütfen sistem yöneticiniz ile iletişime geçiniz.'
+          )}
+        </p>
       </div>
     </AuthFrame>
   )

@@ -32,24 +32,24 @@ export default function PublicSiteLayout() {
   }, [mobileMenu])
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#EDF4FF] text-slate-900">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-[#EDF4FF] text-slate-900">
       {/* Portal Ink-Navy & Ice-Blue Sticky Header */}
       <header className="sticky top-0 z-50 border-b border-[#172430]/12 bg-[#EDF4FF]/88 backdrop-blur-xl shadow-[0_6px_24px_-14px_rgba(12,17,24,0.18)]">
         <div className="h-[2.5px] w-full bg-gradient-to-r from-[#0C1118] via-[#1E3A5F] to-[#38BDF8]" />
-        <div className="mx-auto flex min-h-[78px] max-w-[1280px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
+        <div className="mx-auto flex min-h-[70px] max-w-[1280px] items-center justify-between gap-2 px-3.5 sm:min-h-[78px] sm:gap-4 sm:px-8 lg:px-10">
           <Link
             to="/"
-            className="flex shrink-0 items-center gap-3"
+            className="flex min-w-0 items-center gap-2.5 sm:gap-3"
             onClick={() => setMobileMenu(false)}
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#172430] to-[#0C1118] text-[#EDF4FF] ring-1 ring-[#38BDF8]/35 shadow-[0_6px_16px_-4px_rgba(12,17,24,0.42)]">
-              <Landmark className="h-5 w-5" />
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#172430] to-[#0C1118] text-[#EDF4FF] ring-1 ring-[#38BDF8]/35 shadow-[0_6px_16px_-4px_rgba(12,17,24,0.42)] sm:h-10 sm:w-10">
+              <Landmark className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
             </span>
-            <span>
-              <strong className="block font-display text-[19px] font-semibold leading-tight tracking-tight text-[#0C1118]">
+            <span className="min-w-0">
+              <strong className="block truncate font-display text-[18px] font-semibold leading-tight tracking-tight text-[#0C1118] sm:text-[19px]">
                 PayGuard
               </strong>
-              <small className="mt-0.5 block text-[9px] font-bold uppercase tracking-[0.14em] text-[#3B526B]">
+              <small className="mt-0.5 hidden text-[9px] font-bold uppercase tracking-[0.14em] text-[#3B526B] sm:block">
                 {t('pub.brandTag')}
               </small>
             </span>
@@ -154,33 +154,33 @@ export default function PublicSiteLayout() {
               <Landmark className="h-4 w-4" />
             </span>
             <strong className="font-display text-base font-semibold text-[#EDF4FF]">
-              PayGuard Platform
+              PayGuard
             </strong>
           </Link>
 
           <nav aria-label="Alt navigasyon" className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-[#A9BED6]">
             <Link to="/platform" className="transition hover:text-white">
-              Platform
+              {t('pub.platform')}
             </Link>
             <Link to="/urun" className="transition hover:text-white">
-              Ürün görünümü
+              {t('pub.product')}
             </Link>
             <Link to="/surec" className="transition hover:text-white">
-              Süreç
+              {t('pub.process')}
             </Link>
             <Link to="/guvenlik" className="transition hover:text-white">
-              Güvenlik
+              {t('pub.security')}
             </Link>
             <Link to="/sss" className="transition hover:text-white">
-              SSS
+              {t('pub.faq')}
             </Link>
             <Link to={user ? '/dashboard' : '/login'} className="font-semibold text-[#7DD3FC] transition hover:text-white">
-              {user ? 'Çalışma alanı' : 'Portala giriş'}
+              {user ? t('pub.workspace') : t('pub.portalLogin')}
             </Link>
           </nav>
 
           <span className="text-xs text-[#7890AB]">
-            © {new Date().getFullYear()} PayGuard Platform
+            © {new Date().getFullYear()} PayGuard
           </span>
         </div>
       </footer>

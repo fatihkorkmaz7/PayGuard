@@ -10,14 +10,13 @@ import {
   Fingerprint,
   Gauge,
   Landmark,
-  ShieldCheck,
   SlidersHorizontal,
   Wallet,
 } from 'lucide-react'
 import PublicTurkeyMap from '../components/PublicTurkeyMap'
 import { CheckList, Eyebrow, SectionHeading } from '../components/PublicUi'
 
-const MODULES = [
+const MODULES_TR = [
   {
     icon: Wallet,
     tag: '50+ ŞUBE VE CANLI BAKİYE',
@@ -44,13 +43,40 @@ const MODULES = [
   },
 ] as const
 
-const FEATURE_SHOWCASES = [
+const MODULES_EN = [
+  {
+    icon: Wallet,
+    tag: '50+ BRANCHES & LIVE BALANCES',
+    title: 'Dealer wallets',
+    text: 'Monitor branch balances, reserved funds, and active/frozen statuses from one central hub in an isolated corporate workspace.',
+  },
+  {
+    icon: ArrowUpDown,
+    tag: 'WHITELIST & PRE-CHECK',
+    title: 'Controlled transfers',
+    text: 'Eliminate arbitrary IBAN risk; dealers only transfer to HQ-approved Whitelist recipients with live limit verification.',
+  },
+  {
+    icon: ClipboardCheck,
+    tag: '₺50,000 THRESHOLD & DUAL CONTROL',
+    title: 'Maker–Checker approval',
+    text: 'High-value transfers are automatically reserved for a second approver; the initiator can never approve their own request.',
+  },
+  {
+    icon: Fingerprint,
+    tag: 'APPEND-ONLY & SHA-256',
+    title: 'Audit & reconciliation',
+    text: 'Ensure full transparency with an immutable ledger, Reversal workflow, and one-click 0% drift end-of-day reconciliation.',
+  },
+] as const
+
+const FEATURE_SHOWCASES_TR = [
   {
     kicker: '01 · BAYİ AĞI VE CANLI BAKİYE YÖNETİMİ',
     title: 'Her şubenin cüzdanı, ortak bir finans standardında.',
-    desc: 'Çok kiracılı (multi-tenant) mimari sayesinde her şirket yalnızca kendi bayi ağını görür. Kullanılabilir bakiye, bloke tutar ve şehir bazlı dağılım tek panelde birleşir.',
+    desc: 'Kurum bazlı veri izolasyonu sayesinde her şirket yalnızca kendi bayi ağını görür. Kullanılabilir bakiye, bloke tutar ve şehir bazlı dağılım tek panelde birleşir.',
     image: '/showcase/dealers.png',
-    imageAlt: 'PayGuard çok kiracılı bayi cüzdanları ve bakiye yönetimi ekranı',
+    imageAlt: 'PayGuard bayi cüzdanları ve bakiye yönetimi ekranı',
     badge: 'Bayi Cüzdan Ağı',
     metric: '50+ Şube · 25+ Şehir',
     points: [
@@ -89,7 +115,52 @@ const FEATURE_SHOWCASES = [
   },
 ] as const
 
-const HOME_STEPS = [
+const FEATURE_SHOWCASES_EN = [
+  {
+    kicker: '01 · DEALER NETWORK & LIVE BALANCE CONTROL',
+    title: 'Every branch wallet unified under one financial standard.',
+    desc: 'With company-level data isolation, each enterprise sees only its own dealer network. Available balances, reserved funds, and city distribution come together in one panel.',
+    image: '/showcase/dealers.png',
+    imageAlt: 'PayGuard dealer wallets and balance management screen',
+    badge: 'Dealer Wallet Network',
+    metric: '50+ Branches · 25+ Cities',
+    points: [
+      'Strict company & branch data isolation enforced via JWT company_id',
+      'One-click branch freeze, dealer onboarding, and 3D Secure top-up',
+      'Atomic budget distribution across selected branches via Batch Top-Up',
+    ],
+  },
+  {
+    kicker: '02 · LIVE RISK ENGINE & MAKER–CHECKER SHIELD',
+    title: 'Stop abnormal velocity and limit breaches before funds move.',
+    desc: 'Running synchronously before every transfer, the risk engine verifies single-tx caps, daily limits, and 10-minute transaction frequency (Velocity) in real time.',
+    image: '/showcase/approvals.png',
+    imageAlt: 'PayGuard Maker–Checker dual-control approval desk screen',
+    badge: 'Dual Approval & Risk Engine',
+    metric: '5 Tx / 10 Min',
+    points: [
+      'Automatic balance reservation and second-approver routing above ₺50,000',
+      'Auto-Freeze wallet protection after 3 consecutive risk violations',
+      'Zero-downtime live rule and threshold updates via instant dropdowns',
+    ],
+  },
+  {
+    kicker: '03 · IMMUTABLE LEDGER & 0% DRIFT RECONCILIATION',
+    title: 'Reversal balancing without deletion and cryptographic audit trails.',
+    desc: 'Past accounting entries are never deleted; errors are balanced via Reversal entries. The SHA-256 hash chain proves the integrity of every audit record.',
+    image: '/showcase/reports.png',
+    imageAlt: 'PayGuard reporting, reversal, and SHA-256 reconciliation screen',
+    badge: 'SHA-256 & Reconciliation',
+    metric: '0% Drift Guarantee',
+    points: [
+      'Append-only financial ledger with one-click digital receipt generation',
+      'Tamper-evident audit trail verified via SHA-256 hash chain',
+      'Penny-accurate end-of-day reconciliation across all branches and CSV export',
+    ],
+  },
+] as const
+
+const HOME_STEPS_TR = [
   {
     phase: 'KURULUM VE YETKİLENDİRME',
     title: 'Bayi ağınızı ve izinli alıcıları tanımlayın',
@@ -107,30 +178,59 @@ const HOME_STEPS = [
   },
 ] as const
 
+const HOME_STEPS_EN = [
+  {
+    phase: 'SETUP & AUTHORIZATION',
+    title: 'Configure your dealer network and approved recipients',
+    text: 'Set up branches, user roles, and the Whitelist recipient pool each dealer is allowed to transfer to from the central console.',
+  },
+  {
+    phase: 'DAILY TRANSFERS & APPROVALS',
+    title: 'Transfer safely with live pre-checks and dual control',
+    text: 'Balance, limit, and Velocity rules run synchronously on every transfer; above-threshold amounts are reserved for the Approval Desk.',
+  },
+  {
+    phase: 'END-OF-DAY AUDIT & RECONCILIATION',
+    title: 'Verify ledger integrity and reconciliation in one click',
+    text: 'Validate the SHA-256 audit chain, run 0% drift end-of-day reconciliation across all branches, and export financial reports.',
+  },
+] as const
+
 export default function LandingPage() {
-  const { t } = useLanguage()
+  const { lang, t } = useLanguage()
+  const isEn = lang === 'en'
+  const modules = isEn ? MODULES_EN : MODULES_TR
+  const featureShowcases = isEn ? FEATURE_SHOWCASES_EN : FEATURE_SHOWCASES_TR
+  const homeSteps = isEn ? HOME_STEPS_EN : HOME_STEPS_TR
+
   const [simAmount, setSimAmount] = useState(65000)
   const simStatus =
     simAmount > 150000
       ? {
-          badge: 'RİSK MOTORU ENGELİ',
-          title: 'Tekil işlem tavanı (150.000 ₺) aşıldı',
-          desc: 'Transfer para çıkmadan önce senkron risk motoru tarafından durdurulur ve denetim kaydına yazılır.',
+          badge: isEn ? 'RISK ENGINE BLOCK' : 'RİSK MOTORU ENGELİ',
+          title: isEn ? 'Single transaction cap (₺150,000) exceeded' : 'Tekil işlem tavanı (150.000 ₺) aşıldı',
+          desc: isEn
+            ? 'The transfer is blocked synchronously by the risk engine before funds move and logged to the audit trail.'
+            : 'Transfer para çıkmadan önce senkron risk motoru tarafından durdurulur ve denetim kaydına yazılır.',
           tone: 'border-rose-300 bg-rose-50/90 text-rose-900',
           icon: AlertTriangle,
         }
       : simAmount >= 50000
         ? {
-            badge: 'MAKER–CHECKER ÇİFT ONAY',
-            title: 'Tutar bloke edilerek Onay Masasına düşer',
-            desc: '50.000 ₺ eşiği aşıldığı için gönderici bakiyesinde bloke edilir; farklı bir yetkili (Checker) onayı beklenir.',
+            badge: isEn ? 'MAKER–CHECKER DUAL APPROVAL' : 'MAKER–CHECKER ÇİFT ONAY',
+            title: isEn ? 'Funds reserved and routed to Approval Desk' : 'Tutar bloke edilerek Onay Masasına düşer',
+            desc: isEn
+              ? 'Because the ₺50,000 threshold is exceeded, funds are reserved in the sender wallet awaiting a second Checker.'
+              : '50.000 ₺ eşiği aşıldığı için gönderici bakiyesinde bloke edilir; farklı bir yetkili (Checker) onayı beklenir.',
             tone: 'border-amber-300 bg-amber-50/90 text-amber-900',
             icon: ClipboardCheck,
           }
         : {
-            badge: 'ANINDA ATOMİK AKTARIM',
-            title: 'İzinli alıcıya (Whitelist) anlık transfer',
-            desc: 'Tutar eşik altında ve kurallara uygun; güvenli işlem kilidiyle saniyeler içinde tamamlanır.',
+            badge: isEn ? 'INSTANT ATOMIC SETTLEMENT' : 'ANINDA ATOMİK AKTARIM',
+            title: isEn ? 'Instant transfer to Whitelist recipient' : 'İzinli alıcıya (Whitelist) anlık transfer',
+            desc: isEn
+              ? 'Amount is below threshold and passes all risk rules; settled in seconds with atomic row locking.'
+              : 'Tutar eşik altında ve kurallara uygun; güvenli işlem kilidiyle saniyeler içinde tamamlanır.',
             tone: 'border-[#172430]/25 bg-[#DCEBFE] text-[#0C1118]',
             icon: CheckCircle2,
           }
@@ -148,7 +248,6 @@ export default function LandingPage() {
           className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent via-[#D8E8FD]/75 to-[#D8E8FD]"
         />
         <div className="relative mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-10">
-          {/* Ortalanmış Başlık & Aksiyonlar */}
           <div className="mx-auto max-w-3xl text-center">
             <Eyebrow>{t('land.eyebrow')}</Eyebrow>
             <h1 className="mt-5 font-display text-4xl font-medium leading-[1.06] tracking-[-0.025em] text-slate-950 sm:text-5xl lg:text-[3.75rem]">
@@ -201,24 +300,20 @@ export default function LandingPage() {
                   <strong className="block font-sans text-lg font-bold text-slate-950 tabular-nums">
                     {t('land.stat1Title')}
                   </strong>
-                  <span className="text-xs text-slate-500">
-                    {t('land.stat1Sub')}
-                  </span>
+                  <span className="text-xs text-slate-500">{t('land.stat1Sub')}</span>
                 </div>
                 <div className="px-6 py-4">
                   <strong className="block font-sans text-lg font-bold text-slate-950 tabular-nums">
                     {t('land.stat2Title')}
                   </strong>
-                  <span className="text-xs text-slate-500">
-                    {t('land.stat2Sub')}
-                  </span>
+                  <span className="text-xs text-slate-500">{t('land.stat2Sub')}</span>
                 </div>
                 <div className="px-6 py-4">
                   <strong className="block font-sans text-lg font-bold text-[#1E40AF] tabular-nums">
-                    %0 Sapma Güvencesi
+                    {isEn ? '0% Drift Guarantee' : '%0 Sapma Güvencesi'}
                   </strong>
                   <span className="text-xs text-slate-500">
-                    SHA-256 hash zinciri & gün sonu mutabakatı
+                    {isEn ? 'SHA-256 hash chain & end-of-day reconciliation' : 'SHA-256 hash zinciri & gün sonu mutabakatı'}
                   </span>
                 </div>
               </div>
@@ -226,13 +321,16 @@ export default function LandingPage() {
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#172430]/10 bg-[#F4F8FF]/80 px-6 py-3.5 text-xs">
                 <span className="inline-flex items-center gap-2 text-slate-600">
                   <Gauge className="h-4 w-4 text-[#1E40AF]" />
-                  Tüm transferler çifte çekim ve mükerrer işlem korumasıyla güvence altındadır.
+                  {isEn
+                    ? 'All transfers are protected against double-spend and duplicate requests.'
+                    : 'Tüm transferler çifte çekim ve mükerrer işlem korumasıyla güvence altındadır.'}
                 </span>
                 <Link
                   to="/surec"
                   className="inline-flex items-center gap-1.5 font-bold text-[#1E40AF] hover:text-[#1E3A5F]"
                 >
-                  5 adımlı süreci inceleyin <ArrowRight className="h-3.5 w-3.5" />
+                  {isEn ? 'Explore the 5-step process' : '5 adımlı süreci inceleyin'}{' '}
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
             </div>
@@ -244,13 +342,21 @@ export default function LandingPage() {
       <section className="border-b border-[#172430]/15 bg-[linear-gradient(180deg,#D8E8FD_0%,#E9F2FE_55%,#EDF4FF_100%)] py-20 lg:py-24">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-10">
           <SectionHeading
-            eyebrow="BİRBİRİNİ TAMAMLAYAN MODÜLLER"
-            title="Her parça aynı finansal güvenlik sürecine hizmet eder."
-            desc="Dağınık banka ekranları ve manuel Excel mutabakatları yerine, bayi ağınızın tüm para hareketlerini birbirine bağlı adımlarla yönetin."
+            eyebrow={isEn ? 'CONNECTED MODULES' : 'BİRBİRİNİ TAMAMLAYAN MODÜLLER'}
+            title={
+              isEn
+                ? 'Every piece serves the same financial security workflow.'
+                : 'Her parça aynı finansal güvenlik sürecine hizmet eder.'
+            }
+            desc={
+              isEn
+                ? 'Replace scattered bank portals and manual Excel reconciliations with a unified, step-by-step dealer treasury workflow.'
+                : 'Dağınık banka ekranları ve manuel Excel mutabakatları yerine, bayi ağınızın tüm para hareketlerini birbirine bağlı adımlarla yönetin.'
+            }
           />
 
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {MODULES.map((mod, index) => {
+            {modules.map((mod, index) => {
               const Icon = mod.icon
               return (
                 <Link
@@ -262,9 +368,7 @@ export default function LandingPage() {
                     <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#172430]/15 bg-[#DCEBFE] text-[#1E40AF] transition group-hover:bg-[#172430] group-hover:text-white">
                       <Icon className="h-5 w-5" />
                     </span>
-                    <span className="font-mono text-xs font-bold text-slate-300">
-                      0{index + 1}
-                    </span>
+                    <span className="font-mono text-xs font-bold text-slate-300">0{index + 1}</span>
                   </div>
                   <span className="mt-5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#1E40AF]">
                     {mod.tag}
@@ -274,7 +378,7 @@ export default function LandingPage() {
                   </h3>
                   <p className="mt-2 flex-1 text-sm leading-6 text-slate-600">{mod.text}</p>
                   <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-[#1E40AF]">
-                    Modülü inceleyin
+                    {isEn ? 'Explore module' : 'Modülü inceleyin'}
                     <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                   </span>
                 </Link>
@@ -299,24 +403,28 @@ export default function LandingPage() {
         />
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-10">
           <SectionHeading
-            eyebrow="OPERASYONEL NETLİK VE KONTROL"
-            title="Süreç odaklı, hataya kapalı finansal çalışma düzeni."
-            desc="PayGuard, merkez finans ekibinizin ve bayi yöneticilerinizin günlük ödeme akışını yavaşlatmadan tüm transferleri standartlaştırır."
+            eyebrow={isEn ? 'OPERATIONAL CLARITY & CONTROL' : 'OPERASYONEL NETLİK VE KONTROL'}
+            title={
+              isEn
+                ? 'Process-driven, error-proof financial operations.'
+                : 'Süreç odaklı, hataya kapalı finansal çalışma düzeni.'
+            }
+            desc={
+              isEn
+                ? 'PayGuard standardizes every transfer without slowing down your HQ finance team or branch managers.'
+                : 'PayGuard, merkez finans ekibinizin ve bayi yöneticilerinizin günlük ödeme akışını yavaşlatmadan tüm transferleri standartlaştırır.'
+            }
           />
 
           <div className="space-y-10">
-            {FEATURE_SHOWCASES.map((item, idx) => (
+            {featureShowcases.map((item, idx) => (
               <article
                 key={item.title}
                 className="grid items-center gap-8 overflow-hidden rounded-3xl border border-[#172430]/18 bg-[#E9F2FE]/85 p-6 shadow-[0_14px_38px_-14px_rgba(12,17,24,0.16)] backdrop-blur-md lg:grid-cols-[1.35fr_0.9fr] lg:gap-10 lg:p-8"
               >
                 <div className={idx % 2 === 1 ? 'lg:order-2' : ''}>
                   <div className="overflow-hidden rounded-2xl border border-[#172430]/15 bg-[#E7F0FD]/70 shadow-sm">
-                    <img
-                      src={item.image}
-                      alt={item.imageAlt}
-                      className="h-auto w-full object-cover"
-                    />
+                    <img src={item.image} alt={item.imageAlt} className="h-auto w-full object-cover" />
                     <div className="flex items-center justify-between border-t border-[#172430]/12 bg-[#EBF3FE]/90 px-5 py-3 text-xs">
                       <span className="font-semibold text-slate-600">{item.badge}</span>
                       <strong className="font-bold text-[#1E40AF]">{item.metric}</strong>
@@ -340,33 +448,38 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ══════════ 4. ULTRA-MODERN ÇALIŞMA SÜRECİ & ETKİLEŞİMLİ SİMÜLATÖR ══════════ */}
+      {/* ══════════ 4. ÇALIŞMA SÜRECİ & ETKİLEŞİMLİ SİMÜLATÖR ══════════ */}
       <section className="bg-[linear-gradient(180deg,#D8E8FD_0%,#E9F2FE_45%,#EDF4FF_100%)] py-20 lg:py-24">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-10">
           <div className="grid gap-10 lg:grid-cols-[1.15fr_0.95fr] lg:items-center lg:gap-14">
             <div>
-              <Eyebrow>GÜN BOYU DEVAM EDEN KONTROL</Eyebrow>
+              <Eyebrow>{isEn ? 'CONTINUOUS ALL-DAY CONTROL' : 'GÜN BOYU DEVAM EDEN KONTROL'}</Eyebrow>
               <h2 className="mt-4 font-display text-3xl font-medium leading-[1.14] tracking-[-0.02em] text-slate-950 sm:text-[2.35rem]">
-                Manuel mutabakat yükünden, takip edilebilir adımlara.
+                {isEn
+                  ? 'From manual reconciliation overhead to auditable steps.'
+                  : 'Manuel mutabakat yükünden, takip edilebilir adımlara.'}
               </h2>
               <p className="mt-4 text-[15.5px] leading-7 text-slate-600">
-                Bayi açılışından gün sonu mutabakatına kadar her finans yöneticisi, risk
-                uzmanı ve şube müdürü kendi yetki sınırını ve bir sonraki adımı net görür.
+                {isEn
+                  ? 'From branch onboarding to end-of-day reconciliation, every finance manager, risk officer, and branch lead sees their exact permissions and next step.'
+                  : 'Bayi açılışından gün sonu mutabakatına kadar her finans yöneticisi, risk uzmanı ve şube müdürü kendi yetki sınırını ve bir sonraki adımı net görür.'}
               </p>
 
               <div className="mt-7 overflow-hidden rounded-2xl border border-[#172430]/15 bg-[#F4F8FF]/75 shadow-[0_12px_32px_-16px_rgba(12,17,24,0.14)] backdrop-blur-md">
                 <img
                   src="/showcase/transfer.png"
-                  alt="PayGuard canlı ön kontrollü B2B transfer kokpiti"
+                  alt={isEn ? 'PayGuard live pre-check B2B transfer cockpit' : 'PayGuard canlı ön kontrollü B2B transfer kokpiti'}
                   className="h-auto w-full object-cover"
                 />
                 <div className="flex items-center justify-between border-t border-[#172430]/12 bg-[#EBF3FE]/90 px-5 py-3.5">
                   <div>
                     <strong className="block text-sm font-semibold text-slate-950">
-                      Göndermeden Önce Canlı Ön Kontrol
+                      {isEn ? 'Live Pre-Check Before Sending' : 'Göndermeden Önce Canlı Ön Kontrol'}
                     </strong>
                     <span className="text-xs text-slate-500">
-                      Bakiye, limit, Velocity ve Maker–Checker rotası transfer anında doğrulanır.
+                      {isEn
+                        ? 'Balance, limits, Velocity, and Maker–Checker routing are verified instantly.'
+                        : 'Bakiye, limit, Velocity ve Maker–Checker rotası transfer anında doğrulanır.'}
                     </span>
                   </div>
                   <CheckCircle2 className="h-5 w-5 shrink-0 text-[#1E40AF]" />
@@ -375,7 +488,7 @@ export default function LandingPage() {
             </div>
 
             <div className="space-y-4">
-              {HOME_STEPS.map((step, index) => (
+              {homeSteps.map((step, index) => (
                 <div
                   key={step.title}
                   className="flex gap-5 rounded-2xl border border-[#172430]/14 bg-[#F4F8FF]/75 p-6 backdrop-blur-md transition hover:border-[#172430]/35 hover:bg-[#F4F8FF] hover:shadow-[0_12px_30px_-14px_rgba(12,17,24,0.14)]"
@@ -398,7 +511,7 @@ export default function LandingPage() {
                   to="/surec"
                   className="inline-flex items-center gap-2 text-sm font-bold text-[#172430] transition hover:text-[#1E3A5F]"
                 >
-                  Beş adımlı çalışma sürecini inceleyin
+                  {isEn ? 'Explore the five-step workflow' : 'Beş adımlı çalışma sürecini inceleyin'}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
@@ -411,15 +524,17 @@ export default function LandingPage() {
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-[#172430]/20 bg-[#D8E8FD] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#172430]">
                   <SlidersHorizontal className="h-3.5 w-3.5" />
-                  ETKİLEŞİMLİ ÖN KONTROL SİMÜLATÖRÜ
+                  {isEn ? 'INTERACTIVE PRE-CHECK SIMULATOR' : 'ETKİLEŞİMLİ ÖN KONTROL SİMÜLATÖRÜ'}
                 </span>
                 <h3 className="mt-3 font-display text-2xl font-medium tracking-[-0.02em] text-[#0C1118] sm:text-3xl">
-                  Transfer tutarına göre risk rotasını canlı test edin.
+                  {isEn
+                    ? 'Test the live risk route by transfer amount.'
+                    : 'Transfer tutarına göre risk rotasını canlı test edin.'}
                 </h3>
                 <p className="mt-2 text-sm leading-6 text-[#334155]">
-                  Kaydırıcıyı hareket ettirin veya hazır tutarları seçin; PayGuard’ın
-                  anlık aktarım, Maker–Checker blokesi ve limit korumasını nasıl devreye
-                  aldığını anında görün.
+                  {isEn
+                    ? 'Move the slider or pick a preset amount to see how PayGuard triggers instant settlement, Maker–Checker reservation, or limit protection.'
+                    : 'Kaydırıcıyı hareket ettirin veya hazır tutarları seçin; PayGuard’ın anlık aktarım, Maker–Checker blokesi ve limit korumasını nasıl devreye aldığını anında görün.'}
                 </p>
 
                 <div className="mt-5 flex flex-wrap gap-2">
@@ -443,7 +558,7 @@ export default function LandingPage() {
               <div className="space-y-4 rounded-2xl border border-[#172430]/15 bg-[#EDF4FF]/90 p-5">
                 <div className="flex items-baseline justify-between">
                   <span className="text-xs font-semibold uppercase tracking-[0.1em] text-[#334155]">
-                    Simülasyon Tutarı
+                    {isEn ? 'Simulated Amount' : 'Simülasyon Tutarı'}
                   </span>
                   <strong className="font-sans text-2xl font-bold text-[#0C1118] tabular-nums">
                     {simAmount.toLocaleString('tr-TR')} ₺
@@ -457,7 +572,7 @@ export default function LandingPage() {
                   step={5000}
                   value={simAmount}
                   onChange={(e) => setSimAmount(Number(e.target.value))}
-                  aria-label="Transfer simülasyon tutarı"
+                  aria-label={isEn ? 'Simulated transfer amount' : 'Transfer simülasyon tutarı'}
                   className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-[#C7DFFD] accent-[#172430]"
                 />
 

@@ -26,6 +26,7 @@ import {
 import api from '../api/client'
 import KpiStatGrid from '../components/KpiStatGrid'
 import TablePagination from '../components/TablePagination'
+import { useLanguage } from '../i18n/LanguageContext'
 
 /* ─── Types ───────────────────────────────────────────── */
 type Dealer = { id: number; dealer_code?: string; name: string; status: string; wallet?: { id?: number; balance: string; reserved_balance: string; status: string } }
@@ -85,13 +86,13 @@ function useCountUp(target: number, duration = 800) {
 }
 
 /* ─── Status Badge Component Covering Every Status ────── */
-function StatusBadge({ status }: { status: string }) {
+function StatusBadge({ status, isEn }: { status: string; isEn: boolean }) {
   const map: Record<string, { bg: string; dot: string; label: string }> = {
-    SUCCESS:          { bg: 'bg-emerald-50 text-emerald-700', dot: 'bg-emerald-500', label: 'Başarılı' },
-    PENDING_APPROVAL: { bg: 'bg-amber-50 text-amber-700',    dot: 'bg-amber-500',   label: 'Onay Bekliyor' },
-    RISK_REJECTED:    { bg: 'bg-rose-50 text-rose-700',      dot: 'bg-rose-500',    label: 'Risk Engeli' },
-    REJECTED:         { bg: 'bg-slate-100 text-slate-700',   dot: 'bg-slate-400',   label: 'Reddedildi' },
-    FAILED:           { bg: 'bg-rose-50 text-rose-700',      dot: 'bg-rose-500',    label: 'Başarısız' },
+    SUCCESS:          { bg: 'bg-emerald-50 text-emerald-700', dot: 'bg-emerald-500', label: isEn ? 'Completed' : 'Başarılı' },
+    PENDING_APPROVAL: { bg: 'bg-amber-50 text-amber-700',    dot: 'bg-amber-500',   label: isEn ? 'Pending' : 'Onay Bekliyor' },
+    RISK_REJECTED:    { bg: 'bg-rose-50 text-rose-700',      dot: 'bg-rose-500',    label: isEn ? 'Risk Blocked' : 'Risk Engeli' },
+    REJECTED:         { bg: 'bg-slate-100 text-slate-700',   dot: 'bg-slate-400',   label: isEn ? 'Rejected' : 'Reddedildi' },
+    FAILED:           { bg: 'bg-rose-50 text-rose-700',      dot: 'bg-rose-500',    label: isEn ? 'Failed' : 'Başarısız' },
   }
   const info = map[status] || { bg: 'bg-slate-100 text-slate-600', dot: 'bg-slate-400', label: status }
   return (
@@ -118,6 +119,8 @@ function Sparkline({ data, color = '#2F6B58' }: { data: number[]; color?: string
 }
 
 export default function DashboardPage() {
+  const { lang } = useLanguage()
+  const isEn = lang === 'en'
   const navigate = useNavigate()
   const [dealers, setDealers] = useState<Dealer[]>(DEMO_DEALERS)
   const [transfers, setTransfers] = useState<Transfer[]>(DEMO_TRANSFERS)
@@ -145,13 +148,13 @@ export default function DashboardPage() {
     const total = dealers.reduce((acc, d) => acc + Number(d.wallet?.balance || 0), 0)
     const base = Math.max(total / 12, 850000)
     const multipliers = [0.78, 0.92, 0.85, 1.08, 1.15, 0.96, 1.24]
-    const days = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz']
+    const days = isEn ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz']
     return days.map((day, idx) => ({
       day,
       hacim: Math.round(base * multipliers[idx]),
       yukleme: Math.round(base * multipliers[idx] * 0.42),
     }))
-  }, [dealers])
+  }, [dealers, isEn])
 
   const topFiveDealers = useMemo(
     () =>
@@ -253,30 +256,30 @@ export default function DashboardPage() {
       <KpiStatGrid
         items={[
           {
-            label: 'TOPLAM AĞ BAKİYESİ',
+            label: isEn ? 'TOTAL NETWORK BALANCE' : 'TOPLAM AĞ BAKİYESİ',
             value: `₺${animBalance.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-            sublabel: `${dealers.length} bayi cüzdanı · Kullanılabilir`,
+            sublabel: isEn ? `${dealers.length} dealer wallets · Available` : `${dealers.length} bayi cüzdanı · Kullanılabilir`,
             icon: Wallet,
             tone: 'ink',
           },
           {
-            label: 'BLOKE BAKİYE',
+            label: isEn ? 'RESERVED BALANCE' : 'BLOKE BAKİYE',
             value: `₺${animReserved.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-            sublabel: totalReserved > 0 ? 'Onay masasında ayrılmış' : 'Bloke tutar yok',
+            sublabel: totalReserved > 0 ? (isEn ? 'Held at approval desk' : 'Onay masasında ayrılmış') : (isEn ? 'No reserved funds' : 'Bloke tutar yok'),
             icon: Clock,
             tone: 'copper',
           },
           {
-            label: 'BEKLEYEN ONAY',
+            label: isEn ? 'PENDING APPROVALS' : 'BEKLEYEN ONAY',
             value: String(pending),
-            sublabel: pending > 0 ? 'Maker–Checker onayı bekliyor' : 'Onay kuyruğu boş',
+            sublabel: pending > 0 ? (isEn ? 'Awaiting Maker–Checker' : 'Maker–Checker onayı bekliyor') : (isEn ? 'Queue is empty' : 'Onay kuyruğu boş'),
             icon: ShieldCheck,
             tone: pending > 0 ? 'rose' : 'brand',
           },
           {
-            label: 'RİSK ENGELİ / DONDURMA',
+            label: isEn ? 'RISK BLOCKS / FROZEN' : 'RİSK ENGELİ / DONDURMA',
             value: `${riskRejected} / ${frozen}`,
-            sublabel: `${todayTx} günlük işlem · Son 24 saat`,
+            sublabel: isEn ? `${todayTx} daily tx · Last 24h` : `${todayTx} günlük işlem · Son 24 saat`,
             icon: ShieldAlert,
             tone: riskRejected > 0 || frozen > 0 ? 'rose' : 'brand',
           },
@@ -288,15 +291,19 @@ export default function DashboardPage() {
         <div className="panel p-6 lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="font-display text-lg font-semibold text-ink-950">Haftalık Ağ Nakit Akışı</h3>
-              <p className="text-xs text-slate-500">Transfer hacmi ve bakiye yükleme trendi (TRY)</p>
+              <h3 className="font-display text-lg font-semibold text-ink-950">
+                {isEn ? 'Weekly Network Cashflow' : 'Haftalık Ağ Nakit Akışı'}
+              </h3>
+              <p className="text-xs text-slate-500">
+                {isEn ? 'Transfer volume and top-up trend (TRY)' : 'Transfer hacmi ve bakiye yükleme trendi (TRY)'}
+              </p>
             </div>
             <div className="flex items-center gap-3 text-[11px] font-semibold">
               <span className="inline-flex items-center gap-1.5 text-brand-700">
-                <span className="h-2 w-2 rounded-full bg-brand-700" /> Transfer Hacmi
+                <span className="h-2 w-2 rounded-full bg-brand-700" /> {isEn ? 'Transfer Volume' : 'Transfer Hacmi'}
               </span>
               <span className="inline-flex items-center gap-1.5 text-copper-600">
-                <span className="h-2 w-2 rounded-full bg-copper-500" /> Bakiye Yükleme
+                <span className="h-2 w-2 rounded-full bg-copper-500" /> {isEn ? 'Balance Top-Up' : 'Bakiye Yükleme'}
               </span>
             </div>
           </div>
@@ -337,8 +344,12 @@ export default function DashboardPage() {
 
         <div className="panel p-6 lg:col-span-5">
           <div>
-            <h3 className="font-display text-lg font-semibold text-ink-950">En Yüksek Bakiyeli 5 Şube</h3>
-            <p className="text-xs text-slate-500">Kullanılabilir sermayeye göre lider bayiler</p>
+            <h3 className="font-display text-lg font-semibold text-ink-950">
+              {isEn ? 'Top 5 Branches by Balance' : 'En Yüksek Bakiyeli 5 Şube'}
+            </h3>
+            <p className="text-xs text-slate-500">
+              {isEn ? 'Leading dealers by available capital' : 'Kullanılabilir sermayeye göre lider bayiler'}
+            </p>
           </div>
           <div className="mt-4 h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -380,7 +391,7 @@ export default function DashboardPage() {
               activeTab === 'transactions' ? 'bg-ink-950 text-white shadow-sm' : 'text-slate-600 hover:text-ink-950'
             }`}
           >
-            Son İşlem Hareketleri
+            {isEn ? 'Recent Transactions' : 'Son İşlem Hareketleri'}
             <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${activeTab === 'transactions' ? 'bg-white/20 text-white' : 'bg-white text-slate-700'}`}>
               {transfers.length}
             </span>
@@ -392,7 +403,7 @@ export default function DashboardPage() {
               activeTab === 'dealers' ? 'bg-ink-950 text-white shadow-sm' : 'text-slate-600 hover:text-ink-950'
             }`}
           >
-            Bayi Bakiye Dağılımı
+            {isEn ? 'Dealer Balance Distribution' : 'Bayi Bakiye Dağılımı'}
             <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${activeTab === 'dealers' ? 'bg-white/20 text-white' : 'bg-white text-slate-700'}`}>
               {Math.min(dealers.length, 8)}
             </span>
@@ -405,16 +416,20 @@ export default function DashboardPage() {
       <div className="panel overflow-hidden">
         <div className="flex flex-col gap-3 border-b border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h3 className="font-bold text-ink-950 text-base">Son İşlem Hareketleri</h3>
-            <p className="text-xs text-slate-500 mt-0.5">Tüm durumları içeren defter kayıtları</p>
+            <h3 className="font-bold text-ink-950 text-base">
+              {isEn ? 'Recent Transactions' : 'Son İşlem Hareketleri'}
+            </h3>
+            <p className="text-xs text-slate-500 mt-0.5">
+              {isEn ? 'Ledger entries across all statuses' : 'Tüm durumları içeren defter kayıtları'}
+            </p>
           </div>
           <div className="flex flex-wrap items-center gap-1">
             {(
               [
-                { id: 'ALL', label: 'Tümü' },
-                { id: 'SUCCESS', label: 'Başarılı' },
-                { id: 'PENDING_APPROVAL', label: 'Onayda' },
-                { id: 'RISK', label: 'Risk / Red' },
+                { id: 'ALL', label: isEn ? 'All' : 'Tümü' },
+                { id: 'SUCCESS', label: isEn ? 'Completed' : 'Başarılı' },
+                { id: 'PENDING_APPROVAL', label: isEn ? 'Pending' : 'Onayda' },
+                { id: 'RISK', label: isEn ? 'Risk / Rejected' : 'Risk / Red' },
               ] as const
             ).map((f) => (
               <button
@@ -439,12 +454,12 @@ export default function DashboardPage() {
           <table className="table-premium w-full">
             <thead>
               <tr>
-                <th className="whitespace-nowrap">İşlem ID</th>
-                <th className="whitespace-nowrap">Tür</th>
-                <th>Şube / Taraf</th>
-                <th className="whitespace-nowrap">Tutar</th>
-                <th className="whitespace-nowrap">Durum</th>
-                <th className="whitespace-nowrap text-right">Tarih</th>
+                <th className="whitespace-nowrap">{isEn ? 'Tx ID' : 'İşlem ID'}</th>
+                <th className="whitespace-nowrap">{isEn ? 'Type' : 'Tür'}</th>
+                <th>{isEn ? 'Branch / Party' : 'Şube / Taraf'}</th>
+                <th className="whitespace-nowrap">{isEn ? 'Amount' : 'Tutar'}</th>
+                <th className="whitespace-nowrap">{isEn ? 'Status' : 'Durum'}</th>
+                <th className="whitespace-nowrap text-right">{isEn ? 'Date' : 'Tarih'}</th>
               </tr>
             </thead>
             <tbody>
@@ -475,7 +490,7 @@ export default function DashboardPage() {
                     <td className="whitespace-nowrap tabular-nums font-bold text-ink-950">
                       ₺{Number(t.amount).toLocaleString('tr-TR', { minimumFractionDigits: 2 })}
                     </td>
-                    <td className="whitespace-nowrap"><StatusBadge status={t.status} /></td>
+                    <td className="whitespace-nowrap"><StatusBadge status={t.status} isEn={isEn} /></td>
                     <td className="whitespace-nowrap text-right text-slate-500 text-xs">{new Date(t.created_at).toLocaleString('tr-TR')}</td>
                   </tr>
                 )

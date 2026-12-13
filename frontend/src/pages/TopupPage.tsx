@@ -81,7 +81,7 @@ export default function TopupPage() {
 
   const cardBrand = useMemo(() => {
     const clean = cardNumber.replace(/\D/g, '')
-    if (clean.startsWith('9') || clean.startsWith('65')) return 'TROY'
+    if (clean.startsWith('9') || clean.startsWith('65')) return 'PAYKART'
     if (clean.startsWith('4')) return 'VISA'
     return 'MASTERCARD'
   }, [cardNumber])
@@ -531,21 +531,13 @@ export default function TopupPage() {
                     </span>
                   </div>
                   <div className="flex items-center">
-                    {cardBrand === 'TROY' ? (
-                      <div className="flex flex-col items-end leading-none">
-                        <div className="flex items-center gap-0.5">
-                          <span className="font-display text-[23px] font-extrabold lowercase tracking-tight text-white">
-                            tr
-                          </span>
-                          <span className="font-display text-[23px] font-extrabold lowercase tracking-tight text-cyan-400">
-                            o
-                          </span>
-                          <span className="font-display text-[23px] font-extrabold lowercase tracking-tight text-white">
-                            y
-                          </span>
-                        </div>
-                        <span className="mt-0.5 text-[7px] font-semibold uppercase tracking-[0.18em] text-amber-200/80">
-                          TÜRKİYE&apos;NİN ÖDEME YÖNTEMİ
+                    {cardBrand === 'PAYKART' ? (
+                      <div className="flex items-center">
+                        <span className="font-display text-[21px] font-extrabold tracking-tight text-white">
+                          Pay
+                        </span>
+                        <span className="bg-gradient-to-r from-cyan-300 to-amber-200 bg-clip-text font-display text-[21px] font-extrabold tracking-tight text-transparent">
+                          Kart
                         </span>
                       </div>
                     ) : cardBrand === 'MASTERCARD' ? (
@@ -574,8 +566,8 @@ export default function TopupPage() {
                   <p className="text-xs leading-5 text-white/60">
                     CVV güvenlik kodu yalnızca tek seferlik 3D Secure banka doğrulaması için kullanılır ve sistemde saklanmaz.
                   </p>
-                  <span className="shrink-0 font-display text-sm font-bold lowercase tracking-tight text-cyan-300/80">
-                    troy
+                  <span className="shrink-0 font-display text-sm font-bold tracking-tight text-cyan-300/85">
+                    PayKart
                   </span>
                 </div>
               </div>

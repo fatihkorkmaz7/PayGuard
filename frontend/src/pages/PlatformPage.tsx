@@ -8,12 +8,13 @@ import {
   Wallet,
 } from 'lucide-react'
 import { CheckList, Eyebrow, PageHero } from '../components/PublicUi'
+import { useLanguage } from '../i18n/LanguageContext'
 
 const MODULES = [
   {
     id: 'wallets',
     icon: Wallet,
-    tag: '01 · ÇOK KİRACILI CÜZDAN VE HARİTA',
+    tag: '01 · KURUM BAZLI CÜZDAN VE HARİTA',
     title: 'Bayi Cüzdanları & Harita',
     image: '/showcase/dealers.png',
     imageCaption: '50+ şube cüzdanının kullanılabilir ve bloke bakiyelerinin merkezi izlenmesi',
@@ -29,7 +30,7 @@ const MODULES = [
       badge: 'Canlı İzleme',
       title: 'Cüzdan Kapsamı',
       items: [
-        { label: 'Kiracı İzolasyonu', val: 'JWT company_id' },
+        { label: 'Veri İzolasyonu', val: 'JWT company_id' },
         { label: 'Bakiye Ayrımı', val: 'Kullanılabilir + Bloke' },
         { label: 'Bütçe Dağıtımı', val: 'Tekil & Toplu (Atomik)' },
         { label: 'Harita Görünümü', val: '25+ Şehir / 50+ Şube' },
@@ -142,20 +143,164 @@ const MODULES = [
   },
 ] as const
 
+const MODULES_EN = [
+  {
+    id: 'wallets',
+    icon: Wallet,
+    tag: '01 · COMPANY WALLETS & LIVE MAP',
+    title: 'Dealer Wallets & Map',
+    image: '/showcase/dealers.png',
+    imageCaption: 'Central monitoring of available and reserved balances across 50+ branch wallets',
+    summary:
+      'Every company operates in its own isolated workspace. Manage available/reserved balances, active/frozen statuses, and city distribution from a single screen.',
+    features: [
+      '100% company-level data isolation enforced via JWT company_id',
+      'Live Turkey map tracking 50 connected branches across 25+ cities',
+      'One-click branch freeze, dealer onboarding, and 3D Secure top-up',
+      'Atomic Batch Top-Up budget distribution across selected active branches',
+    ],
+    spec: {
+      badge: 'Live Tracking',
+      title: 'Wallet Scope',
+      items: [
+        { label: 'Data Isolation', val: 'JWT company_id' },
+        { label: 'Balance Split', val: 'Available + Reserved' },
+        { label: 'Budgeting', val: 'Single & Batch (Atomic)' },
+        { label: 'Map View', val: '25+ Cities / 50+ Branches' },
+      ],
+    },
+  },
+  {
+    id: 'transfer',
+    icon: ArrowUpDown,
+    tag: '02 · WHITELIST & PRE-CHECK',
+    title: 'Controlled B2B Transfer',
+    image: '/showcase/transfer.png',
+    imageCaption: 'Whitelist-only transfer cockpit with live balance and limit pre-checks',
+    summary:
+      'Eliminates free-form IBAN risk. Dealers can only transfer to HQ-approved Whitelist accounts with real-time balance and limit verification.',
+    features: [
+      'Mandatory HQ-managed Whitelist recipient pool',
+      'Live balance, limit, and approval-route pre-check as you type',
+      'Row-level balance locking guaranteeing zero double-spend or overdraft',
+      'Idempotency key protection blocking duplicate transfer requests',
+    ],
+    spec: {
+      badge: 'Atomic Engine',
+      title: 'Transfer Safeguards',
+      items: [
+        { label: 'Recipient Policy', val: 'Mandatory Whitelist' },
+        { label: 'Concurrency', val: 'Serialized Row Lock' },
+        { label: 'Deduplication', val: 'Idempotency Key' },
+        { label: 'Negative Balance', val: '0% Guaranteed' },
+      ],
+    },
+  },
+  {
+    id: 'approvals',
+    icon: ClipboardCheck,
+    tag: '03 · SEPARATION OF DUTIES (FOUR-EYES)',
+    title: 'Maker–Checker Approval Desk',
+    image: '/showcase/approvals.png',
+    imageCaption: 'Second-approver workflow for transfers exceeding the ₺50,000 threshold',
+    summary:
+      'Transfers above the threshold are automatically reserved and queued at the Approval Desk. The initiator can never approve their own request.',
+    features: [
+      'Automatic balance reservation & approval queue above ₺50,000',
+      'Server-enforced initiated_by != approved_by separation of duties',
+      'Dedicated tabs tracking pending and resolved approval decisions',
+      'Rejection with reason and instant release of reserved funds',
+    ],
+    spec: {
+      badge: 'Dual Control',
+      title: 'Approval Policy',
+      items: [
+        { label: 'Default Threshold', val: '₺50,000 (Configurable)' },
+        { label: 'Rule', val: 'Maker ≠ Checker' },
+        { label: 'On Reject', val: 'Instant Fund Release' },
+        { label: 'Auditability', val: 'Decision + Reason Log' },
+      ],
+    },
+  },
+  {
+    id: 'risk',
+    icon: Gauge,
+    tag: '04 · REAL-TIME RISK & FRAUD',
+    title: 'Risk & Velocity Rules',
+    image: '/showcase/risk-rules.png',
+    imageCaption: 'Single/daily limits, 5-tx per 10-min velocity, and auto-freeze policies',
+    summary:
+      'The rule-based risk engine runs synchronously before every transfer. Update limits, velocity windows, and auto-freeze thresholds live with zero downtime.',
+    features: [
+      'Single-transaction ceiling and daily cumulative transfer limits',
+      'Velocity protection: max 5 transactions per 10-minute window',
+      'Auto-Freeze wallet lock after 3 consecutive risk violations',
+      'Zero-downtime live rule updates via instant dropdown controls',
+    ],
+    spec: {
+      badge: 'Sync Engine',
+      title: 'Active Shields',
+      items: [
+        { label: 'Velocity Rule', val: '5 Tx / 10 Min' },
+        { label: 'Auto-Freeze', val: '3 Consecutive Violations' },
+        { label: 'Updates', val: '0s Downtime (Live)' },
+        { label: 'Execution', val: 'Pre-Transfer Sync' },
+      ],
+    },
+  },
+  {
+    id: 'reports',
+    icon: ChartNoAxesCombined,
+    tag: '05 · LEDGER & RECONCILIATION',
+    title: 'Reports, Reversals & Audit',
+    image: '/showcase/reports.png',
+    imageCaption: 'Digital receipts, Reversal balancing, and 0% drift end-of-day reconciliation',
+    summary:
+      'Every movement is recorded in an append-only ledger. Erroneous entries are balanced via Reversal without deletion, verified with 0% drift reconciliation.',
+    features: [
+      'Accounting correction via Reversal without deleting history',
+      '0% drift reconciliation across available + reserved balances for 50 branches',
+      'One-click digital receipts and UTF-8 CSV report exports',
+      'SHA-256 hash chain verification for tamper-evident audit trails',
+    ],
+    spec: {
+      badge: '0% Drift',
+      title: 'Audit Outputs',
+      items: [
+        { label: 'Ledger Model', val: 'Append-Only (Immutable)' },
+        { label: 'Corrections', val: 'Reversal Entries' },
+        { label: 'Integrity', val: 'SHA-256 Hash Chain' },
+        { label: 'Exports', val: 'Digital Receipt + CSV' },
+      ],
+    },
+  },
+] as const
+
 export default function PlatformPage() {
+  const { lang } = useLanguage()
+  const isEn = lang === 'en'
+  const modules = isEn ? MODULES_EN : MODULES
   const [selectedIndex, setSelectedIndex] = useState(0)
-  const active = MODULES[selectedIndex]
+  const active = modules[selectedIndex]
 
   return (
     <>
       <PageHero
-        eyebrow="PLATFORM VE MODÜLLER"
-        title="Bayi finans akışlarının tamamı, ortak bir kontrol düzleminde."
-        desc="PayGuard; merkez finans ekiplerine bakiye görünürlüğü, harita takibi ve risk yönetimi; bayi ekiplerine ise kendi yetki sınırları içinde hızlı ve güvenli ödeme deneyimi sunar."
+        eyebrow={isEn ? 'SYSTEM & MODULES' : 'SİSTEM VE MODÜLLER'}
+        title={
+          isEn
+            ? 'Every dealer financial flow in one unified control plane.'
+            : 'Bayi finans akışlarının tamamı, ortak bir kontrol düzleminde.'
+        }
+        desc={
+          isEn
+            ? 'PayGuard gives HQ finance teams real-time balance visibility, map tracking, and risk governance — and gives branches fast, secure payments within defined limits.'
+            : 'PayGuard; merkez finans ekiplerine bakiye görünürlüğü, harita takibi ve risk yönetimi; bayi ekiplerine ise kendi yetki sınırları içinde hızlı ve güvenli ödeme deneyimi sunar.'
+        }
         stats={[
-          { value: '5 Modül', label: 'Birbirine bağlı finans akışı' },
-          { value: '50+ Şube', label: 'Çok kiracılı canlı takip' },
-          { value: '%0 Sapma', label: 'SHA-256 ve gün sonu mutabakatı' },
+          { value: isEn ? '5 Modules' : '5 Modül', label: isEn ? 'Connected financial flows' : 'Birbirine bağlı finans akışı' },
+          { value: isEn ? '50+ Branches' : '50+ Şube', label: isEn ? 'Company-isolated live tracking' : 'Kurum bazlı canlı takip' },
+          { value: isEn ? '0% Drift' : '%0 Sapma', label: isEn ? 'SHA-256 & end-of-day reconciliation' : 'SHA-256 ve gün sonu mutabakatı' },
         ]}
       />
 
@@ -166,9 +311,9 @@ export default function PlatformPage() {
             {/* Sol Modül Seçici */}
             <aside className="space-y-2 lg:sticky lg:top-24">
               <p className="mb-3 px-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#1E40AF]">
-                Modül Seçin
+                {isEn ? 'Select Module' : 'Modül Seçin'}
               </p>
-              {MODULES.map((mod, idx) => {
+              {modules.map((mod, idx) => {
                 const Icon = mod.icon
                 const isSelected = idx === selectedIndex
                 return (
@@ -233,7 +378,7 @@ export default function PlatformPage() {
                 <div className="mt-8 grid gap-6 lg:grid-cols-[1.25fr_0.95fr]">
                   <div>
                     <h3 className="mb-4 text-sm font-bold uppercase tracking-[0.1em] text-slate-950">
-                      Öne Çıkan Yetenekler
+                      {isEn ? 'Key Capabilities' : 'Öne Çıkan Yetenekler'}
                     </h3>
                     <CheckList items={active.features} />
                   </div>

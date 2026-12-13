@@ -80,31 +80,32 @@ export default function AuthFrame({
       </aside>
 
       {/* Sağ Giriş Form Alanı */}
-      <main className="flex min-h-screen items-center justify-center bg-[linear-gradient(180deg,#E8F1FE_0%,#EDF4FF_100%)] px-4 py-6 sm:px-8 lg:px-10">
+      <main className="flex min-h-screen items-center justify-center overflow-x-clip bg-[linear-gradient(180deg,#E8F1FE_0%,#EDF4FF_100%)] px-4 py-6 sm:px-8 lg:px-10">
         <div className="w-full max-w-[520px]">
-          <div className="mb-6 flex items-center justify-between gap-3">
+          {/* Mobil Logo Başlığı */}
+          <div className="mb-4 flex items-center justify-between gap-2 lg:hidden">
+            <Link to="/" className="flex items-center gap-2.5 text-[#0C1118]">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#172430] to-[#0C1118] text-[#EDF4FF] ring-1 ring-[#38BDF8]/30 shadow-sm">
+                <Landmark className="h-4 w-4" />
+              </span>
+              <span className="font-display text-xl font-bold tracking-tight">PayGuard</span>
+            </Link>
+            <LanguageToggle />
+          </div>
+
+          {/* Üst Navigasyon Çubuğu */}
+          <div className="mb-5 flex items-center justify-between gap-3">
             <Link
               to="/"
-              className="inline-flex items-center gap-2 rounded-xl border border-[#172430]/18 bg-[#DCEBFE]/85 px-3.5 py-2 text-xs font-semibold text-[#172430] transition hover:border-[#172430]/40 hover:bg-[#CBE1FD]"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#172430]/18 bg-[#DCEBFE]/85 px-3 py-2 text-xs font-semibold text-[#172430] transition hover:border-[#172430]/40 hover:bg-[#CBE1FD]"
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
+              <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
               {t('auth.backHome')}
             </Link>
 
             <div className="flex items-center gap-2">
-              <LanguageToggle />
-              <span className="hidden items-center gap-1.5 rounded-full border border-[#172430]/15 bg-[#DCEBFE]/90 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#172430] sm:inline-flex">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#0284C7]" />
-                {t('auth.secureAccess')}
-              </span>
+              <LanguageToggle className="hidden lg:inline-flex" />
             </div>
-
-            <Link to="/" className="flex items-center gap-2 text-[#0C1118] lg:hidden">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#172430] text-[#EDF4FF]">
-                <Landmark className="h-4 w-4" />
-              </span>
-              <span className="font-display text-lg font-bold">PayGuard</span>
-            </Link>
           </div>
 
           <div className="rounded-2xl border border-[#172430]/15 bg-[#F4F8FF]/90 p-6 shadow-[0_20px_54px_-24px_rgba(12,17,24,0.2)] backdrop-blur-md sm:p-7">

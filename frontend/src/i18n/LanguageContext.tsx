@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { Globe } from 'lucide-react'
+import { applyDomTranslation } from './domTranslator'
 
 export type Language = 'tr' | 'en'
 
@@ -55,7 +56,7 @@ const translations: Record<Language, Record<string, string>> = {
     'login.companyCodePh': 'Şirket kodunuzu girin',
     'login.companyPasscode': 'Şirket Özel Parolası',
     'login.companyPasscodeHint': '16 Karakter',
-    'login.companyPasscodePh': '16 haneli şirket özel parolası',
+    'login.companyPasscodePh': 'Şirket özel parolasını girin',
     'login.verifyBtn': 'Kurumu Doğrula ve Devam Et',
     'login.verifying': 'Kurum Doğrulanıyor...',
     'login.companyCodeLabel': 'Kurum kodu:',
@@ -71,6 +72,7 @@ const translations: Record<Language, Record<string, string>> = {
     'login.resetPassword': 'Parola yenile →',
     'login.errCompany': 'Kurum doğrulaması başarısız. Şirket kodu ve 16 haneli şirket özel parolasını kontrol edin.',
     'login.errUser': 'Yetkili girişi başarısız. E-posta adresinizi ve parolanızı kontrol edin.',
+    'login.contactAdmin': 'Parola sıfırlama veya erişim sorunları için lütfen sistem yöneticiniz ile iletişime geçiniz.',
 
     // Roles
     'role.SUPER_ADMIN': 'Süper Yönetici',
@@ -165,7 +167,7 @@ const translations: Record<Language, Record<string, string>> = {
     'login.companyCodePh': 'Enter your company code',
     'login.companyPasscode': 'Company Access Key',
     'login.companyPasscodeHint': '16 Characters',
-    'login.companyPasscodePh': '16-character company access key',
+    'login.companyPasscodePh': 'Enter company access key',
     'login.verifyBtn': 'Verify Company & Continue',
     'login.verifying': 'Verifying Company...',
     'login.companyCodeLabel': 'Company code:',
@@ -181,6 +183,7 @@ const translations: Record<Language, Record<string, string>> = {
     'login.resetPassword': 'Reset password →',
     'login.errCompany': 'Company verification failed. Please check your company code and 16-character access key.',
     'login.errUser': 'Sign in failed. Please check your email and password.',
+    'login.contactAdmin': 'For password resets or access issues, please contact your system administrator.',
 
     // Roles
     'role.SUPER_ADMIN': 'Super Admin',
@@ -244,6 +247,25 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     localStorage.setItem('payguard_lang', lang)
     document.documentElement.lang = lang
+    applyDomTranslation(lang)
+
+    if (lang !== 'en') return
+    const root = document.getElementById('root')
+    if (!root) return
+
+    let rafId = 0
+    const observer = new MutationObserver(() => {
+      if (rafId) return
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0
+        applyDomTranslation('en')
+      })
+    })
+    observer.observe(root, { childList: true, subtree: true, characterData: true })
+    return () => {
+      observer.disconnect()
+      if (rafId) window.cancelAnimationFrame(rafId)
+    }
   }, [lang])
 
   const setLang = (next: Language) => setLangState(next)
