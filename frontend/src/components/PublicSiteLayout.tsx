@@ -2,18 +2,20 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { ArrowRight, Landmark, Menu, X } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
+import { LanguageToggle, useLanguage } from '../i18n/LanguageContext'
 
 const links = [
-  { to: '/', label: 'Genel bakış', end: true },
-  { to: '/platform', label: 'Platform' },
-  { to: '/urun', label: 'Ürün görünümü' },
-  { to: '/surec', label: 'Süreç' },
-  { to: '/guvenlik', label: 'Güvenlik' },
-  { to: '/sss', label: 'SSS' },
+  { to: '/', key: 'pub.overview', end: true },
+  { to: '/platform', key: 'pub.platform' },
+  { to: '/urun', key: 'pub.product' },
+  { to: '/surec', key: 'pub.process' },
+  { to: '/guvenlik', key: 'pub.security' },
+  { to: '/sss', key: 'pub.faq' },
 ]
 
 export default function PublicSiteLayout() {
   const { user } = useAuth()
+  const { t } = useLanguage()
   const [mobileMenu, setMobileMenu] = useState(false)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
 
@@ -48,7 +50,7 @@ export default function PublicSiteLayout() {
                 PayGuard<span className="font-normal text-[#1E40AF]"> Platform</span>
               </strong>
               <small className="mt-0.5 block text-[9px] font-bold uppercase tracking-[0.14em] text-[#3B526B]">
-                B2B FİNANS VE BAYİ CÜZDAN YÖNETİMİ
+                {t('pub.brandTag')}
               </small>
             </span>
           </Link>
@@ -70,17 +72,18 @@ export default function PublicSiteLayout() {
                   }`
                 }
               >
-                {link.label}
+                {t(link.key)}
               </NavLink>
             ))}
           </nav>
 
-          <div className="hidden items-center gap-2 lg:flex">
+          <div className="hidden items-center gap-2.5 lg:flex">
+            <LanguageToggle />
             <Link
               to={user ? '/dashboard' : '/login'}
               className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-[#60A5FA]/70 bg-gradient-to-r from-[#3B82F6] to-[#0EA5E9] px-4.5 py-2 text-[13px] font-semibold text-white shadow-[0_6px_18px_-4px_rgba(59,130,246,0.35)] transition hover:-translate-y-0.5 hover:from-[#2563EB] hover:to-[#0284C7]"
             >
-              {user ? 'Çalışma alanı' : 'Portala giriş'}
+              {user ? t('pub.workspace') : t('pub.portalLogin')}
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -115,18 +118,21 @@ export default function PublicSiteLayout() {
                     }`
                   }
                 >
-                  {link.label}
+                  {t(link.key)}
                   <ArrowRight className="h-4 w-4 opacity-50" />
                 </NavLink>
               ))}
-              <Link
-                to={user ? '/dashboard' : '/login'}
-                onClick={() => setMobileMenu(false)}
-                className="mt-4 flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#3B82F6] to-[#0EA5E9] px-4 py-3 text-sm font-semibold text-white shadow-[0_6px_18px_-4px_rgba(59,130,246,0.35)]"
-              >
-                {user ? 'Çalışma alanı' : 'Portala giriş'}
-                <ArrowRight className="h-4 w-4" />
-              </Link>
+              <div className="mt-4 flex items-center justify-between gap-3">
+                <LanguageToggle />
+                <Link
+                  to={user ? '/dashboard' : '/login'}
+                  onClick={() => setMobileMenu(false)}
+                  className="flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#3B82F6] to-[#0EA5E9] px-4 py-3 text-sm font-semibold text-white shadow-[0_6px_18px_-4px_rgba(59,130,246,0.35)]"
+                >
+                  {user ? t('pub.workspace') : t('pub.portalLogin')}
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
             </div>
           </nav>
         )}

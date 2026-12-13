@@ -1,4 +1,5 @@
 import secrets
+from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
@@ -28,9 +29,30 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 MAX_FAILED_ATTEMPTS = 5
 LOCKOUT_MINUTES = 15
 
+# IP bazlı kayan pencere rate limiter (kurum doğrulama brute-force koruması)
+VERIFY_RATE_LIMIT = 10
+VERIFY_WINDOW_SECONDS = 300
+_verify_attempts: dict[str, list[datetime]] = defaultdict(list)
+
+
+def _check_verify_rate_limit(ip: str) -> None:
+    now = datetime.now(timezone.utc)
+    cutoff = now - timedelta(seconds=VERIFY_WINDOW_SECONDS)
+    recent = [ts for ts in _verify_attempts[ip] if ts > cutoff]
+    if len(recent) >= VERIFY_RATE_LIMIT:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Çok fazla doğrulama denemesi yaptınız. Lütfen birkaç dakika sonra tekrar deneyin.",
+        )
+    recent.append(now)
+    _verify_attempts[ip] = recent
+
 
 @router.post("/verify-company", response_model=VerifyCompanyResponse)
-async def verify_company(payload: VerifyCompanyRequest, db: AsyncSession = Depends(get_db)):
+async def verify_company(payload: VerifyCompanyRequest, request: Request, db: AsyncSession = Depends(get_db)):
+    client_ip = request.client.host if request.client else "unknown"
+    _check_verify_rate_limit(client_ip)
+
     company_result = await db.execute(
         select(Company).where(func.upper(Company.company_code) == payload.company_code.strip().upper())
     )

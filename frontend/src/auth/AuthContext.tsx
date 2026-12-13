@@ -20,10 +20,22 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined)
 
+const IDLE_TIMEOUT_MS = 30 * 60 * 1000 // 30 dakika hareketsizlikte otomatik çıkış
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [token, setToken] = useState<string | null>(localStorage.getItem('payguard_token'))
+  const [token, setToken] = useState<string | null>(() => {
+    localStorage.removeItem('payguard_token')
+    return sessionStorage.getItem('payguard_token')
+  })
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
+
+  const logout = () => {
+    sessionStorage.removeItem('payguard_token')
+    localStorage.removeItem('payguard_token')
+    setToken(null)
+    setUser(null)
+  }
 
   useEffect(() => {
     const init = async () => {
@@ -35,7 +47,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const res = await api.get('/auth/me')
         setUser(res.data)
       } catch {
-        localStorage.removeItem('payguard_token')
+        sessionStorage.removeItem('payguard_token')
         setToken(null)
         setUser(null)
       } finally {
@@ -43,6 +55,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     }
     init()
+  }, [token])
+
+  // Hareketsizlik durumunda otomatik oturum sonlandırma (kurumsal tarayıcı güvenliği)
+  useEffect(() => {
+    if (!token) return
+    let timer = window.setTimeout(logout, IDLE_TIMEOUT_MS)
+    const resetTimer = () => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(logout, IDLE_TIMEOUT_MS)
+    }
+    const events: (keyof WindowEventMap)[] = ['mousemove', 'keydown', 'click', 'scroll', 'touchstart']
+    events.forEach((ev) => window.addEventListener(ev, resetTimer, { passive: true }))
+    return () => {
+      window.clearTimeout(timer)
+      events.forEach((ev) => window.removeEventListener(ev, resetTimer))
+    }
   }, [token])
 
   const verifyCompany = async (companyCode: string, companyPasscode: string) => {
@@ -64,16 +92,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       password,
     })
     const nextToken = res.data.access_token as string
-    localStorage.setItem('payguard_token', nextToken)
+    sessionStorage.setItem('payguard_token', nextToken)
     setToken(nextToken)
     const me = await api.get('/auth/me', { headers: { Authorization: `Bearer ${nextToken}` } })
     setUser(me.data)
-  }
-
-  const logout = () => {
-    localStorage.removeItem('payguard_token')
-    setToken(null)
-    setUser(null)
   }
 
   const value = useMemo(

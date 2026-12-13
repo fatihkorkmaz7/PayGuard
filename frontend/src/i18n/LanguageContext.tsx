@@ -1,0 +1,268 @@
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { Globe } from 'lucide-react'
+
+export type Language = 'tr' | 'en'
+
+const translations: Record<Language, Record<string, string>> = {
+  tr: {
+    // Public Nav
+    'pub.brandTag': 'B2B FİNANS VE BAYİ CÜZDAN YÖNETİMİ',
+    'pub.overview': 'Genel bakış',
+    'pub.platform': 'Platform',
+    'pub.product': 'Ürün görünümü',
+    'pub.process': 'Süreç',
+    'pub.security': 'Güvenlik',
+    'pub.faq': 'SSS',
+    'pub.workspace': 'Çalışma alanı',
+    'pub.portalLogin': 'Portala giriş',
+
+    // AuthFrame
+    'auth.platformSub': 'Finans Operasyon Platformu',
+    'auth.heroTitle1': 'Finansal operasyonlarınız,',
+    'auth.heroTitle2': 'kontrol altında.',
+    'auth.heroDesc': 'Bayi bakiyeleri, çift kontrollü transfer onayları ve canlı risk kuralları tek, denetlenebilir kurumsal çalışma alanında.',
+    'auth.hl1': 'Çift kontrollü transfer onayı',
+    'auth.hl2': 'Rol tabanlı erişim yönetimi',
+    'auth.hl3': 'İzlenebilir finans hareketleri',
+    'auth.hl4': 'Güvenli oturum doğrulaması',
+    'auth.statDealers': 'Bağlı bayi cüzdanı',
+    'auth.statReconcile': 'Mutabakat sapması',
+    'auth.statAudit': 'Değiştirilemez iz',
+    'auth.footerSecurity': 'Oturumunuz kurum bazlı veri izolasyonu, iki adımlı doğrulama ve uçtan uca şifreli HTTPS bağlantısı ile korunur.',
+    'auth.backHome': 'Ana sayfaya dön',
+    'auth.secureAccess': 'Güvenli Erişim',
+
+    // LoginPage (2-Step)
+    'login.title': 'Çalışma Alanına Giriş',
+    'login.subtitle': 'İki adımlı kurumsal doğrulama ile güvenli oturum başlatın.',
+    'login.step1': 'Kurum Doğrulama',
+    'login.step2': 'Yetkili Girişi',
+    'login.companyCode': 'Şirket Kodu',
+    'login.companyCodePh': 'Şirket kodunuzu girin',
+    'login.companyPasscode': 'Şirket Özel Parolası',
+    'login.companyPasscodeHint': '16 Karakter',
+    'login.companyPasscodePh': '16 haneli şirket özel parolası',
+    'login.verifyBtn': 'Kurumu Doğrula ve Devam Et',
+    'login.verifying': 'Kurum Doğrulanıyor...',
+    'login.companyCodeLabel': 'Kurum kodu:',
+    'login.changeCompany': 'Değiştir',
+    'login.email': 'Yetkili E-posta Adresi',
+    'login.emailPh': 'yetkili@sirketiniz.com',
+    'login.password': 'Yetkili Parolası',
+    'login.passwordPh': 'Yetkili parolanızı girin',
+    'login.forgotPassword': 'Şifremi unuttum',
+    'login.signInBtn': 'Güvenli Oturum Aç',
+    'login.signingIn': 'Oturum Açılıyor...',
+    'login.footer2fa': '2 Adımlı Kurumsal Doğrulama',
+    'login.resetPassword': 'Parola yenile →',
+    'login.errCompany': 'Kurum doğrulaması başarısız. Şirket kodu ve 16 haneli şirket özel parolasını kontrol edin.',
+    'login.errUser': 'Yetkili girişi başarısız. E-posta adresinizi ve parolanızı kontrol edin.',
+
+    // Roles
+    'role.SUPER_ADMIN': 'Süper Yönetici',
+    'role.HQ_ADMIN': 'Merkez Yönetici',
+    'role.RISK_ADMIN': 'Risk Yöneticisi',
+    'role.AUDITOR': 'Baş Denetçi',
+    'role.DEALER_MANAGER': 'Bayi Müdürü',
+    'role.DEALER_OPERATOR': 'Bayi Operatörü',
+
+    // Sidebar & Navigation
+    'nav.group.main': 'Ana Menü',
+    'nav.group.ops': 'İşlemler',
+    'nav.group.gov': 'Yönetim',
+    'nav.dashboard': 'Özet',
+    'nav.company': 'Şirket Merkezi',
+    'nav.dealers': 'Bayiler',
+    'nav.transfer': 'Transfer',
+    'nav.approvals': 'Onay Masası',
+    'nav.topup': 'Bakiye Yükle',
+    'nav.riskRules': 'Risk Kuralları',
+    'nav.reports': 'Raporlar',
+    'nav.security': 'Güvenlik',
+    'nav.logout': 'Çıkış Yap',
+
+    // Page Context Titles
+    'page.sec.overview': 'Genel Bakış',
+    'page.title.dashboard': 'Yönetici Özeti',
+    'page.sec.network': 'Kurumsal Ağ',
+    'page.title.company': 'Şirket Komuta Merkezi',
+    'page.title.dealerDetail': 'Bayi Detay ve Cüzdan',
+    'page.title.dealers': 'Bayiler ve Ağ Yönetimi',
+    'page.sec.funds': 'Fon Hareketi',
+    'page.title.transfer': 'B2B Bakiye Transferi',
+    'page.title.approvals': 'Maker–Checker Onay Masası',
+    'page.title.topup': 'Bakiye Yükleme ve Dağıtım',
+    'page.sec.security': 'Güvenlik',
+    'page.title.riskRules': 'Risk ve Fraud Kuralları',
+    'page.sec.audit': 'Denetim',
+    'page.title.reports': 'Raporlar, Mutabakat ve İz',
+    'page.sec.account': 'Hesap',
+    'page.title.accountSecurity': 'Güvenlik ve 2FA Ayarları',
+    'page.title.default': 'B2B Finans Paneli',
+  },
+  en: {
+    // Public Nav
+    'pub.brandTag': 'B2B TREASURY & DEALER WALLET PLATFORM',
+    'pub.overview': 'Overview',
+    'pub.platform': 'Platform',
+    'pub.product': 'Product',
+    'pub.process': 'Process',
+    'pub.security': 'Security',
+    'pub.faq': 'FAQ',
+    'pub.workspace': 'Workspace',
+    'pub.portalLogin': 'Portal Sign In',
+
+    // AuthFrame
+    'auth.platformSub': 'Financial Operations Platform',
+    'auth.heroTitle1': 'Your financial operations,',
+    'auth.heroTitle2': 'under full control.',
+    'auth.heroDesc': 'Dealer wallets, dual-control transfer approvals, and live risk rules in a single auditable enterprise workspace.',
+    'auth.hl1': 'Dual-control transfer approvals',
+    'auth.hl2': 'Role-based access control',
+    'auth.hl3': 'Tamper-evident ledger & audit',
+    'auth.hl4': 'Two-step session verification',
+    'auth.statDealers': 'Connected dealer wallets',
+    'auth.statReconcile': 'Reconciliation drift',
+    'auth.statAudit': 'Immutable audit chain',
+    'auth.footerSecurity': 'Your session is protected by company-level data isolation, two-step verification, and end-to-end encrypted HTTPS.',
+    'auth.backHome': 'Back to home',
+    'auth.secureAccess': 'Secure Access',
+
+    // LoginPage (2-Step)
+    'login.title': 'Workspace Sign In',
+    'login.subtitle': 'Start a secure session with two-step enterprise verification.',
+    'login.step1': 'Company Check',
+    'login.step2': 'User Sign In',
+    'login.companyCode': 'Company Code',
+    'login.companyCodePh': 'Enter your company code',
+    'login.companyPasscode': 'Company Access Key',
+    'login.companyPasscodeHint': '16 Characters',
+    'login.companyPasscodePh': '16-character company access key',
+    'login.verifyBtn': 'Verify Company & Continue',
+    'login.verifying': 'Verifying Company...',
+    'login.companyCodeLabel': 'Company code:',
+    'login.changeCompany': 'Change',
+    'login.email': 'Authorized Email Address',
+    'login.emailPh': 'name@company.com',
+    'login.password': 'Password',
+    'login.passwordPh': 'Enter your password',
+    'login.forgotPassword': 'Forgot password',
+    'login.signInBtn': 'Sign In Securely',
+    'login.signingIn': 'Signing In...',
+    'login.footer2fa': '2-Step Enterprise Auth',
+    'login.resetPassword': 'Reset password →',
+    'login.errCompany': 'Company verification failed. Please check your company code and 16-character access key.',
+    'login.errUser': 'Sign in failed. Please check your email and password.',
+
+    // Roles
+    'role.SUPER_ADMIN': 'Super Admin',
+    'role.HQ_ADMIN': 'HQ Admin',
+    'role.RISK_ADMIN': 'Risk Admin',
+    'role.AUDITOR': 'Chief Auditor',
+    'role.DEALER_MANAGER': 'Dealer Manager',
+    'role.DEALER_OPERATOR': 'Dealer Operator',
+
+    // Sidebar & Navigation
+    'nav.group.main': 'Main Menu',
+    'nav.group.ops': 'Operations',
+    'nav.group.gov': 'Governance',
+    'nav.dashboard': 'Overview',
+    'nav.company': 'Company Hub',
+    'nav.dealers': 'Dealers',
+    'nav.transfer': 'Transfers',
+    'nav.approvals': 'Approval Desk',
+    'nav.topup': 'Top-Up',
+    'nav.riskRules': 'Risk Rules',
+    'nav.reports': 'Reports',
+    'nav.security': 'Security',
+    'nav.logout': 'Sign Out',
+
+    // Page Context Titles
+    'page.sec.overview': 'Overview',
+    'page.title.dashboard': 'Executive Summary',
+    'page.sec.network': 'Enterprise Network',
+    'page.title.company': 'Company Command Center',
+    'page.title.dealerDetail': 'Dealer Detail & Wallet',
+    'page.title.dealers': 'Dealers & Network Management',
+    'page.sec.funds': 'Fund Movement',
+    'page.title.transfer': 'B2B Balance Transfer',
+    'page.title.approvals': 'Maker–Checker Approval Desk',
+    'page.title.topup': 'Balance Top-Up & Distribution',
+    'page.sec.security': 'Security',
+    'page.title.riskRules': 'Risk & Fraud Rules',
+    'page.sec.audit': 'Audit',
+    'page.title.reports': 'Reports, Reconciliation & Trail',
+    'page.sec.account': 'Account',
+    'page.title.accountSecurity': 'Security & 2FA Settings',
+    'page.title.default': 'B2B Finance Portal',
+  },
+}
+
+type LanguageContextValue = {
+  lang: Language
+  setLang: (lang: Language) => void
+  toggleLang: () => void
+  t: (key: string, fallback?: string) => string
+}
+
+const LanguageContext = createContext<LanguageContextValue | undefined>(undefined)
+
+export function LanguageProvider({ children }: { children: React.ReactNode }) {
+  const [lang, setLangState] = useState<Language>(() => {
+    const saved = localStorage.getItem('payguard_lang')
+    return saved === 'en' ? 'en' : 'tr'
+  })
+
+  useEffect(() => {
+    localStorage.setItem('payguard_lang', lang)
+    document.documentElement.lang = lang
+  }, [lang])
+
+  const setLang = (next: Language) => setLangState(next)
+  const toggleLang = () => setLangState((prev) => (prev === 'tr' ? 'en' : 'tr'))
+  const t = (key: string, fallback?: string) => translations[lang][key] ?? fallback ?? key
+
+  const value = useMemo(() => ({ lang, setLang, toggleLang, t }), [lang])
+  return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>
+}
+
+export function useLanguage() {
+  const ctx = useContext(LanguageContext)
+  if (!ctx) throw new Error('useLanguage must be used within LanguageProvider')
+  return ctx
+}
+
+export function LanguageToggle({ className = '' }: { className?: string }) {
+  const { lang, setLang } = useLanguage()
+  return (
+    <div
+      role="group"
+      aria-label="Dil seçimi / Language selector"
+      className={`inline-flex items-center gap-0.5 rounded-xl border border-[#172430]/15 bg-white/80 p-0.5 text-xs font-bold shadow-sm backdrop-blur-sm ${className}`}
+    >
+      <Globe className="mx-1.5 h-3.5 w-3.5 text-slate-400" />
+      <button
+        type="button"
+        onClick={() => setLang('tr')}
+        className={`rounded-lg px-2 py-1 transition ${
+          lang === 'tr'
+            ? 'bg-[#172430] text-white shadow-sm'
+            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+        }`}
+      >
+        TR
+      </button>
+      <button
+        type="button"
+        onClick={() => setLang('en')}
+        className={`rounded-lg px-2 py-1 transition ${
+          lang === 'en'
+            ? 'bg-[#172430] text-white shadow-sm'
+            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+        }`}
+      >
+        EN
+      </button>
+    </div>
+  )
+}

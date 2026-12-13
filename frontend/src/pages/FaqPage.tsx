@@ -139,19 +139,6 @@ export default function FaqPage() {
                 })}
               </div>
             </div>
-
-            <div className="rounded-2xl border border-[#172430]/15 bg-[#DCEBFE]/75 p-5 backdrop-blur-md">
-              <div className="flex items-center gap-2 text-[#172430]">
-                <ShieldCheck className="h-4 w-4 shrink-0 text-[#1E40AF]" />
-                <p className="text-sm font-bold">Canlı sistemi inceleyin</p>
-              </div>
-              <p className="mt-1.5 text-xs leading-5 text-slate-600">
-                Hazır demo rolleriyle giriş yaparak harita, transfer, onay ve mutabakat ekranlarını doğrudan deneyin.
-              </p>
-              <Link to="/login" className="btn-primary mt-3.5 w-full !rounded-xl !py-2.5 text-sm">
-                Giriş ekranına git <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
           </aside>
 
           {/* Sağ Akordeon Soru Listesi */}

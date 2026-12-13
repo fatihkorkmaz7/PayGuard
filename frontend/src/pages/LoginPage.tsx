@@ -16,9 +16,11 @@ import {
 import { useAuth } from '../auth/AuthContext'
 import { apiErrorMessage } from '../api/client'
 import AuthFrame from '../components/AuthFrame'
+import { useLanguage } from '../i18n/LanguageContext'
 
 export default function LoginPage() {
   const { verifyCompany, login } = useAuth()
+  const { t } = useLanguage()
   const navigate = useNavigate()
 
   const [step, setStep] = useState<1 | 2>(1)
@@ -44,12 +46,7 @@ export default function LoginPage() {
       setVerifiedCompanyName(result.company_name)
       setStep(2)
     } catch (err: unknown) {
-      setError(
-        apiErrorMessage(
-          err,
-          'Kurum doğrulaması başarısız. Şirket kodu ve 16 haneli şirket özel parolasını kontrol edin.'
-        )
-      )
+      setError(apiErrorMessage(err, t('login.errCompany')))
     } finally {
       setLoading(false)
     }
@@ -63,7 +60,7 @@ export default function LoginPage() {
       await login(companyCode.trim(), companyPasscode, email.trim(), password)
       navigate('/dashboard')
     } catch (err: unknown) {
-      setError(apiErrorMessage(err, 'Yetkili girişi başarısız. E-posta adresinizi ve parolanızı kontrol edin.'))
+      setError(apiErrorMessage(err, t('login.errUser')))
     } finally {
       setLoading(false)
     }
@@ -76,10 +73,7 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthFrame
-      title="Çalışma Alanına Giriş"
-      subtitle="İki adımlı kurumsal doğrulama ile güvenli oturum başlatın."
-    >
+    <AuthFrame title={t('login.title')} subtitle={t('login.subtitle')}>
       {/* 2-Step Progress Bar */}
       <div className="mb-5 grid grid-cols-2 gap-2.5">
         <div
@@ -96,7 +90,7 @@ export default function LoginPage() {
               1
             </span>
           )}
-          <span className="truncate">Kurum Doğrulama</span>
+          <span className="truncate">{t('login.step1')}</span>
         </div>
 
         <div
@@ -113,7 +107,7 @@ export default function LoginPage() {
           >
             2
           </span>
-          <span className="truncate">Yetkili Girişi</span>
+          <span className="truncate">{t('login.step2')}</span>
         </div>
       </div>
 
@@ -129,7 +123,7 @@ export default function LoginPage() {
           <div>
             <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-600">
               <Building2 className="h-3.5 w-3.5 text-slate-400" />
-              Şirket Kodu
+              {t('login.companyCode')}
             </label>
             <input
               className="field !border-[#172430]/15 !bg-[#F8FBFF] font-bold uppercase tracking-wide focus:!border-[#2563EB] focus:!ring-[#3B82F6]/20"
@@ -137,7 +131,7 @@ export default function LoginPage() {
               autoComplete="off"
               value={companyCode}
               onChange={(e) => setCompanyCode(e.target.value.toUpperCase())}
-              placeholder="Şirket kodunuzu girin"
+              placeholder={t('login.companyCodePh')}
               required
             />
           </div>
@@ -146,9 +140,9 @@ export default function LoginPage() {
             <div className="mb-1.5 flex items-center justify-between">
               <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-600">
                 <KeyRound className="h-3.5 w-3.5 text-slate-400" />
-                Şirket Özel Parolası
+                {t('login.companyPasscode')}
               </label>
-              <span className="text-[11px] font-medium text-slate-400">16 Karakter</span>
+              <span className="text-[11px] font-medium text-slate-400">{t('login.companyPasscodeHint')}</span>
             </div>
             <div className="relative">
               <input
@@ -158,7 +152,7 @@ export default function LoginPage() {
                 autoComplete="off"
                 value={companyPasscode}
                 onChange={(e) => setCompanyPasscode(e.target.value)}
-                placeholder="16 haneli şirket özel parolası"
+                placeholder={t('login.companyPasscodePh')}
                 required
               />
               <button
@@ -178,10 +172,10 @@ export default function LoginPage() {
             className="btn-primary mt-2 w-full justify-center py-3 text-sm font-semibold"
           >
             {loading ? (
-              'Kurum Doğrulanıyor...'
+              t('login.verifying')
             ) : (
               <>
-                Kurumu Doğrula ve Devam Et
+                {t('login.verifyBtn')}
                 <ArrowRight className="h-4 w-4" />
               </>
             )}
@@ -195,7 +189,9 @@ export default function LoginPage() {
               <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" />
               <div className="leading-tight">
                 <p className="text-xs font-bold text-emerald-950">{verifiedCompanyName || companyCode}</p>
-                <p className="text-[11px] font-medium text-emerald-700">Kurum kodu: {companyCode}</p>
+                <p className="text-[11px] font-medium text-emerald-700">
+                  {t('login.companyCodeLabel')} {companyCode}
+                </p>
               </div>
             </div>
             <button
@@ -204,14 +200,14 @@ export default function LoginPage() {
               className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              Değiştir
+              {t('login.changeCompany')}
             </button>
           </div>
 
           <div>
             <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-600">
               <Mail className="h-3.5 w-3.5 text-slate-400" />
-              Yetkili E-posta Adresi
+              {t('login.email')}
             </label>
             <input
               type="email"
@@ -220,7 +216,7 @@ export default function LoginPage() {
               autoComplete="off"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="yetkili@sirketiniz.com"
+              placeholder={t('login.emailPh')}
               required
             />
           </div>
@@ -229,13 +225,13 @@ export default function LoginPage() {
             <div className="mb-1.5 flex items-center justify-between">
               <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-600">
                 <Lock className="h-3.5 w-3.5 text-slate-400" />
-                Yetkili Parolası
+                {t('login.password')}
               </label>
               <Link
                 to="/reset-password"
                 className="text-xs font-semibold text-[#1E40AF] hover:text-[#2563EB] hover:underline"
               >
-                Şifremi unuttum
+                {t('login.forgotPassword')}
               </Link>
             </div>
             <div className="relative">
@@ -246,7 +242,7 @@ export default function LoginPage() {
                 autoComplete="off"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Yetkili parolanızı girin"
+                placeholder={t('login.passwordPh')}
                 required
               />
               <button
@@ -266,10 +262,10 @@ export default function LoginPage() {
             className="btn-primary mt-2 w-full justify-center py-3 text-sm font-semibold"
           >
             {loading ? (
-              'Oturum Açılıyor...'
+              t('login.signingIn')
             ) : (
               <>
-                Güvenli Oturum Aç
+                {t('login.signInBtn')}
                 <ArrowRight className="h-4 w-4" />
               </>
             )}
@@ -281,10 +277,10 @@ export default function LoginPage() {
       <div className="mt-6 flex items-center justify-between border-t border-slate-200/80 pt-4 text-xs text-slate-500">
         <span className="inline-flex items-center gap-1.5">
           <ShieldCheck className="h-3.5 w-3.5 text-[#1E40AF]" />
-          2 Adımlı Kurumsal Doğrulama
+          {t('login.footer2fa')}
         </span>
         <Link to="/reset-password" className="font-semibold text-[#1E40AF] hover:underline">
-          Parola yenile →
+          {t('login.resetPassword')}
         </Link>
       </div>
     </AuthFrame>

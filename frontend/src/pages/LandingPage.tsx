@@ -175,11 +175,6 @@ export default function LandingPage() {
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
-
-            <div className="mt-6 flex items-center justify-center gap-2 text-xs font-medium text-slate-500">
-              <ShieldCheck className="h-4 w-4 shrink-0 text-[#1E40AF]" />
-              <span>Çok kiracılı izolasyon · Rol bazlı çalışma alanları · Değiştirilemez defter</span>
-            </div>
           </div>
 
           {/* Tam Ortalanmış Büyük Türkiye Haritası Vitrini */}

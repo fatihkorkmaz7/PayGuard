@@ -5,7 +5,7 @@ const api = axios.create({
 })
 
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('payguard_token')
+  const token = sessionStorage.getItem('payguard_token')
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }
@@ -24,7 +24,7 @@ export function apiErrorMessage(err: unknown, fallback: string) {
       })
       .join(' ')
   }
-  if (!error.response) return 'Sunucuya ulaşılamadı. API adresini ve Docker servislerini kontrol edin.'
+  if (!error.response) return 'Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.'
   return fallback
 }
 

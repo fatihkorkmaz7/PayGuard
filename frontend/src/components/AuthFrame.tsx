@@ -1,13 +1,9 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, CheckCircle2, Landmark, LockKeyhole } from 'lucide-react'
+import { LanguageToggle, useLanguage } from '../i18n/LanguageContext'
 
-const highlights = [
-  'Çift kontrollü transfer onayı',
-  'Rol tabanlı erişim yönetimi',
-  'İzlenebilir finans hareketleri',
-  'Güvenli oturum doğrulaması',
-]
+const highlightKeys = ['auth.hl1', 'auth.hl2', 'auth.hl3', 'auth.hl4']
 
 export default function AuthFrame({
   title,
@@ -18,6 +14,7 @@ export default function AuthFrame({
   subtitle: string
   children: ReactNode
 }) {
+  const { t } = useLanguage()
   return (
     <div className="min-h-screen bg-[#EDF4FF] text-slate-900 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(500px,0.92fr)]">
       {/* Sol Portal Ink-Navy & Ice-Blue Kurumsal Panel */}
@@ -34,28 +31,28 @@ export default function AuthFrame({
               PayGuard<span className="font-normal text-[#1E40AF]"> Platform</span>
             </strong>
             <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#3B526B]">
-              Finans Operasyon Platformu
+              {t('auth.platformSub')}
             </span>
           </span>
         </Link>
 
         <div className="relative max-w-xl py-8">
           <h2 className="font-display text-4xl font-semibold leading-[1.12] tracking-tight text-[#0C1118] xl:text-[2.95rem]">
-            Finansal operasyonlarınız, <span className="text-[#1E40AF]">kontrol altında.</span>
+            {t('auth.heroTitle1')} <span className="text-[#1E40AF]">{t('auth.heroTitle2')}</span>
           </h2>
 
           <p className="mt-4 max-w-lg text-base leading-7 text-[#334155]">
-            Bayi bakiyeleri, çift kontrollü transfer onayları ve canlı risk kuralları tek, denetlenebilir kurumsal çalışma alanında.
+            {t('auth.heroDesc')}
           </p>
 
           <div className="mt-8 grid gap-3 sm:grid-cols-2">
-            {highlights.map((item) => (
+            {highlightKeys.map((key) => (
               <div
-                key={item}
+                key={key}
                 className="flex items-center gap-2.5 rounded-xl border border-[#172430]/15 bg-[#F4F8FF]/85 px-4 py-3 text-sm font-medium text-[#172430] shadow-sm backdrop-blur-md"
               >
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0284C7]" />
-                <span>{item}</span>
+                <span>{t(key)}</span>
               </div>
             ))}
           </div>
@@ -63,22 +60,22 @@ export default function AuthFrame({
           <div className="mt-6 grid grid-cols-3 gap-3 rounded-2xl border border-[#172430]/15 bg-[#F4F8FF]/85 p-4 shadow-sm backdrop-blur-md">
             <div>
               <p className="font-display text-2xl font-semibold text-[#0C1118]">50</p>
-              <p className="mt-0.5 text-xs text-slate-500">Bağlı bayi cüzdanı</p>
+              <p className="mt-0.5 text-xs text-slate-500">{t('auth.statDealers')}</p>
             </div>
             <div className="border-l border-[#172430]/12 pl-3">
               <p className="font-display text-2xl font-semibold text-[#1E40AF]">%0</p>
-              <p className="mt-0.5 text-xs text-slate-500">Mutabakat sapması</p>
+              <p className="mt-0.5 text-xs text-slate-500">{t('auth.statReconcile')}</p>
             </div>
             <div className="border-l border-[#172430]/12 pl-3">
               <p className="font-display text-2xl font-semibold text-[#0284C7]">SHA-256</p>
-              <p className="mt-0.5 text-xs text-slate-500">Değiştirilemez iz</p>
+              <p className="mt-0.5 text-xs text-slate-500">{t('auth.statAudit')}</p>
             </div>
           </div>
         </div>
 
-        <div className="relative flex items-center gap-2.5 border-t border-[#172430]/12 pt-5 text-xs text-[#3B526B]">
-          <LockKeyhole className="h-4 w-4 text-[#1E40AF]" />
-          Oturumunuz çok kiracılı izolasyon ve şifreli bağlantı üzerinden korunur.
+        <div className="relative flex items-center gap-2.5 border-t border-[#172430]/12 pt-5 text-xs leading-relaxed text-[#3B526B]">
+          <LockKeyhole className="h-4 w-4 shrink-0 text-[#1E40AF]" />
+          {t('auth.footerSecurity')}
         </div>
       </aside>
 
@@ -91,13 +88,16 @@ export default function AuthFrame({
               className="inline-flex items-center gap-2 rounded-xl border border-[#172430]/18 bg-[#DCEBFE]/85 px-3.5 py-2 text-xs font-semibold text-[#172430] transition hover:border-[#172430]/40 hover:bg-[#CBE1FD]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              Ana sayfaya dön
+              {t('auth.backHome')}
             </Link>
 
-            <span className="hidden items-center gap-1.5 rounded-full border border-[#172430]/15 bg-[#DCEBFE]/90 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#172430] sm:inline-flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#0284C7]" />
-              Güvenli Erişim
-            </span>
+            <div className="flex items-center gap-2">
+              <LanguageToggle />
+              <span className="hidden items-center gap-1.5 rounded-full border border-[#172430]/15 bg-[#DCEBFE]/90 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#172430] sm:inline-flex">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#0284C7]" />
+                {t('auth.secureAccess')}
+              </span>
+            </div>
 
             <Link to="/" className="flex items-center gap-2 text-[#0C1118] lg:hidden">
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#172430] text-[#EDF4FF]">

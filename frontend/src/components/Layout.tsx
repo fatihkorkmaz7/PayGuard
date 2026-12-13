@@ -25,6 +25,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
 import api from '../api/client'
+import { LanguageToggle, useLanguage } from '../i18n/LanguageContext'
 
 /* ─── Sidebar Context ────────────────────────────────────────── */
 const SidebarContext = createContext({ collapsed: false, toggle: () => {} })
@@ -48,18 +49,18 @@ const roleBadgeColors: Record<string, string> = {
   DEALER_OPERATOR: 'bg-slate-100 text-slate-600',
 }
 
-function getPageContext(pathname: string): { section: string; title: string } {
-  if (pathname.startsWith('/dashboard')) return { section: 'Genel Bakış', title: 'Yönetici Özeti' }
-  if (pathname.startsWith('/company')) return { section: 'Kurumsal Ağ', title: 'Şirket Komuta Merkezi' }
-  if (/^\/dealers\/\d+/.test(pathname)) return { section: 'Kurumsal Ağ', title: 'Bayi Detay ve Cüzdan' }
-  if (pathname.startsWith('/dealers')) return { section: 'Kurumsal Ağ', title: 'Bayiler ve Ağ Yönetimi' }
-  if (pathname.startsWith('/transfers/new')) return { section: 'Fon Hareketi', title: 'B2B Bakiye Transferi' }
-  if (pathname.startsWith('/transfers/approvals')) return { section: 'Fon Hareketi', title: 'Maker–Checker Onay Masası' }
-  if (pathname.startsWith('/payments/top-up')) return { section: 'Fon Hareketi', title: 'Bakiye Yükleme ve Dağıtım' }
-  if (pathname.startsWith('/risk-rules')) return { section: 'Güvenlik', title: 'Risk ve Fraud Kuralları' }
-  if (pathname.startsWith('/reports')) return { section: 'Denetim', title: 'Raporlar, Mutabakat ve İz' }
-  if (pathname.startsWith('/account/security')) return { section: 'Hesap', title: 'Güvenlik ve 2FA Ayarları' }
-  return { section: 'PayGuard', title: 'B2B Finans Paneli' }
+function getPageContext(pathname: string, t: (k: string) => string): { section: string; title: string } {
+  if (pathname.startsWith('/dashboard')) return { section: t('page.sec.overview'), title: t('page.title.dashboard') }
+  if (pathname.startsWith('/company')) return { section: t('page.sec.network'), title: t('page.title.company') }
+  if (/^\/dealers\/\d+/.test(pathname)) return { section: t('page.sec.network'), title: t('page.title.dealerDetail') }
+  if (pathname.startsWith('/dealers')) return { section: t('page.sec.network'), title: t('page.title.dealers') }
+  if (pathname.startsWith('/transfers/new')) return { section: t('page.sec.funds'), title: t('page.title.transfer') }
+  if (pathname.startsWith('/transfers/approvals')) return { section: t('page.sec.funds'), title: t('page.title.approvals') }
+  if (pathname.startsWith('/payments/top-up')) return { section: t('page.sec.funds'), title: t('page.title.topup') }
+  if (pathname.startsWith('/risk-rules')) return { section: t('page.sec.security'), title: t('page.title.riskRules') }
+  if (pathname.startsWith('/reports')) return { section: t('page.sec.audit'), title: t('page.title.reports') }
+  if (pathname.startsWith('/account/security')) return { section: t('page.sec.account'), title: t('page.title.accountSecurity') }
+  return { section: 'PayGuard', title: t('page.title.default') }
 }
 
 type NavGroup = {
@@ -69,26 +70,26 @@ type NavGroup = {
 
 const navGroups: NavGroup[] = [
   {
-    label: 'Ana Menü',
+    label: 'nav.group.main',
     items: [
-      { to: '/dashboard', label: 'Özet', icon: LayoutDashboard, roles: ['SUPER_ADMIN', 'HQ_ADMIN', 'RISK_ADMIN', 'AUDITOR', 'DEALER_MANAGER', 'DEALER_OPERATOR'] },
-      { to: '/company', label: 'Şirket Merkezi', icon: Landmark, roles: ['SUPER_ADMIN', 'HQ_ADMIN', 'RISK_ADMIN', 'AUDITOR'] },
-      { to: '/dealers', label: 'Bayiler', icon: Building2, roles: ['SUPER_ADMIN', 'HQ_ADMIN', 'RISK_ADMIN', 'AUDITOR', 'DEALER_MANAGER', 'DEALER_OPERATOR'] },
+      { to: '/dashboard', label: 'nav.dashboard', icon: LayoutDashboard, roles: ['SUPER_ADMIN', 'HQ_ADMIN', 'RISK_ADMIN', 'AUDITOR', 'DEALER_MANAGER', 'DEALER_OPERATOR'] },
+      { to: '/company', label: 'nav.company', icon: Landmark, roles: ['SUPER_ADMIN', 'HQ_ADMIN', 'RISK_ADMIN', 'AUDITOR'] },
+      { to: '/dealers', label: 'nav.dealers', icon: Building2, roles: ['SUPER_ADMIN', 'HQ_ADMIN', 'RISK_ADMIN', 'AUDITOR', 'DEALER_MANAGER', 'DEALER_OPERATOR'] },
     ],
   },
   {
-    label: 'İşlemler',
+    label: 'nav.group.ops',
     items: [
-      { to: '/transfers/new', label: 'Transfer', icon: ArrowLeftRight, roles: ['SUPER_ADMIN', 'HQ_ADMIN', 'DEALER_MANAGER', 'DEALER_OPERATOR'] },
-      { to: '/transfers/approvals', label: 'Onay Masası', icon: ShieldCheck, roles: ['SUPER_ADMIN', 'HQ_ADMIN', 'RISK_ADMIN', 'AUDITOR', 'DEALER_MANAGER'] },
-      { to: '/payments/top-up', label: 'Bakiye Yükle', icon: CreditCard, roles: ['SUPER_ADMIN', 'HQ_ADMIN', 'DEALER_MANAGER', 'DEALER_OPERATOR'] },
+      { to: '/transfers/new', label: 'nav.transfer', icon: ArrowLeftRight, roles: ['SUPER_ADMIN', 'HQ_ADMIN', 'DEALER_MANAGER', 'DEALER_OPERATOR'] },
+      { to: '/transfers/approvals', label: 'nav.approvals', icon: ShieldCheck, roles: ['SUPER_ADMIN', 'HQ_ADMIN', 'RISK_ADMIN', 'AUDITOR', 'DEALER_MANAGER'] },
+      { to: '/payments/top-up', label: 'nav.topup', icon: CreditCard, roles: ['SUPER_ADMIN', 'HQ_ADMIN', 'DEALER_MANAGER', 'DEALER_OPERATOR'] },
     ],
   },
   {
-    label: 'Yönetim',
+    label: 'nav.group.gov',
     items: [
-      { to: '/risk-rules', label: 'Risk Kuralları', icon: ShieldAlert, roles: ['SUPER_ADMIN', 'HQ_ADMIN', 'RISK_ADMIN'] },
-      { to: '/reports', label: 'Raporlar', icon: FileText, roles: ['SUPER_ADMIN', 'HQ_ADMIN', 'RISK_ADMIN', 'AUDITOR'] },
+      { to: '/risk-rules', label: 'nav.riskRules', icon: ShieldAlert, roles: ['SUPER_ADMIN', 'HQ_ADMIN', 'RISK_ADMIN'] },
+      { to: '/reports', label: 'nav.reports', icon: FileText, roles: ['SUPER_ADMIN', 'HQ_ADMIN', 'RISK_ADMIN', 'AUDITOR'] },
     ],
   },
 ]
@@ -123,6 +124,7 @@ const SNOWFLAKES = Array.from({ length: 34 }, (_, i) => {
 
 export default function Layout() {
   const { user, logout } = useAuth()
+  const { t } = useLanguage()
   const navigate = useNavigate()
   const location = useLocation()
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -578,7 +580,7 @@ export default function Layout() {
                 <div key={group.label} className={groupIndex > 0 ? 'mt-5 border-t border-slate-100 pt-4' : ''}>
                   {!collapsed && (
                     <div className="mb-2 px-3 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
-                      {group.label}
+                      {t(group.label)}
                     </div>
                   )}
                   <div className="space-y-1">
@@ -588,7 +590,7 @@ export default function Layout() {
                         <NavLink
                           key={item.to}
                           to={item.to}
-                          title={collapsed ? item.label : undefined}
+                          title={collapsed ? t(item.label) : undefined}
                           className={({ isActive }) =>
                             `group relative flex items-center rounded-xl transition-all duration-150 ${
                               collapsed ? 'justify-center px-0 py-3' : 'gap-3 px-3.5 py-2.5'
@@ -607,7 +609,7 @@ export default function Layout() {
                               <Icon className={`h-[18px] w-[18px] shrink-0 transition-colors ${isActive ? 'text-white' : 'text-slate-400 group-hover:text-slate-700'}`} />
                               {!collapsed && (
                                 <>
-                                  <span className="text-sm font-medium">{item.label}</span>
+                                  <span className="text-sm font-medium">{t(item.label)}</span>
                                   {item.badge && item.badge > 0 && (
                                     <span className={`ml-auto flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-bold ${isActive ? 'bg-rose-500 text-white' : 'bg-rose-500 text-white'}`}>
                                       {item.badge}
@@ -620,7 +622,7 @@ export default function Layout() {
                               )}
                               {collapsed && (
                                 <span className="tooltip left-full ml-3 whitespace-nowrap">
-                                  {item.label}
+                                  {t(item.label)}
                                 </span>
                               )}
                             </>
@@ -662,7 +664,7 @@ export default function Layout() {
 
                 {/* Active Page Context (Section · Title) */}
                 {(() => {
-                  const ctx = getPageContext(location.pathname)
+                  const ctx = getPageContext(location.pathname, t)
                   return (
                     <div className="hidden sm:flex items-center gap-2.5 min-w-0">
                       <span className="inline-flex items-center rounded-md bg-copper-500/10 px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-copper-600 whitespace-nowrap">
@@ -707,6 +709,7 @@ export default function Layout() {
                 >
                   <SnowflakeIcon className="h-[18px] w-[18px]" />
                 </button>
+                <LanguageToggle className="hidden sm:inline-flex" />
                 <div className="relative" data-inbox-menu>
                   <button className="btn-icon relative" aria-label={`Bildirimler${unreadCount ? `, ${unreadCount} okunmamış` : ''}`} title="Bildirimler" onClick={() => { setInboxOpen((open) => !open); setSearchOpen(false) }} aria-expanded={inboxOpen}>
                     <Bell className="h-[18px] w-[18px]" />
