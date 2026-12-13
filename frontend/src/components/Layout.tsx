@@ -709,7 +709,7 @@ export default function Layout() {
                 >
                   <SnowflakeIcon className="h-[18px] w-[18px]" />
                 </button>
-                <LanguageToggle className="hidden sm:inline-flex" />
+                <LanguageToggle />
                 <div className="relative" data-inbox-menu>
                   <button className="btn-icon relative" aria-label={`Bildirimler${unreadCount ? `, ${unreadCount} okunmamış` : ''}`} title="Bildirimler" onClick={() => { setInboxOpen((open) => !open); setSearchOpen(false) }} aria-expanded={inboxOpen}>
                     <Bell className="h-[18px] w-[18px]" />

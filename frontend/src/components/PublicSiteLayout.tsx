@@ -47,7 +47,7 @@ export default function PublicSiteLayout() {
             </span>
             <span>
               <strong className="block font-display text-[19px] font-semibold leading-tight tracking-tight text-[#0C1118]">
-                PayGuard<span className="font-normal text-[#1E40AF]"> Platform</span>
+                PayGuard
               </strong>
               <small className="mt-0.5 block text-[9px] font-bold uppercase tracking-[0.14em] text-[#3B526B]">
                 {t('pub.brandTag')}
@@ -88,16 +88,19 @@ export default function PublicSiteLayout() {
             </Link>
           </div>
 
-          <button
-            ref={menuButtonRef}
-            type="button"
+          <div className="flex items-center gap-2 lg:hidden">
+            <LanguageToggle />
+            <button
+              ref={menuButtonRef}
+              type="button"
             onClick={() => setMobileMenu((open) => !open)}
             aria-label={mobileMenu ? 'Menüyü kapat' : 'Menüyü aç'}
             aria-expanded={mobileMenu}
             className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#172430]/15 bg-[#F2F7FF] text-[#172430] lg:hidden"
           >
             {mobileMenu ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+            </button>
+          </div>
         </div>
 
         {mobileMenu && (

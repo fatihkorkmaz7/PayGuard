@@ -29,29 +29,31 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 MAX_FAILED_ATTEMPTS = 5
 LOCKOUT_MINUTES = 15
 
-# IP bazlı kayan pencere rate limiter (kurum doğrulama brute-force koruması)
+# IP bazlı kayan pencere rate limiter (brute-force & credential stuffing koruması)
 VERIFY_RATE_LIMIT = 10
-VERIFY_WINDOW_SECONDS = 300
+LOGIN_IP_RATE_LIMIT = 20
+RATE_WINDOW_SECONDS = 300
 _verify_attempts: dict[str, list[datetime]] = defaultdict(list)
+_login_ip_attempts: dict[str, list[datetime]] = defaultdict(list)
 
 
-def _check_verify_rate_limit(ip: str) -> None:
+def _check_rate_limit(store: dict[str, list[datetime]], key: str, limit: int) -> None:
     now = datetime.now(timezone.utc)
-    cutoff = now - timedelta(seconds=VERIFY_WINDOW_SECONDS)
-    recent = [ts for ts in _verify_attempts[ip] if ts > cutoff]
-    if len(recent) >= VERIFY_RATE_LIMIT:
+    cutoff = now - timedelta(seconds=RATE_WINDOW_SECONDS)
+    recent = [ts for ts in store[key] if ts > cutoff]
+    if len(recent) >= limit:
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="Çok fazla doğrulama denemesi yaptınız. Lütfen birkaç dakika sonra tekrar deneyin.",
+            detail="Çok fazla deneme yaptınız. Lütfen birkaç dakika sonra tekrar deneyin.",
         )
     recent.append(now)
-    _verify_attempts[ip] = recent
+    store[key] = recent
 
 
 @router.post("/verify-company", response_model=VerifyCompanyResponse)
 async def verify_company(payload: VerifyCompanyRequest, request: Request, db: AsyncSession = Depends(get_db)):
     client_ip = request.client.host if request.client else "unknown"
-    _check_verify_rate_limit(client_ip)
+    _check_rate_limit(_verify_attempts, client_ip, VERIFY_RATE_LIMIT)
 
     company_result = await db.execute(
         select(Company).where(func.upper(Company.company_code) == payload.company_code.strip().upper())
@@ -72,6 +74,9 @@ async def verify_company(payload: VerifyCompanyRequest, request: Request, db: As
 
 @router.post("/login", response_model=TokenResponse)
 async def login(payload: LoginRequest, request: Request, db: AsyncSession = Depends(get_db)):
+    client_ip = request.client.host if request.client else "unknown"
+    _check_rate_limit(_login_ip_attempts, client_ip, LOGIN_IP_RATE_LIMIT)
+
     company_result = await db.execute(select(Company).where(func.upper(Company.company_code) == payload.company_code.strip().upper()))
     company = company_result.scalar_one_or_none()
     if not company or company.status != CompanyStatus.ACTIVE:

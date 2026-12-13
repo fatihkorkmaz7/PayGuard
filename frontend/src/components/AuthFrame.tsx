@@ -28,7 +28,7 @@ export default function AuthFrame({
           </span>
           <span>
             <strong className="block font-display text-2xl font-semibold tracking-tight text-[#0C1118]">
-              PayGuard<span className="font-normal text-[#1E40AF]"> Platform</span>
+              PayGuard
             </strong>
             <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#3B526B]">
               {t('auth.platformSub')}

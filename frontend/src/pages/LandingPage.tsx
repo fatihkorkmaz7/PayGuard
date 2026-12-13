@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useLanguage } from '../i18n/LanguageContext'
 import {
   AlertTriangle,
   ArrowRight,
@@ -107,6 +108,7 @@ const HOME_STEPS = [
 ] as const
 
 export default function LandingPage() {
+  const { t } = useLanguage()
   const [simAmount, setSimAmount] = useState(65000)
   const simStatus =
     simAmount > 150000
@@ -148,15 +150,13 @@ export default function LandingPage() {
         <div className="relative mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-10">
           {/* Ortalanmış Başlık & Aksiyonlar */}
           <div className="mx-auto max-w-3xl text-center">
-            <Eyebrow>B2B FİNANS VE BAYİ CÜZDAN PLATFORMU</Eyebrow>
+            <Eyebrow>{t('land.eyebrow')}</Eyebrow>
             <h1 className="mt-5 font-display text-4xl font-medium leading-[1.06] tracking-[-0.025em] text-slate-950 sm:text-5xl lg:text-[3.75rem]">
-              Kontrollü transferler.{' '}
-              <span className="text-[#1E40AF]">Şeffaf bir bayi ağı.</span>
+              {t('land.h1a')}{' '}
+              <span className="text-[#1E40AF]">{t('land.h1b')}</span>
             </h1>
             <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-slate-600 sm:text-[17px]">
-              Çok şubeli işletmelerde bayi cüzdan bakiyelerinden izinli B2B transferlere,
-              çift onay süreçlerinden SHA-256 denetim zincirine kadar tüm finansal
-              operasyonları tek merkezden yönetin.
+              {t('land.sub')}
             </p>
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
@@ -164,14 +164,14 @@ export default function LandingPage() {
                 to="/login"
                 className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#0C1118] bg-[#172430] px-6 py-3 text-sm font-semibold text-[#EDF4FF] shadow-[0_10px_26px_-6px_rgba(12,17,24,0.45)] transition hover:-translate-y-0.5 hover:bg-[#1E3A5F]"
               >
-                Finans portalına giriş
+                {t('land.ctaLogin')}
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 to="/platform"
                 className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#172430]/25 bg-[#DCEBFE]/90 px-6 py-3 text-sm font-semibold text-[#0C1118] shadow-sm backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-[#172430]/50 hover:bg-[#C7DFFD]"
               >
-                Platformu keşfedin
+                {t('land.ctaExplore')}
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
@@ -184,11 +184,11 @@ export default function LandingPage() {
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#172430]/12 bg-[#E2EDFD]/75 px-5 py-3.5">
                 <span className="inline-flex items-center gap-2.5 text-xs font-bold text-slate-900">
                   <Landmark className="h-4 w-4 text-[#1E40AF]" />
-                  PayGuard <span className="font-medium text-slate-500">/ Türkiye Merkez & Bayi Ağı Haritası</span>
+                  PayGuard <span className="font-medium text-slate-500">{t('land.mapTitle')}</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-[#38BDF8]/35 bg-[#DCEBFE] px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.1em] text-[#0369A1]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#DCEBFE]0" />
-                  CANLI AĞ HARİTASI · 50 ŞUBE
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#0284C7]" />
+                  {t('land.mapBadge')}
                 </span>
               </div>
 
@@ -199,18 +199,18 @@ export default function LandingPage() {
               <div className="grid grid-cols-1 divide-y divide-[#172430]/10 border-t border-[#172430]/10 bg-[#E7F0FD]/70 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
                 <div className="px-6 py-4">
                   <strong className="block font-sans text-lg font-bold text-slate-950 tabular-nums">
-                    50+ Şube · 25+ Şehir
+                    {t('land.stat1Title')}
                   </strong>
                   <span className="text-xs text-slate-500">
-                    Tek merkezden izlenen canlı bayi cüzdanları
+                    {t('land.stat1Sub')}
                   </span>
                 </div>
                 <div className="px-6 py-4">
                   <strong className="block font-sans text-lg font-bold text-slate-950 tabular-nums">
-                    50.000 ₺ Eşik
+                    {t('land.stat2Title')}
                   </strong>
                   <span className="text-xs text-slate-500">
-                    Otomatik Maker–Checker çift onay koruması
+                    {t('land.stat2Sub')}
                   </span>
                 </div>
                 <div className="px-6 py-4">

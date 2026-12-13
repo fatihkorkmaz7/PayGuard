@@ -16,6 +16,20 @@ const translations: Record<Language, Record<string, string>> = {
     'pub.workspace': 'Çalışma alanı',
     'pub.portalLogin': 'Portala giriş',
 
+    // Landing Hero & Map
+    'land.eyebrow': 'B2B FİNANS VE BAYİ CÜZDAN YÖNETİMİ',
+    'land.h1a': 'Kontrollü transferler.',
+    'land.h1b': 'Şeffaf bir bayi ağı.',
+    'land.sub': 'Çok şubeli işletmelerde bayi cüzdan bakiyelerinden izinli B2B transferlere, çift onay süreçlerinden SHA-256 denetim zincirine kadar tüm finansal operasyonları tek merkezden yönetin.',
+    'land.ctaLogin': 'Finans portalına giriş',
+    'land.ctaExplore': 'Sistemi keşfedin',
+    'land.mapTitle': '/ Türkiye Merkez & Bayi Ağı Haritası',
+    'land.mapBadge': 'CANLI AĞ HARİTASI · 50 ŞUBE',
+    'land.stat1Title': '50+ Şube · 25+ Şehir',
+    'land.stat1Sub': 'Tek merkezden izlenen canlı bayi cüzdanları',
+    'land.stat2Title': '50.000 ₺ Eşik',
+    'land.stat2Sub': 'Otomatik Maker–Checker çift onay koruması',
+
     // AuthFrame
     'auth.platformSub': 'Finans Operasyon Platformu',
     'auth.heroTitle1': 'Finansal operasyonlarınız,',
@@ -111,6 +125,20 @@ const translations: Record<Language, Record<string, string>> = {
     'pub.faq': 'FAQ',
     'pub.workspace': 'Workspace',
     'pub.portalLogin': 'Portal Sign In',
+
+    // Landing Hero & Map
+    'land.eyebrow': 'B2B TREASURY & DEALER WALLET MANAGEMENT',
+    'land.h1a': 'Controlled transfers.',
+    'land.h1b': 'A transparent dealer network.',
+    'land.sub': 'Manage dealer wallet balances, whitelisted B2B transfers, dual-control approvals, and SHA-256 audit trails from a single command center.',
+    'land.ctaLogin': 'Sign in to portal',
+    'land.ctaExplore': 'Explore system',
+    'land.mapTitle': '/ Turkey HQ & Dealer Network Map',
+    'land.mapBadge': 'LIVE NETWORK MAP · 50 BRANCHES',
+    'land.stat1Title': '50+ Branches · 25+ Cities',
+    'land.stat1Sub': 'Live dealer wallets monitored from HQ',
+    'land.stat2Title': '₺50,000 Threshold',
+    'land.stat2Sub': 'Automatic Maker–Checker dual approval',
 
     // AuthFrame
     'auth.platformSub': 'Financial Operations Platform',
@@ -238,16 +266,16 @@ export function LanguageToggle({ className = '' }: { className?: string }) {
     <div
       role="group"
       aria-label="Dil seçimi / Language selector"
-      className={`inline-flex items-center gap-0.5 rounded-xl border border-[#172430]/15 bg-white/80 p-0.5 text-xs font-bold shadow-sm backdrop-blur-sm ${className}`}
+      className={`inline-flex shrink-0 items-center rounded-full border border-[#172430]/15 bg-[#DCEBFE]/70 p-1 text-[11px] font-bold tracking-wide shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-md ${className}`}
     >
-      <Globe className="mx-1.5 h-3.5 w-3.5 text-slate-400" />
+      <Globe className="ml-1.5 mr-1 h-3.5 w-3.5 shrink-0 text-[#1E40AF]" />
       <button
         type="button"
         onClick={() => setLang('tr')}
-        className={`rounded-lg px-2 py-1 transition ${
+        className={`min-w-[30px] rounded-full px-2.5 py-1 transition-all duration-150 ${
           lang === 'tr'
-            ? 'bg-[#172430] text-white shadow-sm'
-            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+            ? 'bg-[#172430] text-[#EDF4FF] shadow-[0_3px_10px_-2px_rgba(12,17,24,0.45)]'
+            : 'text-[#334155] hover:bg-white/60 hover:text-[#0C1118]'
         }`}
       >
         TR
@@ -255,10 +283,10 @@ export function LanguageToggle({ className = '' }: { className?: string }) {
       <button
         type="button"
         onClick={() => setLang('en')}
-        className={`rounded-lg px-2 py-1 transition ${
+        className={`min-w-[30px] rounded-full px-2.5 py-1 transition-all duration-150 ${
           lang === 'en'
-            ? 'bg-[#172430] text-white shadow-sm'
-            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+            ? 'bg-[#172430] text-[#EDF4FF] shadow-[0_3px_10px_-2px_rgba(12,17,24,0.45)]'
+            : 'text-[#334155] hover:bg-white/60 hover:text-[#0C1118]'
         }`}
       >
         EN

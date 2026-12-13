@@ -42,6 +42,10 @@ function MapFlyController({ target, resetTick }: { target: PublicMapDealer | nul
   const map = useMap()
 
   useEffect(() => {
+    map.fitBounds(TURKEY_BOUNDS, { padding: [14, 14] })
+  }, [map])
+
+  useEffect(() => {
     if (target) {
       map.flyTo([target.latitude, target.longitude], Math.max(map.getZoom(), 8), {
         duration: 0.75,
@@ -52,7 +56,7 @@ function MapFlyController({ target, resetTick }: { target: PublicMapDealer | nul
 
   useEffect(() => {
     if (resetTick > 0) {
-      map.flyTo(TURKEY_CENTER, 6, { duration: 0.7 })
+      map.fitBounds(TURKEY_BOUNDS, { padding: [14, 14], animate: true })
     }
   }, [resetTick, map])
 
@@ -161,16 +165,16 @@ export default function PublicTurkeyMap({ height = 500 }: Props) {
       </div>
 
       {/* Harita Alanı + Yüzen Glassmorphism Bilgi Kartları */}
-      <div className="relative z-0 w-full bg-[#eef3f7]">
+      <div className="relative z-0 h-[320px] w-full bg-[#eef3f7] sm:h-[440px] lg:h-[540px]">
         <MapContainer
           center={TURKEY_CENTER}
-          zoom={6}
-          minZoom={6}
+          zoom={5}
+          minZoom={4}
           maxZoom={11}
           maxBounds={TURKEY_BOUNDS}
-          maxBoundsViscosity={1.0}
+          maxBoundsViscosity={0.9}
           scrollWheelZoom={false}
-          style={{ height: `${height}px`, width: '100%' }}
+          style={{ height: '100%', width: '100%' }}
         >
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
@@ -199,7 +203,7 @@ export default function PublicTurkeyMap({ height = 500 }: Props) {
         </MapContainer>
 
         {/* Sol Alt: Seçili Şirket / Şube Kartı (Sadece Ad & Şehir, Yönlendirme Yok) */}
-        <div className="pointer-events-none absolute bottom-4 left-4 z-[400] max-w-xs sm:max-w-sm">
+        <div className="pointer-events-none absolute bottom-2.5 left-2.5 right-2.5 z-[400] sm:bottom-4 sm:left-4 sm:right-auto sm:max-w-sm">
           {selected ? (
             <div className="pointer-events-auto flex items-start gap-3 rounded-2xl border border-white/70 bg-white/92 p-3.5 shadow-[0_16px_40px_-14px_rgba(12,17,24,0.32)] backdrop-blur-md">
               <span
