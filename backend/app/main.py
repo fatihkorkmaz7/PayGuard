@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
 
 from .config import settings
 from .database import Base, engine
@@ -15,6 +16,10 @@ async def lifespan(app: FastAPI):
     # Dev convenience: create tables if they don't exist. Use Alembic in production.
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        try:
+            await conn.execute(text("ALTER TABLE companies ADD COLUMN access_key_hash VARCHAR(255)"))
+        except Exception:
+            pass
     yield
 
 

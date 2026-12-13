@@ -407,7 +407,7 @@ export const PUBLIC_MAP_DEALERS: PublicMapDealer[] = [
   },
   {
     "id": 45,
-    "name": "Dicle Çüngüş Merkez",
+    "name": "Çüngüş Şubesi",
     "city": "Diyarbakır",
     "latitude": 38.2094,
     "longitude": 39.2869,

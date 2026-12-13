@@ -11,10 +11,9 @@ venv/
 .env
 .env.local
 
-# DB / local (yalnizca hazir seed'li backend/db/payguard_local.db GitHub ile senkronize edilir)
+# DB / local (veritabanı dosyaları GitHub'a gönderilmez; canlıda Supabase, yerelde python -m app.seed kullanılır)
 *.sqlite3
 *.db
-!backend/db/payguard_local.db
 
 # Test / coverage
 .pytest_cache/

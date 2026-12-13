@@ -32,6 +32,9 @@ from .models import (
 )
 from .security import hash_password
 
+# Sabit 16 karakterli güçlü şirket özel parolası (MEGA)
+MEGA_COMPANY_PASSCODE = "PgM3g@9#K2x!7QvR"
+
 TURKEY_CITY_COORDS: dict[str, tuple[float, float]] = {
     "İstanbul": (41.0082, 28.9784),
     "Ankara": (39.9334, 32.8597),
@@ -154,6 +157,8 @@ async def seed() -> None:
         existing = await db.execute(select(Company).where(Company.company_code == "MEGA"))
         existing_company = existing.scalar_one_or_none()
         if existing_company:
+            if not existing_company.access_key_hash:
+                existing_company.access_key_hash = hash_password(MEGA_COMPANY_PASSCODE)
             # Complete partial/older installations without overwriting existing dealer data.
             dealers_result = await db.execute(select(Dealer).where(Dealer.company_id == existing_company.id))
             dealers_by_code = {dealer.dealer_code: dealer for dealer in dealers_result.scalars().all()}
@@ -369,6 +374,7 @@ async def seed() -> None:
             company_code="MEGA",
             name="MegaGross Perakende A.Ş.",
             tax_number="1234567890",
+            access_key_hash=hash_password(MEGA_COMPANY_PASSCODE),
             status=CompanyStatus.ACTIVE,
         )
         db.add(company)

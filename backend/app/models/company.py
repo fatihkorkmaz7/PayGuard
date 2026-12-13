@@ -14,6 +14,7 @@ class Company(Base):
     company_code: Mapped[str] = mapped_column(String(32), unique=True, nullable=False, index=True)
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     tax_number: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    access_key_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)
     status: Mapped[CompanyStatus] = mapped_column(
         Enum(CompanyStatus, name="company_status"), nullable=False, default=CompanyStatus.ACTIVE
     )

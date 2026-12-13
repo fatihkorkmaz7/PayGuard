@@ -1,231 +1,289 @@
 import { FormEvent, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { AlertCircle, ArrowRight, Check, Eye, EyeOff, Users } from 'lucide-react'
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  Building2,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Lock,
+  Mail,
+  ShieldCheck,
+} from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
 import { apiErrorMessage } from '../api/client'
 import AuthFrame from '../components/AuthFrame'
 
-const teamMembers = [
-  {
-    name: 'Fatih Korkmaz',
-    role: 'SUPER_ADMIN',
-    roleTitle: 'Süper Yönetici',
-    email: 'fatih.korkmaz@megagross.com',
-    password: 'Admin123!',
-  },
-  {
-    name: 'Emre İleri',
-    role: 'RISK_ADMIN',
-    roleTitle: 'Risk Yöneticisi',
-    email: 'emre.ileri@megagross.com',
-    password: 'Risk123!',
-  },
-  {
-    name: 'Ömer Faruk Karageriş',
-    role: 'AUDITOR',
-    roleTitle: 'Baş Denetçi',
-    email: 'omer.karageris@megagross.com',
-    password: 'Audit123!',
-  },
-  {
-    name: 'Yusuf Dünya',
-    role: 'DEALER_MANAGER',
-    roleTitle: 'Bayi Müdürü',
-    email: 'yusuf.dunya@megagross.com',
-    password: 'Bayi123!',
-  },
-  {
-    name: 'Yusuf Aykut',
-    role: 'DEALER_OPERATOR',
-    roleTitle: 'Bayi Operatörü',
-    email: 'yusuf.aykut@megagross.com',
-    password: 'Bayi123!',
-  },
-  {
-    name: 'Furkan Mehmet Ünal',
-    role: 'DEALER_OPERATOR',
-    roleTitle: 'Normal Kullanıcı',
-    email: 'furkan.unal@megagross.com',
-    password: 'Bayi123!',
-  },
-]
-
 export default function LoginPage() {
-  const { login } = useAuth()
+  const { verifyCompany, login } = useAuth()
   const navigate = useNavigate()
-  const [companyCode, setCompanyCode] = useState('MEGA')
-  const [email, setEmail] = useState('fatih.korkmaz@megagross.com')
-  const [password, setPassword] = useState('Admin123!')
+
+  const [step, setStep] = useState<1 | 2>(1)
+  const [companyCode, setCompanyCode] = useState('')
+  const [companyPasscode, setCompanyPasscode] = useState('')
+  const [verifiedCompanyName, setVerifiedCompanyName] = useState<string | null>(null)
+
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+
+  const [showCompanyPasscode, setShowCompanyPasscode] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
-  const [selectedUser, setSelectedUser] = useState<string>('fatih.korkmaz@megagross.com')
-  const [showPassword, setShowPassword] = useState(false)
 
-  const onSubmit = async (e: FormEvent) => {
+  const handleVerifyCompany = async (e: FormEvent) => {
     e.preventDefault()
     setError(null)
     setLoading(true)
     try {
-      await login(companyCode.trim(), email.trim(), password)
-      navigate('/dashboard')
+      const result = await verifyCompany(companyCode.trim(), companyPasscode)
+      setCompanyCode(result.company_code)
+      setVerifiedCompanyName(result.company_name)
+      setStep(2)
     } catch (err: unknown) {
-      setError(apiErrorMessage(err, 'Giriş başarısız. Şirket kodu ve kullanıcı bilgilerinizi kontrol edin.'))
+      setError(
+        apiErrorMessage(
+          err,
+          'Kurum doğrulaması başarısız. Şirket kodu ve 16 haneli şirket özel parolasını kontrol edin.'
+        )
+      )
     } finally {
       setLoading(false)
     }
   }
 
-  const applyTeamMember = (member: (typeof teamMembers)[0]) => {
-    setCompanyCode('MEGA')
-    setEmail(member.email)
-    setPassword(member.password)
-    setSelectedUser(member.email)
+  const handleUserLogin = async (e: FormEvent) => {
+    e.preventDefault()
     setError(null)
+    setLoading(true)
+    try {
+      await login(companyCode.trim(), companyPasscode, email.trim(), password)
+      navigate('/dashboard')
+    } catch (err: unknown) {
+      setError(apiErrorMessage(err, 'Yetkili girişi başarısız. E-posta adresinizi ve parolanızı kontrol edin.'))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleBackToCompanyStep = () => {
+    setStep(1)
+    setError(null)
+    setPassword('')
   }
 
   return (
     <AuthFrame
       title="Çalışma Alanına Giriş"
-      subtitle="Şirket kodu, yetkili e-posta ve parolanızla güvenli oturum başlatın."
+      subtitle="İki adımlı kurumsal doğrulama ile güvenli oturum başlatın."
     >
-      <form onSubmit={onSubmit} className="space-y-4">
-        {error && (
-          <div className="alert-error" role="alert">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
-            <div className="text-xs leading-relaxed">
-              {error}
-              <p className="mt-1 text-rose-600/80">
-                Şirket kodunun MEGA olduğuna ve seçtiğiniz hesabın parolasını kullandığınıza emin olun.
-              </p>
-            </div>
-          </div>
-        )}
+      {/* 2-Step Progress Bar */}
+      <div className="mb-5 grid grid-cols-2 gap-2.5">
+        <div
+          className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+            step === 1
+              ? 'border-[#2563EB]/40 bg-[#EFF6FF] text-[#1E3A8A]'
+              : 'border-emerald-200 bg-emerald-50/70 text-emerald-800'
+          }`}
+        >
+          {step > 1 ? (
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+          ) : (
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#2563EB] text-[11px] font-bold text-white">
+              1
+            </span>
+          )}
+          <span className="truncate">Kurum Doğrulama</span>
+        </div>
 
-        <div className="grid gap-3.5 sm:grid-cols-[135px_1fr]">
+        <div
+          className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+            step === 2
+              ? 'border-[#2563EB]/40 bg-[#EFF6FF] text-[#1E3A8A]'
+              : 'border-slate-200/80 bg-slate-50/70 text-slate-400'
+          }`}
+        >
+          <span
+            className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
+              step === 2 ? 'bg-[#2563EB] text-white' : 'bg-slate-200 text-slate-500'
+            }`}
+          >
+            2
+          </span>
+          <span className="truncate">Yetkili Girişi</span>
+        </div>
+      </div>
+
+      {error && (
+        <div className="alert-error mb-4" role="alert">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+          <div className="text-xs leading-relaxed">{error}</div>
+        </div>
+      )}
+
+      {step === 1 ? (
+        <form onSubmit={handleVerifyCompany} className="space-y-4" autoComplete="off">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600">
+            <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-600">
+              <Building2 className="h-3.5 w-3.5 text-slate-400" />
               Şirket Kodu
             </label>
             <input
               className="field !border-[#172430]/15 !bg-[#F8FBFF] font-bold uppercase tracking-wide focus:!border-[#2563EB] focus:!ring-[#3B82F6]/20"
-              autoComplete="organization"
+              name="company_code"
+              autoComplete="off"
               value={companyCode}
               onChange={(e) => setCompanyCode(e.target.value.toUpperCase())}
-              placeholder="MEGA"
+              placeholder="Şirket kodunuzu girin"
               required
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600">
+            <div className="mb-1.5 flex items-center justify-between">
+              <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-600">
+                <KeyRound className="h-3.5 w-3.5 text-slate-400" />
+                Şirket Özel Parolası
+              </label>
+              <span className="text-[11px] font-medium text-slate-400">16 Karakter</span>
+            </div>
+            <div className="relative">
+              <input
+                type={showCompanyPasscode ? 'text' : 'password'}
+                className="field !border-[#172430]/15 !bg-[#F8FBFF] pr-11 font-mono tracking-wider focus:!border-[#2563EB] focus:!ring-[#3B82F6]/20"
+                name="company_passcode"
+                autoComplete="off"
+                value={companyPasscode}
+                onChange={(e) => setCompanyPasscode(e.target.value)}
+                placeholder="16 haneli şirket özel parolası"
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowCompanyPasscode((visible) => !visible)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 transition hover:bg-[#DCEBFE]/70 hover:text-[#1E40AF]"
+                aria-label={showCompanyPasscode ? 'Şirket parolasını gizle' : 'Şirket parolasını göster'}
+              >
+                {showCompanyPasscode ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading || !companyCode.trim() || !companyPasscode}
+            className="btn-primary mt-2 w-full justify-center py-3 text-sm font-semibold"
+          >
+            {loading ? (
+              'Kurum Doğrulanıyor...'
+            ) : (
+              <>
+                Kurumu Doğrula ve Devam Et
+                <ArrowRight className="h-4 w-4" />
+              </>
+            )}
+          </button>
+        </form>
+      ) : (
+        <form onSubmit={handleUserLogin} className="space-y-4" autoComplete="off">
+          {/* Verified company badge */}
+          <div className="flex items-center justify-between rounded-xl border border-emerald-200/80 bg-emerald-50/70 px-3.5 py-2.5">
+            <div className="flex items-center gap-2.5">
+              <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" />
+              <div className="leading-tight">
+                <p className="text-xs font-bold text-emerald-950">{verifiedCompanyName || companyCode}</p>
+                <p className="text-[11px] font-medium text-emerald-700">Kurum kodu: {companyCode}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleBackToCompanyStep}
+              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Değiştir
+            </button>
+          </div>
+
+          <div>
+            <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-600">
+              <Mail className="h-3.5 w-3.5 text-slate-400" />
               Yetkili E-posta Adresi
             </label>
             <input
               type="email"
               className="field !border-[#172430]/15 !bg-[#F8FBFF] focus:!border-[#2563EB] focus:!ring-[#3B82F6]/20"
-              autoComplete="username"
+              name="email"
+              autoComplete="off"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="ad.soyad@megagross.com"
+              placeholder="yetkili@sirketiniz.com"
               required
             />
           </div>
-        </div>
 
-        <div>
-          <div className="mb-1.5 flex items-center justify-between">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
-              Parola
-            </label>
-            <Link to="/reset-password" className="text-xs font-semibold text-[#1E40AF] hover:text-[#2563EB] hover:underline">
-              Şifremi unuttum
-            </Link>
-          </div>
-          <div className="relative">
-            <input
-              type={showPassword ? 'text' : 'password'}
-              className="field !border-[#172430]/15 !bg-[#F8FBFF] pr-11 focus:!border-[#2563EB] focus:!ring-[#3B82F6]/20"
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••••••"
-              required
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword((visible) => !visible)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 transition hover:bg-[#DCEBFE]/70 hover:text-[#1E40AF]"
-              aria-label={showPassword ? 'Parolayı gizle' : 'Parolayı göster'}
-            >
-              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-            </button>
-          </div>
-        </div>
-
-        <button
-          type="submit"
-          disabled={loading}
-          className="inline-flex w-full items-center justify-center rounded-xl border border-[#60A5FA]/70 bg-gradient-to-r from-[#3B82F6] to-[#0EA5E9] py-3 text-sm font-semibold text-white shadow-[0_8px_20px_-6px_rgba(59,130,246,0.4)] transition hover:-translate-y-0.5 hover:from-[#2563EB] hover:to-[#0284C7] disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {loading ? (
-            <span className="flex items-center justify-center gap-2">
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-              Doğrulanıyor...
-            </span>
-          ) : (
-            <span className="flex items-center justify-center gap-2">
-              Giriş Yap <ArrowRight className="h-4 w-4" />
-            </span>
-          )}
-        </button>
-      </form>
-
-      {/* Demo Ekibi Hızlı Seçim */}
-      <div className="mt-5 border-t border-[#172430]/12 pt-4">
-        <div className="mb-2.5 flex items-center justify-between">
-          <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#172430]">
-            <Users className="h-3.5 w-3.5 text-[#1E40AF]" />
-            Demo ekibiyle oturum aç
-          </span>
-          <span className="rounded-full border border-[#1E40AF]/15 bg-[#DCEBFE] px-2.5 py-0.5 text-xs font-semibold text-[#1E40AF]">
-            6 hesap
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {teamMembers.map((member) => {
-            const isSelected = selectedUser === member.email
-            return (
-              <button
-                key={member.email}
-                type="button"
-                onClick={() => applyTeamMember(member)}
-                className={`group relative rounded-xl border px-3 py-2.5 text-left transition-all ${
-                  isSelected
-                    ? 'border-[#2563EB]/55 bg-[#DCEBFE]/80 shadow-sm ring-1 ring-[#3B82F6]/30'
-                    : 'border-[#172430]/12 bg-[#EDF4FF]/65 hover:border-[#1E40AF]/30 hover:bg-[#E7F0FD]'
-                }`}
+          <div>
+            <div className="mb-1.5 flex items-center justify-between">
+              <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-600">
+                <Lock className="h-3.5 w-3.5 text-slate-400" />
+                Yetkili Parolası
+              </label>
+              <Link
+                to="/reset-password"
+                className="text-xs font-semibold text-[#1E40AF] hover:text-[#2563EB] hover:underline"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="block truncate text-sm font-bold text-[#0C1118]">{member.name}</span>
-                  {isSelected && <Check className="h-4 w-4 shrink-0 text-[#1E40AF]" />}
-                </div>
-                <span className="mt-0.5 block truncate text-xs font-semibold text-[#1E40AF]">
-                  {member.roleTitle}
-                </span>
-                <span className="mt-0.5 block truncate text-xs text-slate-500">
-                  {member.email}
-                </span>
+                Şifremi unuttum
+              </Link>
+            </div>
+            <div className="relative">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                className="field !border-[#172430]/15 !bg-[#F8FBFF] pr-11 focus:!border-[#2563EB] focus:!ring-[#3B82F6]/20"
+                name="password"
+                autoComplete="off"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Yetkili parolanızı girin"
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((visible) => !visible)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 transition hover:bg-[#DCEBFE]/70 hover:text-[#1E40AF]"
+                aria-label={showPassword ? 'Parolayı gizle' : 'Parolayı göster'}
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
-            )
-          })}
-        </div>
-      </div>
+            </div>
+          </div>
 
-      {/* Alt Bilgi */}
-      <div className="mt-4 flex items-center justify-between border-t border-[#172430]/10 pt-3.5 text-xs font-medium text-slate-500">
-        <span>Doğrudan kurumsal oturum girişi aktif</span>
-        <Link to="/reset-password" className="font-semibold text-[#1E40AF] hover:text-[#2563EB] hover:underline">
+          <button
+            type="submit"
+            disabled={loading || !email.trim() || !password}
+            className="btn-primary mt-2 w-full justify-center py-3 text-sm font-semibold"
+          >
+            {loading ? (
+              'Oturum Açılıyor...'
+            ) : (
+              <>
+                Güvenli Oturum Aç
+                <ArrowRight className="h-4 w-4" />
+              </>
+            )}
+          </button>
+        </form>
+      )}
+
+      {/* Footer */}
+      <div className="mt-6 flex items-center justify-between border-t border-slate-200/80 pt-4 text-xs text-slate-500">
+        <span className="inline-flex items-center gap-1.5">
+          <ShieldCheck className="h-3.5 w-3.5 text-[#1E40AF]" />
+          2 Adımlı Kurumsal Doğrulama
+        </span>
+        <Link to="/reset-password" className="font-semibold text-[#1E40AF] hover:underline">
           Parola yenile →
         </Link>
       </div>

@@ -36,7 +36,7 @@ export default function TopupPage() {
   const [walletId, setWalletId] = useState('')
   const [amount, setAmount] = useState('25000')
   const [cardHolder, setCardHolder] = useState('FATİH KORKMAZ')
-  const [cardNumber, setCardNumber] = useState('5421 8840 3102 9824')
+  const [cardNumber, setCardNumber] = useState('9792 8840 3102 9824')
   const [cardExpiry, setCardExpiry] = useState('08/28')
   const [cardCvv, setCardCvv] = useState('842')
   const [cvvFocused, setCvvFocused] = useState(false)
@@ -81,8 +81,8 @@ export default function TopupPage() {
 
   const cardBrand = useMemo(() => {
     const clean = cardNumber.replace(/\D/g, '')
+    if (clean.startsWith('9') || clean.startsWith('65')) return 'TROY'
     if (clean.startsWith('4')) return 'VISA'
-    if (clean.startsWith('9')) return 'TROY'
     return 'MASTERCARD'
   }, [cardNumber])
 
@@ -467,50 +467,55 @@ export default function TopupPage() {
 
         {/* SAĞ: GERÇEKÇİ KURUMSAL KART + BAKİYE ÖZETİ + GÜVENLİK */}
         <aside className="space-y-5 lg:sticky lg:top-24">
-          {/* Interactive Front/Back Corporate Card (click to flip) */}
+          {/* Interactive Front/Back Premium TROY Corporate Card (click to flip) */}
           <div
             onClick={() => setCvvFocused((v) => !v)}
             role="button"
             tabIndex={0}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setCvvFocused((v) => !v) }}
             title="Kartın ön/arka yüzünü çevirmek için tıklayın"
-            className="group relative cursor-pointer select-none overflow-hidden rounded-[22px] bg-gradient-to-br from-[#0b1320] via-[#13382f] to-[#1e493e] p-7 text-white shadow-[0_24px_60px_-20px_rgba(12,17,24,0.52)] ring-1 ring-white/15 transition-transform duration-300 hover:-translate-y-0.5"
+            className="group relative cursor-pointer select-none overflow-hidden rounded-[22px] bg-gradient-to-br from-[#060b14] via-[#0c1b2e] to-[#082633] p-7 text-white shadow-[0_28px_70px_-18px_rgba(4,12,24,0.65)] ring-1 ring-amber-200/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_32px_76px_-18px_rgba(6,182,212,0.28)]"
           >
-            <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-copper-500/25 blur-2xl" />
-            <div className="pointer-events-none absolute -bottom-16 -left-10 h-48 w-48 rounded-full bg-emerald-400/15 blur-2xl" />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-white/[0.04] to-white/[0.10]" />
+            {/* Premium metallic ambient glow & brushed sheen */}
+            <div className="pointer-events-none absolute -right-14 -top-14 h-56 w-56 rounded-full bg-cyan-400/20 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-20 -left-12 h-56 w-56 rounded-full bg-amber-400/15 blur-3xl" />
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_82%_18%,rgba(56,189,248,0.14),transparent_48%),linear-gradient(125deg,rgba(255,255,255,0.09)_0%,rgba(255,255,255,0.01)_38%,rgba(255,255,255,0.06)_70%,transparent_100%)]" />
+            <div className="pointer-events-none absolute inset-0 opacity-[0.07]" style={{ backgroundImage: 'repeating-linear-gradient(135deg, #ffffff 0px, #ffffff 1px, transparent 1px, transparent 14px)' }} />
 
             {!cvvFocused ? (
               <div className="relative">
                 <div className="flex items-center justify-between">
-                  <div>
+                  <div className="flex items-center gap-2.5">
                     <span className="font-display text-xl font-semibold tracking-tight text-white">PayGuard</span>
-                    <span className="ml-2 text-xs font-semibold uppercase tracking-[0.16em] text-emerald-300/90">
-                      Corporate
+                    <span className="h-3.5 w-px bg-white/20" />
+                    <span className="bg-gradient-to-r from-amber-200 via-amber-300 to-cyan-200 bg-clip-text text-[11px] font-bold uppercase tracking-[0.2em] text-transparent">
+                      Corporate Premium
                     </span>
                   </div>
-                  <Wifi className="h-5 w-5 rotate-90 text-white/60" />
+                  <Wifi className="h-5 w-5 rotate-90 text-cyan-200/70" />
                 </div>
 
-                {/* Metallic EMV Chip */}
+                {/* Brushed Gold EMV Chip & Treasury Pill */}
                 <div className="my-7 flex items-center justify-between">
-                  <div className="relative h-10 w-14 overflow-hidden rounded-lg border border-amber-200/40 bg-gradient-to-br from-amber-200 via-amber-400 to-amber-600 shadow-inner">
-                    <span className="absolute inset-x-0 top-1/2 h-px bg-amber-900/30" />
-                    <span className="absolute inset-y-0 left-1/3 w-px bg-amber-900/30" />
-                    <span className="absolute inset-y-0 right-1/3 w-px bg-amber-900/30" />
+                  <div className="relative h-10 w-14 overflow-hidden rounded-lg border border-amber-200/50 bg-gradient-to-br from-[#f8e3a3] via-[#d9a84e] to-[#9b6c22] shadow-[inset_0_1px_2px_rgba(255,255,255,0.6),0_4px_12px_rgba(0,0,0,0.35)]">
+                    <span className="absolute inset-x-0 top-1/2 h-px bg-amber-950/35" />
+                    <span className="absolute inset-y-0 left-1/3 w-px bg-amber-950/35" />
+                    <span className="absolute inset-y-0 right-1/3 w-px bg-amber-950/35" />
+                    <span className="absolute inset-2 rounded-[3px] border border-amber-950/20" />
                   </div>
-                  <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold tracking-wider text-white/90">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-300/25 bg-white/[0.07] px-3 py-1 text-[11px] font-semibold tracking-[0.14em] text-cyan-50/95 backdrop-blur-sm">
+                    <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.9)]" />
                     B2B TREASURY
                   </span>
                 </div>
 
-                <div className="font-mono text-xl font-medium tracking-[0.22em] text-white sm:text-[22px]">
+                <div className="font-mono text-xl font-medium tracking-[0.22em] text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)] sm:text-[22px]">
                   {cardNumber || '•••• •••• •••• ••••'}
                 </div>
 
                 <div className="mt-7 flex items-end justify-between">
                   <div>
-                    <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-white/50">
+                    <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-cyan-100/50">
                       KART SAHİBİ
                     </span>
                     <span className="mt-0.5 block text-sm font-semibold uppercase tracking-wider text-white/95">
@@ -518,7 +523,7 @@ export default function TopupPage() {
                     </span>
                   </div>
                   <div className="text-right">
-                    <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-white/50">
+                    <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-cyan-100/50">
                       GEÇERLİLİK
                     </span>
                     <span className="mt-0.5 block font-mono text-sm font-semibold text-white/95">
@@ -526,7 +531,24 @@ export default function TopupPage() {
                     </span>
                   </div>
                   <div className="flex items-center">
-                    {cardBrand === 'MASTERCARD' ? (
+                    {cardBrand === 'TROY' ? (
+                      <div className="flex flex-col items-end leading-none">
+                        <div className="flex items-center gap-0.5">
+                          <span className="font-display text-[23px] font-extrabold lowercase tracking-tight text-white">
+                            tr
+                          </span>
+                          <span className="font-display text-[23px] font-extrabold lowercase tracking-tight text-cyan-400">
+                            o
+                          </span>
+                          <span className="font-display text-[23px] font-extrabold lowercase tracking-tight text-white">
+                            y
+                          </span>
+                        </div>
+                        <span className="mt-0.5 text-[7px] font-semibold uppercase tracking-[0.18em] text-amber-200/80">
+                          TÜRKİYE&apos;NİN ÖDEME YÖNTEMİ
+                        </span>
+                      </div>
+                    ) : cardBrand === 'MASTERCARD' ? (
                       <div className="flex items-center">
                         <span className="h-7 w-7 rounded-full bg-rose-500/90" />
                         <span className="-ml-3 h-7 w-7 rounded-full bg-amber-400/90" />
@@ -541,16 +563,21 @@ export default function TopupPage() {
               </div>
             ) : (
               <div className="relative py-2">
-                <div className="-mx-7 mb-6 h-11 bg-slate-950/85" />
-                <div className="flex items-center justify-between gap-4 rounded-xl bg-white/10 px-4 py-3">
-                  <span className="text-xs uppercase tracking-widest text-white/60">GÜVENLİK KODU</span>
-                  <span className="rounded-md bg-white px-3 py-1 font-mono text-sm font-bold tracking-widest text-slate-900">
+                <div className="-mx-7 mb-6 h-11 bg-gradient-to-r from-slate-950 via-black to-slate-950 shadow-inner" />
+                <div className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.08] px-4 py-3 backdrop-blur-sm">
+                  <span className="text-xs font-medium uppercase tracking-widest text-cyan-100/70">GÜVENLİK KODU</span>
+                  <span className="rounded-md bg-gradient-to-r from-white to-slate-100 px-3 py-1 font-mono text-sm font-bold italic tracking-widest text-slate-900 shadow-sm">
                     {cardCvv || '•••'}
                   </span>
                 </div>
-                <p className="mt-6 text-xs leading-5 text-white/60">
-                  CVV güvenlik kodu yalnızca tek seferlik 3D Secure banka doğrulaması için kullanılır ve sistemde saklanmaz.
-                </p>
+                <div className="mt-6 flex items-end justify-between gap-4">
+                  <p className="text-xs leading-5 text-white/60">
+                    CVV güvenlik kodu yalnızca tek seferlik 3D Secure banka doğrulaması için kullanılır ve sistemde saklanmaz.
+                  </p>
+                  <span className="shrink-0 font-display text-sm font-bold lowercase tracking-tight text-cyan-300/80">
+                    troy
+                  </span>
+                </div>
               </div>
             )}
           </div>

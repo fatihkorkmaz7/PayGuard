@@ -9,7 +9,17 @@ from ..config import settings
 from ..database import get_db
 from ..deps import get_current_user
 from ..models import Company, CompanyStatus, User
-from ..schemas import ForgotPasswordRequest, LoginRequest, ResetPasswordRequest, TokenResponse, TwoFARequest, TwoFAVerifyRequest, UserOut
+from ..schemas import (
+    ForgotPasswordRequest,
+    LoginRequest,
+    ResetPasswordRequest,
+    TokenResponse,
+    TwoFARequest,
+    TwoFAVerifyRequest,
+    UserOut,
+    VerifyCompanyRequest,
+    VerifyCompanyResponse,
+)
 from ..security import create_access_token, hash_password, verify_password
 from ..services.audit_service import write_audit_log
 
@@ -19,12 +29,35 @@ MAX_FAILED_ATTEMPTS = 5
 LOCKOUT_MINUTES = 15
 
 
+@router.post("/verify-company", response_model=VerifyCompanyResponse)
+async def verify_company(payload: VerifyCompanyRequest, db: AsyncSession = Depends(get_db)):
+    company_result = await db.execute(
+        select(Company).where(func.upper(Company.company_code) == payload.company_code.strip().upper())
+    )
+    company = company_result.scalar_one_or_none()
+    if not company or company.status != CompanyStatus.ACTIVE:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Şirket kodu veya şirket özel parolası hatalı.")
+
+    if not company.access_key_hash or not verify_password(payload.company_passcode, company.access_key_hash):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Şirket kodu veya şirket özel parolası hatalı.")
+
+    return VerifyCompanyResponse(
+        verified=True,
+        company_code=company.company_code,
+        company_name=company.name,
+    )
+
+
 @router.post("/login", response_model=TokenResponse)
 async def login(payload: LoginRequest, request: Request, db: AsyncSession = Depends(get_db)):
     company_result = await db.execute(select(Company).where(func.upper(Company.company_code) == payload.company_code.strip().upper()))
     company = company_result.scalar_one_or_none()
     if not company or company.status != CompanyStatus.ACTIVE:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
+
+    if company.access_key_hash:
+        if not payload.company_passcode or not verify_password(payload.company_passcode, company.access_key_hash):
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Şirket özel parolası doğrulanamadı.")
 
     user_result = await db.execute(select(User).where(func.lower(User.email) == payload.email.strip().lower(), User.company_id == company.id))
     user = user_result.scalar_one_or_none()

@@ -12,8 +12,20 @@ class TokenResponse(BaseModel):
     token_type: str = "bearer"
 
 
+class VerifyCompanyRequest(BaseModel):
+    company_code: str = Field(min_length=1)
+    company_passcode: str = Field(min_length=1)
+
+
+class VerifyCompanyResponse(BaseModel):
+    verified: bool = True
+    company_code: str
+    company_name: str
+
+
 class LoginRequest(BaseModel):
     company_code: str = Field(min_length=1)
+    company_passcode: str | None = Field(default=None)
     email: EmailStr
     password: str = Field(min_length=1)
 

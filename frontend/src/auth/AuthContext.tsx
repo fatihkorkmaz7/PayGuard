@@ -13,7 +13,8 @@ type AuthContextValue = {
   user: User | null
   token: string | null
   loading: boolean
-  login: (companyCode: string, email: string, password: string) => Promise<void>
+  verifyCompany: (companyCode: string, companyPasscode: string) => Promise<{ company_code: string; company_name: string }>
+  login: (companyCode: string, companyPasscode: string, email: string, password: string) => Promise<void>
   logout: () => void
 }
 
@@ -44,8 +45,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     init()
   }, [token])
 
-  const login = async (companyCode: string, email: string, password: string) => {
-    const res = await api.post('/auth/login', { company_code: companyCode, email, password })
+  const verifyCompany = async (companyCode: string, companyPasscode: string) => {
+    const res = await api.post('/auth/verify-company', {
+      company_code: companyCode,
+      company_passcode: companyPasscode,
+    })
+    return {
+      company_code: res.data.company_code as string,
+      company_name: res.data.company_name as string,
+    }
+  }
+
+  const login = async (companyCode: string, companyPasscode: string, email: string, password: string) => {
+    const res = await api.post('/auth/login', {
+      company_code: companyCode,
+      company_passcode: companyPasscode,
+      email,
+      password,
+    })
     const nextToken = res.data.access_token as string
     localStorage.setItem('payguard_token', nextToken)
     setToken(nextToken)
@@ -59,7 +76,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null)
   }
 
-  const value = useMemo(() => ({ user, token, loading, login, logout }), [user, token, loading])
+  const value = useMemo(
+    () => ({ user, token, loading, verifyCompany, login, logout }),
+    [user, token, loading]
+  )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 
