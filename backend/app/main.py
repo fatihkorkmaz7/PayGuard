@@ -33,7 +33,9 @@ app = FastAPI(
 )
 
 _default_origins = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,https://pay-guard-omega.vercel.app"
-_origins = [item.strip() for item in os.getenv("CORS_ORIGINS", _default_origins).split(",") if item.strip()]
+_origins = [item.strip().rstrip("/") for item in os.getenv("CORS_ORIGINS", _default_origins).split(",") if item.strip()]
+if "https://pay-guard-omega.vercel.app" not in _origins:
+    _origins.append("https://pay-guard-omega.vercel.app")
 
 app.add_middleware(
     CORSMiddleware,
