@@ -57,6 +57,11 @@ async def db_session(tmp_path):
 
 @pytest_asyncio.fixture()
 async def client(db_session: AsyncSession):
+    from app.routers import auth as auth_router
+
+    auth_router._verify_attempts.clear()
+    auth_router._login_ip_attempts.clear()
+
     async def override_get_db():
         try:
             yield db_session

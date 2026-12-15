@@ -225,3 +225,30 @@ async def test_reports_transactions_audit_and_receipt(client, seeded):
 
     r_receipt = await client.get(f"/api/v1/transfers/{tid}/receipt", headers=headers)
     assert r_receipt.status_code == 200, r_receipt.text
+
+
+@pytest.mark.asyncio
+async def test_verify_company_and_invalid_passcode(client, seeded):
+    r_bad_code = await client.post(
+        "/api/v1/auth/verify-company",
+        json={"company_code": "YOKSA", "company_passcode": "wrong"},
+    )
+    assert r_bad_code.status_code == 401, r_bad_code.text
+
+    r_empty = await client.post(
+        "/api/v1/auth/verify-company",
+        json={"company_code": "MEGA", "company_passcode": ""},
+    )
+    assert r_empty.status_code == 422, r_empty.text
+
+
+@pytest.mark.asyncio
+async def test_login_rate_limit_protection(client, seeded):
+    statuses = []
+    for _ in range(21):
+        res = await client.post(
+            "/api/v1/auth/login",
+            json={"company_code": "MEGA", "email": "bayi1@megagross.com", "password": "WrongPassword!"},
+        )
+        statuses.append(res.status_code)
+    assert 429 in statuses, f"Expected 429 rate limit, got {statuses}"

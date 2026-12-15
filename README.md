@@ -1,102 +1,104 @@
-# PayGuard
+# PayGuard — Çok Kiracılı B2B Bayi Cüzdanı ve Merkezi Ödeme Yönetim Sistemi
 
-**PayGuard — Çok Kiracılı (Multi-Tenant) B2B Bayi Cüzdanı ve Merkezi Ödeme Yönetim Sistemi**
+PayGuard, çok şubeli ve çok bayili kurumsal şirketlerin tüm bayilerini, cüzdan bakiyelerini ve ödeme akışlarını tek bir merkezden efektif, güvenli ve kural tabanlı biçimde yönetmesini sağlayan çok kiracılı bir B2B finansal kontrol platformudur.
 
-YAZ401 Yazılım Kalite Standartları dersi kapsamında geliştirilen; çok kiracılı veri izolasyonu, idempotent bakiye işlemleri, atomik B2B transfer, maker-checker onayı, kural tabanlı risk motoru, append-only audit log ve gün sonu mutabakatı içeren finansal cüzdan platformu.
+- **Canlı Uygulama:** https://pay-guard-omega.vercel.app/
 
-## Mevcut Uygulama Durumu
+---
 
-Bu repoda dokümanlara göre çalışan bir başlangıç MVP iskeleti uygulanmıştır:
+## Genel Bakış
 
-- **Backend (FastAPI + SQLAlchemy Async + PostgreSQL/Alembic):** Auth/JWT, RBAC, tenant izolasyonu, bayi/cüzdan yönetimi, whitelist, idempotent topup, batch topup, B2B transfer, maker-checker onay/red, reversal, risk kuralları, velocity/limit kontrolü, audit hash zinciri, raporlama ve mutabakat.
-- **Frontend (React 18 + TypeScript + Vite + Tailwind):** Login, Dashboard, Bayiler/Cüzdanlar, Transfer, Risk Kuralları, Raporlar/Onay/Mutabakat/Audit ekranları.
-- **Testler (PyTest + HTTPX):** Login, idempotent topup, transfer, velocity, maker-checker, mutabakat akış testleri.
-- **Altyapı:** Docker Compose (PostgreSQL + API + Frontend), `.env.example`, Alembic başlangıç migrasyonu.
+Çok şubeli ve çok bayili kurumsal dağıtım ağlarında nakit akışının yönetimi, yalnızca para transferi gerçekleştirmekten ibaret değildir. Geleneksel yapılarda bayilerin serbest banka hesaplarına kontrolsüz transfer yapabilmesi, yüksek tutarlı işlemlerde ikinci bir onay mekanizmasının bulunmaması, ağ kesintilerinde aynı işlemin iki kez gerçekleşme riski ve geçmiş kayıtların sonradan değiştirilebilmesi ciddi finansal kayıplara ve denetim açıklarına yol açmaktadır.
 
-## Hızlı Başlangıç (Varsayılan: Docker'sız & Sıfır Kurulum)
+**PayGuard**, bu yapısal sorunları baştan verilen mimari kararlarla çözmek üzere tasarlanmış çok kiracılı bir B2B finansal kontrol platformudur. Her kurumsal müşteri kendi izole veri alanında çalışır; genel merkez finans, risk ve denetim ekipleri tüm bayi ağını tek bir gösterge panelinden gerçek zamanlı olarak izler ve yönetir.
 
-> **Docker & Veritabanı Notu:** Her bilgisayarda ekstra veritabanı veya Docker kurulumu olmadan anında çalışabilmesi için **varsayılan yerel mod dosya tabanlı SQLite (`backend/payguard_local.db`)** olarak yapılandırılmıştır. `docker-compose.yml`, `backend/Dockerfile` ve `frontend/Dockerfile` dosyaları projede korunmakta olup, **PostgreSQL 16 ile canlıya alım (production/deployment)** için her geliştirmede güncellenmeye devam edecektir.
+### Temel Yapı Taşları
 
-### 1) Yerel Çalıştırma (Önerilen — Detaylar için: `KURULUM_REHBERI.md`)
+1. **Merkezi Cüzdan Yönetimi ve Onaylı Alıcı Havuzu:** Genel merkez, tekil bakiye yükleme veya toplu dağıtım işlemleriyle tüm bayi ağına saniyeler içinde bakiye aktarır. Sistemde serbest IBAN girişi mimari olarak kapatılmıştır; bayiler yalnızca genel merkez tarafından doğrulanıp onaylanmış alıcı havuzundaki hesaplara transfer başlatabilir.
+2. **Çift Onay Mekanizması ve Silinemez Ters Kayıt:** Belirlenen eşik değerinin üzerindeki yüksek tutarlı transferler doğrudan gerçekleşmek yerine bloke bakiye ile ikinci bir yetkilinin onay masasına düşer. Görevler ayrılığı ilkesi gereği işlemi başlatan kullanıcı kendi işlemini onaylayamaz. Onay reddedildiğinde bloke edilen tutar anında kullanılabilir bakiyeye iade edilir. Tamamlanmış hatalı işlemler ise veritabanından silinmez; muhasebe standartlarına uygun biçimde zıt yönlü ters kayıt oluşturularak düzeltilir.
+3. **Dinamik Risk ve İşlem Hızı Motoru:** Her transfer isteği para çıkışı gerçekleşmeden önce gerçek zamanlı risk motorundan geçirilir. Tekil işlem limiti, günlük toplam hacim limiti ve kısa süreli işlem hızı kuralları anlık olarak denetlenir. Ardışık risk ihlali yapan bayi cüzdanları otomatik olarak dondurulur ve yalnızca risk yöneticisinin incelemesi sonrası yeniden açılabilir. Tüm risk eşikleri kod değişikliği veya yeniden derleme gerektirmeden yönetim ekranından güncellenebilir.
+4. **Canlı Harita İzleme, Ön Kontrol ve Kriptografik Denetim:** Genel merkez yöneticileri etkileşimli Türkiye bayi haritası üzerinden tüm şubelerin coğrafi dağılımını, aktiflik durumlarını ve güncel bakiyelerini tek ekranda izleyebilir. Bayi kullanıcıları transferi kesinleştirmeden önce Transfer Ön Kontrol ekranıyla işlemin limit ve onay durumunu önceden görebilir. Denetçiler ise gün sonu sıfır fark mutabakat raporlarını alabilir ve her kaydın bir önceki kayda kriptografik özetle bağlandığı SHA-256 zincirini tek tıkla doğrulayabilir.
 
+---
+
+## Güvenlik ve Kimlik Doğrulama Mimarisi
+
+- **İki Adımlı Kurumsal Doğrulama:** Oturum açma sürecinde önce şirket kodu ve şirket erişim anahtarı, ardından yetkili kullanıcı kimlik bilgileri doğrulanır.
+- **Rol Bazlı Erişim Kontrolü:** Tüm API uç noktaları ve arayüz menüleri kurumsal rollere göre sunucu katmanında izole edilir.
+- **Eşzamanlılık ve Kaba Kuvvet Koruması:** Atomik satır kilidi, tekil işlem anahtarı ile mükerrerlik engeli, IP bazlı hız sınırlaması ve ardışık hatalı girişlerde geçici hesap kilitleme uygulanır.
+
+---
+
+## Sistem Mimarisi ve Teknoloji Yığını
+
+PayGuard, sorumlulukların net biçimde ayrıldığı üç katmanlı modüler bir mimari üzerine kuruludur:
+
+| Katman | Teknoloji ve Platform |
+| :--- | :--- |
+| **Sunum Katmanı** | React 18, TypeScript, Vite, TailwindCSS — Vercel |
+| **Uygulama ve İş Mantığı Katmanı** | Python 3.11, FastAPI, Pydantic, SQLAlchemy Async — Render |
+| **Veri Katmanı** | PostgreSQL 16 — Supabase ve yerel ortam için Docker / SQLite |
+| **Test ve Kalite Doğrulama** | pytest, pytest-cov, McCabe Döngüsel Karmaşıklık Analizi |
+
+### Doğrulanan Kalite Metrikleri
+- **Otomatik Test Paketi:** 20 / 20 PASSED
+- **Backend Kod Kapsama Oranı:** %74 (1208 satır)
+- **Çalışma Zamanı McCabe Karmaşıklığı:** 63 fonksiyonda ortalama 4,27
+- **Frontend Üretim Derlemesi:** 0 hata, 2373 modül
+
+---
+
+## Yerel Kurulum ve Çalıştırma
+
+### Hızlı Yerel Kurulum
 ```powershell
-.\scripts\start-backend.ps1   # FastAPI (http://localhost:8000) — ilk açılışta payguard_local.db oluşur
-.\scripts\start-frontend.ps1  # React + Vite (http://localhost:5173)
-```
-
-Servisler:
-- Frontend: http://localhost:5173
-- API: http://localhost:8000
-- Swagger: http://localhost:8000/docs
-
-### Seed Verisi
-
-Backend ayağa kalktıktan sonra:
-
-```powershell
-cd backend
-.\.venv\Scripts\python.exe -m app.seed
-```
-
-### İsteğe Bağlı: Docker ile Çalıştırma (Canlıya Alım / Taşınabilirlik)
-
-Docker yapılandırması şimdilik yerel varsayılan akışta kapalıdır; ihtiyaç halinde veya canlıya alımda doğrudan kullanılabilir:
-
-```bash
-docker compose up --build
-docker compose exec backend python -m app.seed
-```
-
-### Demo Kullanıcıları (MEGA)
-
-| Rol | E-posta | Parola |
-|---|---|---|
-| HQ_ADMIN | admin@megagross.com | Admin123! |
-| RISK_ADMIN | risk@megagross.com | Risk123! |
-| AUDITOR | auditor@megagross.com | Audit123! |
-| DEALER_MANAGER | bayi1@megagross.com | Bayi123! |
-| DEALER_OPERATOR | bayi2@megagross.com | Bayi123! |
-
-## Backend'i Lokal Çalıştırma
-
-```bash
+# Backend
 cd backend
 python -m venv .venv
-.venv\Scripts\activate  # Windows
-pip install -r requirements.txt
-uvicorn app.main:app --reload
+.\.venv\Scripts\pip install -r requirements.txt
+.\.venv\Scripts\uvicorn app.main:app --reload --port 8000
+
+# Frontend
+cd frontend
+npm install
+npm run build
+npm run dev
 ```
 
-Varsayılan olarak `DATABASE_URL` `.env` veya ortam değişkeninden okunur. Geliştirmede PostgreSQL önerilir.
+### Docker Compose ile Çalıştırma
+Ortam değişkenlerini `.env.example` şablonuna göre yapılandırdıktan sonra tüm servisleri tek komutla başlatabilirsiniz:
 
-## Testler
+```powershell
+docker compose up --build
+```
 
-```bash
+### Otomatik Testlerin Çalıştırılması
+```powershell
 cd backend
-pytest -q
+.\.venv\Scripts\pytest.exe -v -W ignore
+.\.venv\Scripts\pytest.exe --cov=app --cov-report=term -W ignore -q
 ```
 
-## Önemli API Uçları
+---
 
-- `POST /api/v1/auth/login`, `GET /api/v1/auth/me`
-- `POST /api/v1/auth/forgot-password`, `POST /api/v1/auth/reset-password`
-- `POST /api/v1/auth/2fa/request`, `POST /api/v1/auth/2fa/verify`
-- `GET/POST /api/v1/dealers`
-- `PATCH /api/v1/dealers/{dealer_id}/status`
-- `GET/POST /api/v1/dealers/{dealer_id}/whitelist`
-- `PATCH /api/v1/dealers/{dealer_id}/whitelist/{whitelist_id}`
-- `POST /api/v1/wallets/{wallet_id}/topup` (`X-Idempotency-Key` zorunlu)
-- `POST /api/v1/wallets/batch-topup` (`X-Idempotency-Key` zorunlu)
-- `GET/POST /api/v1/transfers` (`status,page,size` filtreleri, POST için `X-Idempotency-Key`)
-- `POST /api/v1/transfers/{id}/approve`
-- `POST /api/v1/transfers/{id}/reject`
-- `POST /api/v1/transfers/{id}/reverse` (`X-Idempotency-Key` zorunlu)
-- `GET /api/v1/transfers/by-key/{idempotency_key}`
-- `GET/PUT /api/v1/risk-rules`
-- `GET /api/v1/reports/transactions`
-- `GET /api/v1/reports/audit-logs`
-- `POST /api/v1/reports/reconcile`
+## Depo Yapısı
 
-## Dokümanlar
+```text
+PayGuard/
+├── backend/            # FastAPI uygulaması, modeller, servisler, yönlendiriciler ve pytest paketi
+├── frontend/           # React, TypeScript ve Vite arayüz bileşenleri
+├── scripts/            # Yerel başlatma yardımcı betikleri
+├── .env.example        # Ortam değişkeni şablonu
+└── docker-compose.yml  # Çoklu servis konteyner yapılandırması
+```
 
-Detaylı analiz ve gereksinimler `Docs/` klasöründedir. Ana yol haritası: `Docs/08_PayGuard_Master_Yol_Haritasi_ve_Eksiksiz_Yapilacaklar_Listesi.md`.
+---
+
+## Geliştirme Ekibi
+
+- **Emre İleri** — Backend Geliştirici, Risk ve Süreç Sorumlusu
+- **Fatih Korkmaz** — Proje Yöneticisi, Backend Lideri ve DevOps Mühendisi
+- **Furkan Mehmet Ünal** — Frontend Geliştirici
+- **Ömer Faruk Karageriş** — Güvenlik, Denetim ve Frontend Geliştirici
+- **Yusuf Aykut** — Backend Geliştirici, Ödeme ve Onay Akışları
+- **Yusuf Dünya** — Kalite Planlama ve Frontend Geliştirici
