@@ -180,8 +180,8 @@ export default function TurkeyDealerMap({ dealers, heightClass = 'h-[470px]' }: 
             style={{ height: '480px', width: '100%', background: '#F5F1EC' }}
           >
             <TileLayer
-              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-              url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+              url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
             />
             {filtered.map((dealer) => (
               <Marker

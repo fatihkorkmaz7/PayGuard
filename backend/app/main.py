@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from sqlalchemy import text
 
 from .config import settings
@@ -37,6 +38,7 @@ _origins = [item.strip().rstrip("/") for item in os.getenv("CORS_ORIGINS", _defa
 if "https://pay-guard-omega.vercel.app" not in _origins:
     _origins.append("https://pay-guard-omega.vercel.app")
 
+app.add_middleware(GZipMiddleware, minimum_size=500)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_origins,
